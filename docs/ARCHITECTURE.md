@@ -1,0 +1,82 @@
+# Architecture
+
+Status: proposed (Milestone 0), awaiting review.
+
+## 1. Solution layout
+
+```text
+Docket/
+├── Docket.sln
+├── CLAUDE.md  README.md
+├── docs/
+├── src/
+│   ├── Docket.Desktop/          WPF app, composition root, tray, toast activation
+│   ├── Docket.Core/             domain + rules + abstractions
+│   └── Docket.Infrastructure/   EF Core, MSG import, storage, toasts, startup, hosted services
+├── tests/
+│   ├── Docket.UnitTests/
+│   └── Docket.IntegrationTests/
+└── poc/                          Milestone 1 throwaway proof of concept (not part of Docket.sln release)
+```
+`src/` and `tests/` folders are a small addition to the spec's flat layout; the project names are unchanged. Flat layout is a one-line change if preferred.
+
+## 2. Dependency rule
+`Desktop → Core ← Infrastructure`. Desktop references Infrastructure only to register services at the composition root. Core references nothing but the BCL.
+
+## 3. Core (no WPF/EF/Outlook)
+- **Entities:** `PaymentReminder`, `Attachment`, `NotificationHistory`, `AppSettings` (value model).
+- **Rules:** `ReminderStatusCalculator` (stored status + `DueDate` + today → effective status), `ReminderScheduleCalculator` (preference/offset + notify time → due-for-notification instants), snooze rules, state transitions (Pending→Paid→reopen, Cancelled).
+- **Abstractions:** `IReminderRepository`, `IEmailImportService`, `IMsgParser`, `IAttachmentStore`, `IBackupService`, `INotificationService`, `IStartupRegistrar`, `ISettingsService`, `TimeProvider` (BCL).
+- Entity name `PaymentReminder` (not `Docket`/`InvoiceReminder`) to avoid colliding with the app namespace.
+
+## 4. Infrastructure
+| Area | Content |
+|---|---|
+| Persistence | `DocketDbContext`, configurations, migrations, repositories, SQLite pragmas (WAL, foreign keys) |
+| Import | OLE data-object reader (`FileGroupDescriptorW`/`FileContents`, IStorage/IStream), MSG writer, MSG parser (MsgReader), attachment extraction, duplicate detection, staging + atomic move |
+| Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
+| Backup | SQLite online backup API (`VACUUM INTO` or `BackupDatabase`) + file copy of `Emails/` |
+| Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
+| Notifications | toast notifier + activation handler |
+| Startup | Task Scheduler registrar (per-user logon trigger) |
+
+## 5. Desktop
+- `Microsoft.Extensions.Hosting` generic host inside `App.xaml.cs` (DI, logging, `BackgroundService`).
+- Single-instance enforcement (named mutex + signal to existing instance), so toast clicks and second launches restore the first window.
+- Navigation: sidebar → `INavigationService` → ViewModel-first `DataTemplate`s.
+- MVVM via CommunityToolkit.Mvvm (source generators).
+- Drop zone: a thin behaviour/control hands the raw `IDataObject` to an `IEmailImportService`; no import logic in code-behind.
+- Tray: `H.NotifyIcon.Wpf` (or WinForms `NotifyIcon` fallback).
+
+## 6. Threading and async
+Import and file I/O run off the UI thread with progress reporting and cancellation. COM/OLE `IDataObject` access must occur on the thread that received the drop (STA); the **bytes are read and staged on the drop thread**, then processing continues asynchronously. EF Core uses a context per unit of work (`IDbContextFactory`).
+
+## 7. Time handling
+- `DueDate`, custom `ReminderDate`: `DateOnly` (local calendar date).
+- `*Date` audit timestamps and notification `SentDate`: UTC.
+- Notify time-of-day: local `TimeOnly` setting; a reminder fires at `ReminderDate + NotifyTime` in the system's current local zone (handles DST by resolving the local time at evaluation).
+
+## 8. Dependencies (candidate; verify at point of use)
+| Package | Purpose | Licence | Notes |
+|---|---|---|---|
+| Microsoft.EntityFrameworkCore.Sqlite (+Design) | ORM | MIT | version must match chosen TFM |
+| Microsoft.Extensions.Hosting | DI/logging/BackgroundService | MIT | |
+| Serilog.Extensions.Hosting + Serilog.Sinks.File | file logging (spec requires MS Logging abstractions only; Serilog is a provider) | Apache-2.0 | optional; MS logging has no built-in file sink |
+| CommunityToolkit.Mvvm | MVVM helpers | MIT | |
+| MsgReader (Sicos1977) | parse MSG, attachments | MIT | evaluate in M1; fallback OpenMcdf + own MAPI parsing |
+| OpenMcdf | compound file read/write (if needed for OLE IStorage handling) | MPL-2.0 | only if needed |
+| Microsoft.Toolkit.Uwp.Notifications / CommunityToolkit.WinUI.Notifications | toasts for unpackaged app | MIT | verify current package name |
+| H.NotifyIcon.Wpf | tray icon | MIT | |
+| TaskScheduler (dahall) | create logon task | MIT | alternative: `schtasks.exe` |
+| WPF-UI (lepoco) | Fluent styling | MIT | optional; evaluate in M2 vs hand-rolled styles |
+| xUnit, FluentAssertions or Shouldly, NSubstitute/Moq | tests | Apache-2.0 / varies | FluentAssertions v8+ is commercial for some uses: prefer Shouldly or plain xUnit asserts |
+
+## 9. Packaging
+Unpackaged, self-contained, single-folder publish (win-x64) plus per-user installer later (MSIX is not planned: it changes toast, file-access and startup models). See NOTIFICATION_DESIGN.md for the AppUserModelID shortcut requirement.
+
+## 10. Open decisions for the user
+1. **Target framework: DECIDED (user, 2026-12-16): .NET 10** (`net10.0-windows10.0.19041.0`), replacing the spec's .NET 8, which left support in Nov 2026.
+2. Folder layout with `src/` + `tests/` vs flat.
+3. Entity rename `InvoiceReminder` → `PaymentReminder`.
+4. Serilog file sink vs minimal custom file logger.
+5. Fluent styling: WPF-UI vs hand-rolled dictionaries (Windows 11 backdrop/Mica needs care either way).

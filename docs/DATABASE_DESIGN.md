@@ -1,0 +1,46 @@
+# Database design
+
+SQLite via EF Core, code-first migrations. Connection string points to `{DataDir}/Database/reminders.db`. On open: `PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;`.
+
+## Entities
+
+### PaymentReminder
+| Column | Type | Notes |
+|---|---|---|
+| Id | Guid (TEXT) | PK |
+| Subject | TEXT | required, max 998 |
+| SenderName, SenderEmail | TEXT | nullable |
+| Recipients | TEXT | JSON array or `; ` joined (decide in M2; JSON preferred) |
+| EmailReceivedDate | UTC datetime | nullable |
+| EmailBody | TEXT | nullable; plain-text for display/search only; MSG is source of truth |
+| OriginalEmailPath | TEXT | relative to data dir |
+| ContentHash | TEXT | SHA-256 of the MSG, **added** for duplicate detection |
+| MessageId | TEXT | Internet Message-ID if present, **added**, secondary duplicate key |
+| SupplierName | TEXT | nullable |
+| DueDate | DateOnly | required |
+| ReminderDate | DateOnly | resolved reminder date (offsets resolved at save) |
+| ReminderPreference | enum/int | **added**: OnDue, 1d, 3d, 7d, Custom, so editing the due date can recompute |
+| SnoozedUntil | UTC datetime | **added**, nullable |
+| Status | int | stored: Pending, Paid, Cancelled only |
+| Notes | TEXT | |
+| ImportedDate, CreatedDate, ModifiedDate | UTC | |
+| CompletedDate | UTC | set on Paid, cleared on reopen |
+
+Due Today and Overdue are **computed**, never stored (spec 5.5). The stored enum therefore contains only Pending/Paid/Cancelled; the UI-facing `EffectiveStatus` has all five.
+
+Indexes: `(Status, DueDate)`, `(ReminderDate)`, unique `ContentHash`, index on `MessageId`.
+
+### Attachment
+Id, PaymentReminderId (FK, cascade delete), FileName (original), StoredFileName (sanitised, unique per reminder), FilePath (relative), ContentType, FileSize (long), IsInline (**added**), ContentId (**added**, for inline images), CreatedDate. Index on PaymentReminderId.
+
+### NotificationHistory
+Id, PaymentReminderId (FK, cascade), NotificationType (Reminder, Overdue, Snoozed...), ScheduledDate (UTC), SentDate (UTC, nullable), Status (Pending, Sent, Failed, Skipped), ErrorMessage. Unique index `(PaymentReminderId, NotificationType, ScheduledDate)` is the duplicate-notification guard.
+
+### ApplicationSettings
+Single-row (or key/value) table: StartWithWindows, StartMinimised, NotifyTime (local TimeOnly), DefaultReminderPreference, CheckIntervalSeconds, Theme, DataDirectory, BackupDirectory/RetentionCount. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
+
+## Notes
+- Paths stored relative to the data directory so the folder can be moved/restored.
+- EF Core 8+ maps `DateOnly` natively on SQLite (TEXT). `DateTimeOffset` ordering is poor on SQLite, so UTC `DateTime` is used with a value converter that enforces `Kind=Utc`.
+- Migrations applied at startup after a pre-migration backup; failure aborts startup with a clear message rather than running on a half-migrated schema.
+- Backups: SQLite online backup (`VACUUM INTO` / backup API), never a raw copy of a WAL database; plus mirror `Emails/`.

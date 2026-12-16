@@ -1,0 +1,59 @@
+# Development roadmap
+
+Status legend: **Not started** · **In progress** · **Completed** · **Blocked**
+Rule: no milestone starts without the user's approval of the previous one.
+
+| # | Milestone | Status | Exit criteria |
+|---|---|---|---|
+| 0 | Planning and documentation | In progress (awaiting review) | docs reviewed; open decisions answered |
+| 1 | Outlook drag-and-drop proof of concept | Not started | all 7 PoC tests pass on user's Classic Outlook; findings documented |
+| 2 | Application foundation | Not started | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
+| 3 | Email import and storage | Not started | validated import; MSG + attachments stored; duplicates detected; errors reported |
+| 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |
+| 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
+| 6 | Toasts, tray and startup | Not started | toast actions, tray, Task Scheduler startup, graceful exit |
+| 7 | Dashboard and refinement | Not started | all views, search/filter/sort, open email/attachments |
+| 8 | Testing and release | Not started | test suites, backup/recovery tests, self-contained publish, install docs |
+
+## Milestone details
+
+### M0 — Planning (this)
+Deliverables: CLAUDE.md, README, all docs, ADR-001..003, repo skeleton commit (docs only). Open decisions in ARCHITECTURE.md §10 resolved.
+
+### M1 — Outlook PoC (highest risk, done first)
+Throwaway WPF app in `poc/`. Inspect formats, read descriptors, fetch `FileContents` per index (IStorage/IStream), save MSG, parse with MsgReader, show subject/sender, extract attachments; test matrix in OUTLOOK_INTEGRATION.md. Output: findings document and go/no-go on OLE approach vs Outlook COM fallback (ADR-002 update). Needs the user for manual tests with real Outlook.
+
+### M2 — Foundation
+Create the real solution, DI/host, MVVM base, EF Core + initial migration, settings service, logging, data-directory bootstrap, shell with sidebar navigation, theme dictionaries. Unit/integration test projects wired.
+
+### M3 — Import and storage
+Productionise M1 code behind `IEmailImportService`; staging then atomic move; transactions; duplicate detection; error taxonomy and UI messages; integration tests with sample MSG fixtures (non-sensitive, generated).
+
+### M4 — Reminder management
+Registration screen, preferences → `ReminderDate`, edit, status transitions, snooze, cancel. Core rules fully unit tested.
+
+### M5 — Background engine
+`ReminderBackgroundService` with injected clock; history; missed-reminder recovery; resume-from-sleep handling.
+
+### M6 — Notifications and startup
+AUMID/shortcut, toasts and actions, activation when not running, tray, single instance, Task Scheduler registration, start minimised.
+
+### M7 — Dashboard
+Summary cards, lists, search/filter/sort, open email (shell open of MSG) and attachments (with executable warning).
+
+### M8 — Release
+Edge-case and recovery tests, backup/restore, self-contained win-x64 publish, installer or zip, install and config docs.
+
+## Risk register
+| # | Risk | Likelihood | Impact | Plan |
+|---|---|---|---|---|
+| R1 | Outlook `FileContents` as IStorage not handled by WPF; produced MSG incomplete | High | High | M1 first; COM `SaveAs` fallback |
+| R2 | MSG parsing gaps (inline images, nested mails, encrypted) | Medium | Medium | MsgReader eval; always keep original.msg |
+| R3 | Toast identity/activation for unpackaged app, esp. action buttons when app not running | High | Medium | AUMID shortcut + COM activator; test early in M6; spike possible earlier |
+| R4 | .NET 8 out of support (since Nov 2026) | Certain | Medium | Resolved: targeting .NET 10 (user approved) |
+| R5 | UIPI / elevation mismatch blocks drop | Medium | Medium | never elevate; detect and message |
+| R6 | Missed notifications after sleep/off, DST, time zone change | Medium | High | clock abstraction, recovery query, tests |
+| R7 | SQLite WAL backup/corruption, data dir moved | Low | High | online backup API, relative paths, pre-migration backup |
+| R8 | Large emails (100 MB+) block UI or exhaust memory | Medium | Medium | stream copies, progress, cancellation |
+| R9 | Cannot test Outlook automatically | Certain | Medium | interface seams, fixture MSGs, manual checklist |
+| R10 | Sensitive data leaking to logs/toasts | Low | High | logging rules in CLAUDE.md, review in M8 |
