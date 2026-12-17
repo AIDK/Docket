@@ -1,0 +1,25 @@
+namespace Docket.Core.Storage;
+
+/// <summary>Well-known locations under the data directory. Pure path arithmetic; touches no disk.</summary>
+public sealed class DataPaths
+{
+    public DataPaths(string dataDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(dataDirectory))
+            throw new ArgumentException("Data directory is required.", nameof(dataDirectory));
+        if (!Path.IsPathFullyQualified(dataDirectory))
+            throw new ArgumentException("Data directory must be an absolute path.", nameof(dataDirectory));
+
+        Root = Path.GetFullPath(dataDirectory);
+    }
+
+    public string Root { get; }
+    public string DatabaseDirectory => Path.Combine(Root, "Database");
+    public string DatabaseFile => Path.Combine(DatabaseDirectory, "reminders.db");
+    public string EmailsDirectory => Path.Combine(Root, "Emails");
+    public string BackupsDirectory => Path.Combine(Root, "Backups");
+    public string LogsDirectory => Path.Combine(Root, "Logs");
+
+    public IReadOnlyList<string> AllDirectories =>
+        [Root, DatabaseDirectory, EmailsDirectory, BackupsDirectory, LogsDirectory];
+}

@@ -44,7 +44,7 @@ Persistent instructions for every Claude Code session on this repo. Read this fi
 ```
 dotnet build Docket.sln
 dotnet test Docket.sln
-dotnet ef migrations add <Name> -p Docket.Infrastructure -s Docket.Desktop
+dotnet ef migrations add <Name> -p src/Docket.Infrastructure -s src/Docket.Infrastructure -o Persistence/Migrations
 ```
 
 ## Environment notes

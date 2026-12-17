@@ -7,7 +7,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 |---|---|---|---|
 | 0 | Planning and documentation | In progress (awaiting review) | docs reviewed; open decisions answered |
 | 1 | Outlook drag-and-drop proof of concept | Completed (2026-12-17, approved by user; GO, see M1_FINDINGS.md. Open items carried to M3: large-email test, fixed-build re-run skipped by user) | all 7 PoC tests pass on user's Classic Outlook; findings documented |
-| 2 | Application foundation | Not started | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
+| 2 | Application foundation | Built, awaiting review | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
 | 3 | Email import and storage | Not started | validated import; MSG + attachments stored; duplicates detected; errors reported |
 | 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |
 | 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
@@ -23,7 +23,10 @@ Deliverables: CLAUDE.md, README, all docs, ADR-001..003, repo skeleton commit (d
 ### M1 — Outlook PoC (highest risk, done first)
 Throwaway WPF app in `poc/`. Inspect formats, read descriptors, fetch `FileContents` per index (IStorage/IStream), save MSG, parse with MsgReader, show subject/sender, extract attachments; test matrix in OUTLOOK_INTEGRATION.md. Output: findings document and go/no-go on OLE approach vs Outlook COM fallback (ADR-002 update). Needs the user for manual tests with real Outlook.
 
-### M2 — Foundation
+### M2 — Foundation (built; awaiting user review on Windows)
+Delivered: solution and five projects (net10.0 / net10.0-windows10.0.19041.0), Core entities and settings rules, EF Core SQLite context with `InitialCreate` migration, pre-migration backup, WAL and foreign keys, bootstrap file and data-directory layout, settings service, Serilog file logging, MSG code-page registration, plain DI composition root, MVVM base, navigation, Ledger colour/typography/control dictionaries, shell and a real Settings page. 65 automated tests. Not verified: anything visual (WPF cannot run on the Linux build machine); see `docs/M2_TEST_CHECKLIST.md`. Deferred: generic host (added with the background service in M5), high-contrast fallback, DatePicker and timeline styles (M4/M7).
+
+Original scope:
 Create the real solution, DI/host, MVVM base, EF Core + initial migration, settings service, logging, data-directory bootstrap, shell with sidebar navigation, theme dictionaries. Unit/integration test projects wired.
 
 ### M3 — Import and storage

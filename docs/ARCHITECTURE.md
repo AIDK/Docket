@@ -41,7 +41,7 @@ Docket/
 | Startup | Task Scheduler registrar (per-user logon trigger) |
 
 ## 5. Desktop
-- `Microsoft.Extensions.Hosting` generic host inside `App.xaml.cs` (DI, logging, `BackgroundService`).
+- **M2:** plain `Microsoft.Extensions.DependencyInjection` + logging built in `App.xaml.cs` (the composition root). The generic host (`Microsoft.Extensions.Hosting`) is deferred to M5, when the `BackgroundService` needs it; nothing uses it before then.
 - Single-instance enforcement (named mutex + signal to existing instance), so toast clicks and second launches restore the first window.
 - Navigation: sidebar → `INavigationService` → ViewModel-first `DataTemplate`s.
 - MVVM via CommunityToolkit.Mvvm (source generators).
@@ -60,15 +60,18 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 | Package | Purpose | Licence | Notes |
 |---|---|---|---|
 | Microsoft.EntityFrameworkCore.Sqlite (+Design) | ORM | MIT | version must match chosen TFM |
-| Microsoft.Extensions.Hosting | DI/logging/BackgroundService | MIT | |
-| Serilog.Extensions.Hosting + Serilog.Sinks.File | file logging (spec requires MS Logging abstractions only; Serilog is a provider) | Apache-2.0 | optional; MS logging has no built-in file sink |
-| CommunityToolkit.Mvvm | MVVM helpers | MIT | |
+| Microsoft.Extensions.DependencyInjection 10.0.16, Microsoft.Extensions.Logging 10.0.16 | DI container and logging (Desktop); `...Abstractions` 10.0.16 (Infrastructure) | MIT | in use since M2 |
+| Microsoft.Extensions.Hosting | BackgroundService | MIT | deferred to M5 |
+| Serilog.Extensions.Logging 10.0.0 + Serilog.Sinks.File 8.0.0 | daily rolling file log, 14 files kept; plugged in as an MS Logging provider | Apache-2.0 | in use since M2 (checked: maintained, net10-compatible via netstandard) |
+| CommunityToolkit.Mvvm 8.4.2 | MVVM helpers | MIT | in use since M2 |
+| Microsoft.EntityFrameworkCore.Sqlite / .Design 10.0.16 | in use since M2 (Design is build-time only, `PrivateAssets=all`) | MIT | EF packages must match the TFM major (11.x is net11-only) |
+| xunit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1 | tests (plain asserts, no assertion library) | Apache-2.0 / MIT | in use since M2 |
 | MsgReader (Sicos1977) | parse MSG, attachments | MIT | evaluate in M1; fallback OpenMcdf + own MAPI parsing |
 | OpenMcdf | compound file read/write (if needed for OLE IStorage handling) | MPL-2.0 | only if needed |
 | Microsoft.Toolkit.Uwp.Notifications / CommunityToolkit.WinUI.Notifications | toasts for unpackaged app | MIT | verify current package name |
 | H.NotifyIcon.Wpf | tray icon | MIT | |
 | TaskScheduler (dahall) | create logon task | MIT | alternative: `schtasks.exe` |
-| WPF-UI (lepoco) | Fluent styling | MIT | optional; evaluate in M2 vs hand-rolled styles |
+| WPF-UI (lepoco) | Fluent styling | MIT | **not used** (decided M2, see ADR-004) |
 | xUnit, FluentAssertions or Shouldly, NSubstitute/Moq | tests | Apache-2.0 / varies | FluentAssertions v8+ is commercial for some uses: prefer Shouldly or plain xUnit asserts |
 
 ## 9. Packaging
@@ -78,5 +81,5 @@ Unpackaged, self-contained, single-folder publish (win-x64) plus per-user instal
 1. **Target framework: DECIDED (user, 2026-12-16): .NET 10** (`net10.0-windows10.0.19041.0`), replacing the spec's .NET 8, which left support in Nov 2026.
 2. Folder layout with `src/` + `tests/` vs flat.
 3. Entity rename `InvoiceReminder` → `PaymentReminder`.
-4. Serilog file sink vs minimal custom file logger.
-5. Fluent styling: WPF-UI vs hand-rolled dictionaries (Windows 11 backdrop/Mica needs care either way).
+4. Serilog file sink vs minimal custom file logger. **Decided: Serilog.**
+5. Fluent styling. **Decided (M2): built-in WPF Fluent theme as base plus custom Ledger dictionaries; WPF-UI not used. See ADR-004.**
