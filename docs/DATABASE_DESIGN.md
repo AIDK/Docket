@@ -21,7 +21,9 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | ReminderDate | DateOnly | resolved reminder date (offsets resolved at save) |
 | ReminderPreference | enum/int | **added**: OnDue, 1d, 3d, 7d, Custom, so editing the due date can recompute |
 | SnoozedUntil | UTC datetime | **added**, nullable |
-| Status | int | stored: Pending, Paid, Cancelled only |
+| Status | int | stored: Pending, Paid, Cancelled only (Cancelled = "Archived" in the UI) |
+| ArchivedDate | UTC datetime | **added**, nullable; set on archive, cleared on restore |
+| OverduePromptSnoozedUntil | DateOnly | **added**, nullable; set by "Keep" on the long-overdue prompt |
 | Notes | TEXT | |
 | ImportedDate, CreatedDate, ModifiedDate | UTC | |
 | CompletedDate | UTC | set on Paid, cleared on reopen |

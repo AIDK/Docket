@@ -212,6 +212,13 @@ The user must be able to mark an invoice as paid, reopen a paid reminder if nece
 
 Record completion dates where appropriate.
 
+**Archive and delete (added 2026-12-17, user-approved):**
+- "Archive" is the UI label for the stored Cancelled status. Archived reminders disappear from the Dashboard, active lists, tile counts and notifications, stay searchable, and can be restored.
+- A new "Archive" sidebar view lists archived reminders (paid reminders older than 90 days may also be shown there).
+- Permanent delete is available only from the Archive view, after a confirmation dialog. It removes the database record and the stored copy of the email and attachments; the original email in Outlook is never touched.
+- Lists support multi-select for bulk archive.
+- Long overdue: a reminder overdue for N days (default 30, configurable in Settings) is never hidden automatically. It shows a banner offering Mark paid, Archive or Keep, and its overdue notifications stop until the user chooses Keep (which resets the prompt for another N days).
+
 ### 5.6 Dashboard
 
 Provide an overview with:

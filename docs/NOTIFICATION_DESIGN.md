@@ -30,3 +30,6 @@ Unique key `(PaymentReminderId, NotificationType, ScheduledDate)` plus insert-be
 ## Open questions
 - Default notify time (proposal 09:00 local).
 - Whether the overdue daily repeat is desired (proposal: yes, toggleable).
+
+## Long-overdue behaviour (added 2026-12-17)
+Once a Pending reminder is overdue by the configured number of days (default 30), daily overdue toasts stop and the reminder shows an in-app prompt (Mark paid / Archive / Keep). "Keep" sets `OverduePromptSnoozedUntil` to today + N days. Archived reminders never notify.
