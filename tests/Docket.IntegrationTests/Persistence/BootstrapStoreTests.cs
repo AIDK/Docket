@@ -20,6 +20,14 @@ public sealed class BootstrapStoreTests : IDisposable
         => Assert.Equal(DefaultData, new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
 
     [Fact]
+    public void CreateDefault_WithRootOverride_UsesOverrideFolder()
+        => Assert.Equal(DefaultData, BootstrapStore.CreateDefault(_root).GetDataDirectory());
+
+    [Fact]
+    public void CreateDefault_WithRelativeOverride_Throws()
+        => Assert.Throws<ArgumentException>(() => BootstrapStore.CreateDefault("relative\\folder"));
+
+    [Fact]
     public void SetThenGet_RoundTripsPath()
     {
         var store = new BootstrapStore(BootstrapFile, DefaultData);

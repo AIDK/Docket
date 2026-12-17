@@ -51,3 +51,14 @@ dotnet ef migrations add <Name> -p src/Docket.Infrastructure -s src/Docket.Infra
 - Dev machine: Windows 11, local path `E:\Projects\Docket`, GitHub `https://github.com/AIDK/Docket`.
 - Outlook integration targets **Classic Outlook for Microsoft 365** only (New Outlook does not support this drag format). Anything touching Outlook can only be verified manually by the user; provide a test checklist.
 - Do not run the app elevated; OLE drag-and-drop from a non-elevated Outlook into an elevated app is blocked by Windows (UIPI).
+
+## Visual verification (screenshots)
+Claude can build, launch and screenshot the WPF app (the script was last verified by hand on the dev PC before the isolation change; re-run it once after merging to confirm) on the dev PC (cloud/Linux sessions cannot run WPF; use a session on this machine):
+```
+powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 [-Width 1000 -Height 650] [-Out shots\name.png] [-NoBuild]
+```
+- Builds Debug, starts `Docket.exe`, waits for the main window, optionally resizes it (outer size, physical px), captures it with `PrintWindow` (intended to work even if the window is covered), then closes the app (it force-kills it after 5 s; only temp data is at risk). Then open the PNG with the Read tool.
+- Isolated: the script sets `DOCKET_ROOT` (read by `BootstrapStore.CreateDefault`) to a new temp folder, so the app starts with an empty DB and never touches real data; it aborts before launching if Docket is already running or if the build lacks the override. Because the screenshot is read by Claude, never capture with real data visible (there is no real-data switch).
+- Only the main window is captured (not dialogs/toasts/tray). Interaction (clicking through screens) is not scripted; for that use the computer-use tools or extend the script with UI Automation.
+- DPI is the system's current scaling (printed in the output); change Windows display scaling to test other DPIs.
+- Screenshots go to `shots\` (git-ignored; do not commit).

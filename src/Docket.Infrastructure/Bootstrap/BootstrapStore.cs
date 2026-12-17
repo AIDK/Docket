@@ -17,10 +17,27 @@ public sealed class BootstrapStore : IBootstrapStore
         _defaultDataDirectory = defaultDataDirectory;
     }
 
-    /// <summary>The standard locations: <c>%LocalAppData%\Docket\bootstrap.json</c>, data in <c>...\Docket\Data</c>.</summary>
-    public static BootstrapStore CreateDefault()
+    /// <summary>Name of the environment variable that moves the whole Docket root (tooling and tests only).</summary>
+    public const string RootOverrideVariable = "DOCKET_ROOT";
+
+    /// <summary>
+    /// The standard locations: <c>%LocalAppData%\Docket\bootstrap.json</c>, data in <c>...\Docket\Data</c>.
+    /// If the <c>DOCKET_ROOT</c> environment variable holds an absolute path, that folder is used instead, so screenshot
+    /// and test tooling can run the app without touching the user's real data.
+    /// </summary>
+    public static BootstrapStore CreateDefault() => CreateDefault(Environment.GetEnvironmentVariable(RootOverrideVariable));
+
+    /// <exception cref="ArgumentException">The override is set but is not an absolute path.</exception>
+    public static BootstrapStore CreateDefault(string? rootOverride)
     {
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Docket");
+        string root;
+        if (string.IsNullOrWhiteSpace(rootOverride))
+            root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Docket");
+        else if (Path.IsPathFullyQualified(rootOverride))
+            root = rootOverride;
+        else
+            throw new ArgumentException($"{RootOverrideVariable} must be an absolute path.", nameof(rootOverride));
+
         return new BootstrapStore(Path.Combine(root, "bootstrap.json"), Path.Combine(root, "Data"));
     }
 
