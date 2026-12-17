@@ -8,7 +8,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | 0 | Planning and documentation | In progress (awaiting review) | docs reviewed; open decisions answered |
 | 1 | Outlook drag-and-drop proof of concept | Completed (2026-12-17, approved by user; GO, see M1_FINDINGS.md. Open items carried to M3: large-email test, fixed-build re-run skipped by user) | all 7 PoC tests pass on user's Classic Outlook; findings documented |
 | 2 | Application foundation | Completed (approved by user 2026-12-17) | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
-| 3 | Email import and storage | Not started | validated import; MSG + attachments stored; duplicates detected; errors reported |
+| 3 | Email import and storage | In progress (built and tested on Linux; awaiting manual Outlook test, see M3_TEST_CHECKLIST.md) | validated import; MSG + attachments stored; duplicates detected; errors reported |
 | 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |
 | 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
 | 6 | Toasts, tray and startup | Not started | toast actions, tray, Task Scheduler startup, graceful exit |
@@ -31,6 +31,9 @@ Create the real solution, DI/host, MVVM base, EF Core + initial migration, setti
 
 ### M3 — Import and storage
 Productionise M1 code behind `IEmailImportService`; staging then atomic move; transactions; duplicate detection; error taxonomy and UI messages; integration tests with sample MSG fixtures (non-sensitive, generated).
+
+### M3 — status
+Built: Core import contracts (`IEmailImportService`, results, errors, duplicate keys, file-name sanitiser), Infrastructure OLE drop reader (production version of the M1 code), MsgReader parsing with attachment extraction, staging and atomic move, duplicate detection, single-transaction commit with rollback of the file move, startup staging cleanup, and an "Import email" page with a drop zone that shows what was read (nothing is saved until M4's registration screen calls `CommitAsync`). Tests: 66 unit, 60 integration (fixtures generated with MsgKit). Not verified: anything that needs real Classic Outlook or a Windows display.
 
 ### M4 — Reminder management
 Registration screen, preferences → `ReminderDate`, edit, status transitions, snooze, cancel. Core rules fully unit tested.

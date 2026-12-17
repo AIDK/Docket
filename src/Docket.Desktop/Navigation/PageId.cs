@@ -8,5 +8,6 @@ public enum PageId
     Everything,
     Paid,
     Archive,
+    Import,
     Settings,
 }

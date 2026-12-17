@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Docket.Core.Import;
 using Docket.Core.Storage;
 using Docket.Desktop.Navigation;
 using Docket.Desktop.ViewModels;
@@ -53,11 +54,13 @@ public partial class App : Application
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>();
             services.AddTransient<SettingsViewModel>();
+            services.AddSingleton<ImportViewModel>(); // keeps staged emails while the person moves between pages
             services.AddTransient<MainWindow>();
             _services = services.BuildServiceProvider();
             _log = _services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
             await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
+            await _services.GetRequiredService<IEmailImportService>().CleanStagingAsync(); // leftovers from a crash or exit mid-import
 
             var main = _services.GetRequiredService<MainViewModel>();
             await main.InitializeAsync();

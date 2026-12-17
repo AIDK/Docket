@@ -6,3 +6,4 @@ dist/
 publish/
 design-time.db*
 TestResults/
+.mono/

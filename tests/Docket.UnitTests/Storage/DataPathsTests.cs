@@ -13,13 +13,14 @@ public class DataPathsTests
 
         Assert.Equal(Path.Combine(AbsoluteRoot, "Database", "reminders.db"), paths.DatabaseFile);
         Assert.Equal(Path.Combine(AbsoluteRoot, "Emails"), paths.EmailsDirectory);
+        Assert.Equal(Path.Combine(AbsoluteRoot, "Staging"), paths.StagingDirectory);
         Assert.Equal(Path.Combine(AbsoluteRoot, "Backups"), paths.BackupsDirectory);
         Assert.Equal(Path.Combine(AbsoluteRoot, "Logs"), paths.LogsDirectory);
     }
 
     [Fact]
-    public void AllDirectories_ContainsRootAndFourSubfolders()
-        => Assert.Equal(5, new DataPaths(AbsoluteRoot).AllDirectories.Count);
+    public void AllDirectories_ContainsRootAndFiveSubfolders()
+        => Assert.Equal(6, new DataPaths(AbsoluteRoot).AllDirectories.Count);
 
     [Theory]
     [InlineData("")]

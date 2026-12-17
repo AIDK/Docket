@@ -17,9 +17,11 @@ public sealed class DataPaths
     public string DatabaseDirectory => Path.Combine(Root, "Database");
     public string DatabaseFile => Path.Combine(DatabaseDirectory, "reminders.db");
     public string EmailsDirectory => Path.Combine(Root, "Emails");
+    /// <summary>Emails being imported. Same volume as <see cref="EmailsDirectory"/> so the final move is a rename.</summary>
+    public string StagingDirectory => Path.Combine(Root, "Staging");
     public string BackupsDirectory => Path.Combine(Root, "Backups");
     public string LogsDirectory => Path.Combine(Root, "Logs");
 
     public IReadOnlyList<string> AllDirectories =>
-        [Root, DatabaseDirectory, EmailsDirectory, BackupsDirectory, LogsDirectory];
+        [Root, DatabaseDirectory, EmailsDirectory, StagingDirectory, BackupsDirectory, LogsDirectory];
 }

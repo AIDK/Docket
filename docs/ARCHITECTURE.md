@@ -66,8 +66,9 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 | CommunityToolkit.Mvvm 8.4.2 | MVVM helpers | MIT | in use since M2 |
 | Microsoft.EntityFrameworkCore.Sqlite / .Design 10.0.16 | in use since M2 (Design is build-time only, `PrivateAssets=all`) | MIT | EF packages must match the TFM major (11.x is net11-only) |
 | xunit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1 | tests (plain asserts, no assertion library) | Apache-2.0 / MIT | in use since M2 |
-| MsgReader (Sicos1977) | parse MSG, attachments | MIT | evaluate in M1; fallback OpenMcdf + own MAPI parsing |
-| OpenMcdf | compound file read/write (if needed for OLE IStorage handling) | MPL-2.0 | only if needed |
+| MsgReader (Sicos1977) 6.2.1 | parse MSG, extract attachments (Infrastructure) | MIT | in use since M3; maintained, net10.0 build. **Caveat:** its dependency Microsoft.Maui.Graphics drags Windows App SDK, Win2D and MSIX tooling into a `windows10.0.19041.0` project (about 12 packages, 80 MB, and a failing PRI build step on Linux). Docket.Desktop.csproj excludes all of them with `ExcludeAssets="all"`; re-check the list after updating MsgReader (`dotnet build`, then look for `Microsoft.WindowsAppSDK*` in `bin`). |
+| MsgKit (Sicos1977) 3.1.0 | generate synthetic .msg fixtures (tests only) | MIT | in use since M3; brings MimeKit.Core and OpenMcdf into the test project only |
+| OpenMcdf | compound file read/write | MPL-2.0 | not used directly; arrives transitively with MsgReader |
 | Microsoft.Toolkit.Uwp.Notifications / CommunityToolkit.WinUI.Notifications | toasts for unpackaged app | MIT | verify current package name |
 | H.NotifyIcon.Wpf | tray icon | MIT | |
 | TaskScheduler (dahall) | create logon task | MIT | alternative: `schtasks.exe` |
