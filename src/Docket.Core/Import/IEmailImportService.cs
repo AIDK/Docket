@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices.ComTypes;
 using Docket.Core.Entities;
 
 namespace Docket.Core.Import;
@@ -15,7 +14,7 @@ public interface IEmailImportService
     /// OLE data object belongs to Outlook and the bytes are copied before the first await. Parsing, hashing and
     /// duplicate checks then run off the UI thread.
     /// </summary>
-    Task<IReadOnlyList<ImportItemResult>> PrepareAsync(IDataObject dropData, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ImportItemResult>> PrepareAsync(DroppedData dropData, CancellationToken cancellationToken = default);
 
     /// <summary>Moves a staged email into permanent storage and registers it. Throws <see cref="EmailImportException"/>.</summary>
     Task<PaymentReminder> CommitAsync(StagedEmail staged, ReminderRegistration registration, CancellationToken cancellationToken = default);

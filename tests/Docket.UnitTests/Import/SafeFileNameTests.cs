@@ -20,8 +20,56 @@ public class SafeFileNameTests
     [InlineData("nul.txt", "_nul.txt")]
     [InlineData("COM1.pdf", "_COM1.pdf")]
     [InlineData("lpt9", "_lpt9")]
+    [InlineData("COM\u00B9.txt", "_COM\u00B9.txt")]
     public void Sanitize_ReservedDeviceName_IsPrefixed(string input, string expected)
         => Assert.Equal(expected, SafeFileName.Sanitize(input, "fallback"));
+
+    [Theory]
+    [InlineData("nul.tar.gz", "_nul.tar.gz")]
+    [InlineData("CON .txt", "_CON.txt")]
+    [InlineData("aux.", "_aux")]
+    [InlineData("console.txt", "console.txt")]
+    public void Sanitize_DeviceNameBeforeFirstDot_IsPrefixed(string input, string expected)
+        => Assert.Equal(expected, SafeFileName.Sanitize(input, "fallback"));
+
+    [Fact]
+    public void Sanitize_ConsecutiveUnderscores_ArePreserved()
+        => Assert.Equal("a__b.txt", SafeFileName.Sanitize("a__b.txt", "fallback"));
+
+    [Fact]
+    public void MakeUnique_NearMaximumLength_StaysWithinLimit()
+    {
+        var used = new HashSet<string>();
+        var name = new string('a', 116) + ".pdf"; // 120 characters
+        SafeFileName.MakeUnique(name, used);
+
+        var second = SafeFileName.MakeUnique(name, used);
+
+        Assert.True(second.Length <= 120);
+        Assert.EndsWith(" (2).pdf", second);
+    }
+
+    [Fact]
+    public void MakeUnique_TruncationInsideSurrogatePair_DoesNotLeaveLoneSurrogate()
+    {
+        var used = new HashSet<string>();
+        var name = new string('a', 111) + "\U0001F600" + ".pdf"; // emoji straddles the cut for " (2).pdf"
+        SafeFileName.MakeUnique(name, used);
+
+        var second = SafeFileName.MakeUnique(name, used);
+
+        // A lone surrogate cannot be encoded: this throws if the cut split the emoji.
+        _ = new System.Text.UTF8Encoding(false, true).GetBytes(second);
+        Assert.True(second.Length <= 120);
+    }
+
+    [Fact]
+    public void ForDisplay_ZeroWidthNonJoiner_IsKept()
+        => Assert.Equal("mi\u200Ckhahad", SafeFileName.ForDisplay("mi\u200Ckhahad"));
+
+    [Fact]
+    public void ForDisplay_RightToLeftOverrideAndControls_AreReplaced()
+        => Assert.Equal("invoice\u00B7fdp.exe\u00B7", SafeFileName.ForDisplay("invoice\u202Efdp.exe\u0007"));
 
     [Theory]
     [InlineData(null)]

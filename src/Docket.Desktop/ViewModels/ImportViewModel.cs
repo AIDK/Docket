@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.ComTypes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Docket.Core.Import;
@@ -29,6 +28,7 @@ public partial class ImportViewModel : PageViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResults))]
     [NotifyPropertyChangedFor(nameof(ShowEmptyHint))]
+    [NotifyPropertyChangedFor(nameof(CanAcceptDrop))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -37,40 +37,48 @@ public partial class ImportViewModel : PageViewModel
     public bool HasResults => Results.Count > 0;
     public bool ShowEmptyHint => !IsBusy && Results.Count == 0;
 
+    /// <summary>True while a drop is being read; the view refuses further drops until it is done.</summary>
+    public bool CanAcceptDrop => !IsBusy;
+
     /// <summary>
     /// Called from the Drop event. The first thing it does is start <see cref="IEmailImportService.PrepareAsync"/>, which
     /// copies the bytes before its first await: the data object belongs to Outlook and is only valid during the drop.
+    /// A drop that arrives while another is being read is ignored.
     /// </summary>
-    public async Task HandleDropAsync(IDataObject dropData)
+    public async Task HandleDropAsync(DroppedData dropData)
     {
-        var previous = Results.Select(r => r.Result.Staged).OfType<StagedEmail>().ToList();
-        Task<IReadOnlyList<ImportItemResult>> prepare;
-        try
-        {
-            prepare = _import.PrepareAsync(dropData); // synchronous part runs here, on the UI thread
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError("Reading the drop failed ({ExceptionType}).", ex.GetType().Name);
-            ShowResults([ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
-                "Something unexpected went wrong while reading the dropped email. Details were written to the log."))]);
+        if (IsBusy)
             return;
-        }
 
         IsBusy = true;
-        Summary = "Reading email…";
+        var previous = StagedItems();
         try
         {
-            var results = await prepare;
-            foreach (var staged in previous)
-                await _import.DiscardAsync(staged);
+            var prepare = _import.PrepareAsync(dropData); // synchronous part runs here, on the UI thread
+            Summary = "Reading email…";
+
+            IReadOnlyList<ImportItemResult> results;
+            try
+            {
+                results = await prepare;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError("Import failed ({ExceptionType}).", ex.GetType().Name);
+                results = [ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
+                    "Something unexpected went wrong while importing. Details were written to the log."))];
+            }
+
+            // Whatever was staged by the previous drop leaves the list now, so its folders must go too.
+            await DiscardAsync(previous);
             ShowResults(results);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Import failed ({ExceptionType}).", ex.GetType().Name);
+            _logger.LogError("Reading the drop failed ({ExceptionType}).", ex.GetType().Name);
+            await DiscardAsync(previous);
             ShowResults([ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
-                "Something unexpected went wrong while importing. Details were written to the log."))]);
+                "Something unexpected went wrong while reading the dropped email. Details were written to the log."))]);
         }
         finally
         {
@@ -81,12 +89,31 @@ public partial class ImportViewModel : PageViewModel
     [RelayCommand]
     private async Task ClearAsync()
     {
-        foreach (var staged in Results.Select(r => r.Result.Staged).OfType<StagedEmail>().ToList())
-            await _import.DiscardAsync(staged);
+        if (IsBusy)
+            return;
+
+        await DiscardAsync(StagedItems());
         Results.Clear();
         Summary = string.Empty;
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(ShowEmptyHint));
+    }
+
+    private List<StagedEmail> StagedItems() => Results.Select(r => r.Result.Staged).OfType<StagedEmail>().ToList();
+
+    private async Task DiscardAsync(IEnumerable<StagedEmail> staged)
+    {
+        foreach (var item in staged)
+        {
+            try
+            {
+                await _import.DiscardAsync(item);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning("Discarding a staged email failed ({ExceptionType}).", ex.GetType().Name);
+            }
+        }
     }
 
     private void ShowResults(IReadOnlyList<ImportItemResult> results)

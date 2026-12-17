@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.ComTypes;
+using System.Data.Common;
 using System.Security.Cryptography;
 using Docket.Core.Entities;
 using Docket.Core.Import;
@@ -16,8 +17,8 @@ namespace Docket.Infrastructure.Import;
 /// </summary>
 public sealed class EmailImportService : IEmailImportService
 {
-    /// <summary>Largest message accepted. Attachments are held in memory while extracting, so this is a safety limit.</summary>
-    public const long MaxMessageBytes = 1024L * 1024 * 1024;
+    /// <summary>Largest message accepted. The copy out of Outlook runs on the UI thread and attachments are held in memory while extracting, so the limit is deliberately modest. It is checked after the copy: it bounds what is kept, not how long the copy takes.</summary>
+    public const long MaxMessageBytes = 256L * 1024 * 1024;
 
     private readonly DataPaths _paths;
     private readonly IDbContextFactory<DocketDbContext> _dbFactory;
@@ -39,25 +40,41 @@ public sealed class EmailImportService : IEmailImportService
         _reader = new OutlookDropReader(paths, loggerFactory.CreateLogger<OutlookDropReader>());
     }
 
-    public async Task<IReadOnlyList<ImportItemResult>> PrepareAsync(IDataObject dropData, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ImportItemResult>> PrepareAsync(DroppedData dropData, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dropData);
 
+        if (dropData.NativeDataObject is not IDataObject com)
+        {
+            return [ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.NotAnOutlookEmail,
+                "This is not an email from Classic Outlook. Drag the message from the message list in Classic Outlook for Microsoft 365."))];
+        }
+
         // Synchronous on purpose: runs on the caller's (UI) thread, before the first await.
-        var dropped = _reader.CopyToStaging(dropData, MaxMessageBytes);
+        var dropped = _reader.CopyToStaging(com, MaxMessageBytes);
 
         var results = new List<ImportItemResult>(dropped.Count);
         var batch = new List<(ParsedEmail Email, string Hash)>();
-        foreach (var item in dropped)
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (item.Failure is not null || item.MsgPath is null)
+            foreach (var item in dropped)
             {
-                results.Add(ImportItemResult.Failed(item.SourceName, item.Failure!));
-                continue;
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                if (item.Failure is not null || item.MsgPath is null)
+                {
+                    results.Add(ImportItemResult.Failed(item.SourceName, item.Failure!));
+                    continue;
+                }
 
-            results.Add(await PrepareFileAsync(item.Id, item.SourceName, item.MsgPath, batch, cancellationToken).ConfigureAwait(false));
+                results.Add(await PrepareFileAsync(item.Id, item.SourceName, item.MsgPath, batch, cancellationToken).ConfigureAwait(false));
+            }
+        }
+        catch
+        {
+            // Nothing is returned to the caller, so nothing else would ever delete these folders.
+            foreach (var item in dropped.Where(d => d.MsgPath is not null))
+                DeleteQuietly(Path.GetDirectoryName(item.MsgPath!)!);
+            throw;
         }
 
         return results;
@@ -121,6 +138,7 @@ public sealed class EmailImportService : IEmailImportService
         var relativeDirectory = $"Emails/{now:yyyy}/{now:MM}/{staged.Id:N}";
         var finalDirectory = SafeFileName.CombineUnder(_paths.Root, relativeDirectory);
         var moved = false;
+        var committed = false;
 
         try
         {
@@ -141,13 +159,15 @@ public sealed class EmailImportService : IEmailImportService
             db.PaymentReminders.Add(reminder);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            committed = true;
 
             _logger.LogInformation("Import {ImportId}: registered, {Attachments} attachment(s).", staged.Id, reminder.Attachments.Count);
             return reminder;
         }
         catch (Exception ex)
         {
-            if (moved)
+            // Once the database row is committed the files belong to it and must stay.
+            if (moved && !committed)
             {
                 RestoreToStaging(finalDirectory, staged.StagingDirectory);
                 RemoveIfEmpty(Path.GetDirectoryName(finalDirectory)); // month folder
@@ -157,9 +177,20 @@ public sealed class EmailImportService : IEmailImportService
             if (ex is OperationCanceledException or EmailImportException)
                 throw;
 
-            var failure = ex is DbUpdateException
-                ? new ImportFailure(ImportErrorKind.StorageFailed, "The email could not be saved to the database. Nothing was changed; please try again.")
-                : ImportErrors.FromException(ex);
+            ImportFailure failure;
+            if (ex is DbUpdateException)
+            {
+                // Another import may have registered the same email between our check and our insert.
+                var raced = await TryFindDuplicateAsync(staged).ConfigureAwait(false);
+                failure = raced is not null
+                    ? new ImportFailure(ImportErrorKind.Duplicate, DuplicateMessage(raced))
+                    : new ImportFailure(ImportErrorKind.StorageFailed, "The email could not be saved to the database. Nothing was changed; please try again.");
+            }
+            else
+            {
+                failure = ImportErrors.FromException(ex);
+            }
+
             _logger.LogError("Import {ImportId}: commit failed ({Kind}, {ExceptionType}).", staged.Id, failure.Kind, ex.GetType().Name);
             throw new EmailImportException(failure.Kind, failure.Message, ex);
         }
@@ -225,6 +256,18 @@ public sealed class EmailImportService : IEmailImportService
                 CreatedDate = now,
             })],
         };
+    }
+
+    private async Task<DuplicateMatch?> TryFindDuplicateAsync(StagedEmail staged)
+    {
+        try
+        {
+            return await FindExistingAsync(staged.Email, staged.ContentHash, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     private static DuplicateMatch? FindInBatch(List<(ParsedEmail Email, string Hash)> batch, ParsedEmail email, string hash)
@@ -295,9 +338,9 @@ public sealed class EmailImportService : IEmailImportService
     }
 
     private static string DuplicateMessage(DuplicateMatch match)
-        => $"This email is already registered (\"{match.ExistingSubject}\").";
+        => $"This email is already registered (\"{SafeFileName.ForDisplay(match.ExistingSubject)}\").";
 
-    private static void RestoreToStaging(string finalDirectory, string stagingDirectory)
+    private void RestoreToStaging(string finalDirectory, string stagingDirectory)
     {
         try
         {
@@ -306,7 +349,10 @@ public sealed class EmailImportService : IEmailImportService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The files stay in the Emails folder; the person can drag the email in again. Nothing is registered.
+            // Nothing is registered, so a copy left in Emails would be an orphan nobody can see. The original is still
+            // in Outlook and can be dragged in again, so remove the copy.
+            _logger.LogWarning("Could not move a rolled-back import to staging ({ExceptionType}); deleting the copy.", ex.GetType().Name);
+            DeleteQuietly(finalDirectory);
         }
     }
 

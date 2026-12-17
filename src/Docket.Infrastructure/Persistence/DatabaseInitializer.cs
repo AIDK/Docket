@@ -1,3 +1,4 @@
+using Docket.Core.Import;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -52,17 +53,17 @@ public sealed class DatabaseInitializer
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError(ex, "Database initialisation failed ({ExceptionType}).", ex.GetType().Name);
+            _logger.LogError("Database initialisation failed: {Failure}.", ExceptionSummary.Describe(ex));
             throw new DatabaseInitializationException(
-                "Docket could not open or update its database. Your data has not been changed. " +
-                "A backup was taken before the update where possible (Backups folder in the data directory).",
+                "Docket could not open or update its database. Details are in the Logs folder inside the data directory. " +
+                "If a database update was under way, the backup taken just before it is in the Backups folder.",
                 ex);
         }
     }
 
     internal async Task BackupAsync(DocketDbContext context, string lastAppliedMigration, CancellationToken cancellationToken)
     {
-        var stamp = _clock.GetUtcNow().ToString("yyyyMMdd-HHmmss");
+        var stamp = _clock.GetUtcNow().ToString("yyyyMMdd-HHmmss-fff");
         var target = Path.Combine(_paths.BackupsDirectory, $"pre-migration-{stamp}-{lastAppliedMigration}.db");
 
         // VACUUM INTO is SQLite's consistent online copy; a raw file copy of a WAL database is not safe.

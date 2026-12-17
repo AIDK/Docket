@@ -18,19 +18,19 @@ public sealed class ImportResultViewModel
         Result = result;
         var email = result.Email;
 
-        Title = email?.Subject ?? result.SourceName;
+        Title = SafeFileName.ForDisplay(email?.Subject ?? result.SourceName);
         Outcome = result.Failure is not null ? ImportOutcome.Failed
             : result.Duplicate is not null ? ImportOutcome.Duplicate
             : ImportOutcome.Ready;
 
         if (email is not null)
         {
-            var sender = email.SenderName ?? email.SenderEmail ?? "Unknown sender";
+            var sender = SafeFileName.ForDisplay(email.SenderName ?? email.SenderEmail ?? "Unknown sender");
             var received = email.ReceivedUtc is { } utc
                 ? utc.ToLocalTime().ToString("d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture)
                 : "date unknown";
             Detail = $"{sender}  ·  received {received}";
-            Attachments = [.. email.Attachments.Select(a => a.IsInline ? $"{a.FileName} (inline)" : a.FileName)];
+            Attachments = [.. email.Attachments.Select(a => SafeFileName.ForDisplay(a.IsInline ? $"{a.FileName} (inline)" : a.FileName))];
         }
         else
         {
