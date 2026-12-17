@@ -11,7 +11,7 @@
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0"
                    Text="The time of day, on a 24-hour clock, at which reminders appear. For example 09:00." />
 
-        <TextBlock Text="LONG-OVERDUE PROMPT" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
+        <TextBlock Text="LONG-OVERDUE PROMPT (DAYS)" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
         <TextBox Style="{StaticResource LedgerTextBox}" Width="120" HorizontalAlignment="Left"
                  Text="{Binding LongOverdueDaysText, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="Days overdue before the prompt appears" />

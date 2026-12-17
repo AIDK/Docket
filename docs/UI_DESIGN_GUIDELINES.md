@@ -25,7 +25,7 @@ Typography and rules do the work: no cards, tiles, chips, gradients, shadows or 
 | Archived | `#6F6A60` | Archived status text |
 | Focus | Ink 2 px outline, offset 2 | Keyboard focus |
 
-Window chrome uses the system title bar and caption buttons; Mica is not used (opaque paper background). Light theme only for now; tokens are resource-based.
+Window chrome keeps the native title bar and caption buttons (snap layouts, keyboard, accessibility), but on Windows 11 the bar is tinted with Paper, its text with Ink and its border with Rule through DWM (`DWMWA_CAPTION_COLOR`), so it does not pick up the system accent colour. Older Windows and high-contrast themes keep the system title bar. Mica is not used (opaque paper background). Light theme only for now; tokens are resource-based.
 
 ## Typography
 - **Georgia** (ships with Windows): page title 34 regular (-0.8 letter-spacing), detail title 44, sender names 19 bold, big day numbers 34, wordmark 26 bold with an brand red full stop.

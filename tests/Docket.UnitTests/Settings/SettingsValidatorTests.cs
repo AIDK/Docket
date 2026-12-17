@@ -12,7 +12,7 @@ public class SettingsValidatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    [InlineData(3651)]
+    [InlineData(366)]
     public void Validate_LongOverdueDaysOutOfRange_ReturnsError(int days)
     {
         var errors = SettingsValidator.Validate(new AppSettings { LongOverdueDays = days });
@@ -22,7 +22,7 @@ public class SettingsValidatorTests
     [Theory]
     [InlineData(1)]
     [InlineData(30)]
-    [InlineData(3650)]
+    [InlineData(365)]
     public void Validate_LongOverdueDaysInRange_NoErrors(int days)
         => Assert.Empty(SettingsValidator.Validate(new AppSettings { LongOverdueDays = days }));
 
