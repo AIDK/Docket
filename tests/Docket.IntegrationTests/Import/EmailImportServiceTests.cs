@@ -3,6 +3,7 @@ using Docket.Core.Import;
 using Docket.Infrastructure.Import;
 using Docket.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using static Docket.IntegrationTests.Support.MsgFixtures;
 
 namespace Docket.IntegrationTests.Import;
@@ -49,6 +50,50 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
         var result = await PrepareAsync(msg);
         Assert.True(result.IsReady, result.Failure?.Message);
         return await _service.CommitAsync(result.Staged!, Registration());
+    }
+
+    [Fact]
+    public async Task Import_LogsIdentifyingFieldsButNeverTheBodyOrRecipients()
+    {
+        var capture = new CapturingLoggerProvider();
+        using var factory = LoggerFactory.Create(b => b.AddProvider(capture));
+        var service = new EmailImportService(
+            _env.Paths, _env.Get<IDbContextFactory<Docket.Infrastructure.Persistence.DocketDbContext>>(),
+            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), factory);
+        var id = Guid.NewGuid();
+
+        var result = await service.PrepareFileAsync(
+            id, "item.msg", Stage(Create(subject: "Invoice 9001", body: "TOPSECRET-BODY-TEXT"), id), [], CancellationToken.None);
+        await service.CommitAsync(result.Staged!, Registration());
+
+        var log = string.Join("\n", capture.Lines);
+        Assert.Contains("Invoice 9001", log);
+        Assert.Contains("billing@acme.test", log);
+        Assert.Contains("fixture-1@acme.test", log);
+        Assert.DoesNotContain("TOPSECRET-BODY-TEXT", log);
+        Assert.DoesNotContain("me@example.test", log); // recipients: count only
+
+        // The same email again: the duplicate line identifies it and still carries no body.
+        var again = await service.PrepareFileAsync(
+            Guid.NewGuid(), "item.msg", Stage(Create(subject: "Invoice 9001", body: "TOPSECRET-BODY-TEXT-2")), [], CancellationToken.None);
+        Assert.NotNull(again.Duplicate);
+        Assert.Contains(capture.Lines, l => l.Contains("duplicate") && l.Contains("Invoice 9001"));
+        Assert.DoesNotContain(capture.Lines, l => l.Contains("TOPSECRET"));
+    }
+
+    [Fact]
+    public async Task Import_SubjectWithLineBreak_CannotForgeLogLines()
+    {
+        var capture = new CapturingLoggerProvider();
+        using var factory = LoggerFactory.Create(b => b.AddProvider(capture));
+        var service = new EmailImportService(
+            _env.Paths, _env.Get<IDbContextFactory<Docket.Infrastructure.Persistence.DocketDbContext>>(),
+            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), factory);
+        var id = Guid.NewGuid();
+
+        await service.PrepareFileAsync(id, "x.msg", Stage(Create(subject: "Real\r\n2026-12-17 [INF] forged"), id), [], CancellationToken.None);
+
+        Assert.DoesNotContain(capture.Lines, l => l.Contains('\n') || l.Contains('\r'));
     }
 
     [Fact]

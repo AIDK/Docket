@@ -1,4 +1,3 @@
-using Docket.Core.Import;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -53,7 +52,7 @@ public sealed class DatabaseInitializer
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Database initialisation failed: {Failure}.", ExceptionSummary.Describe(ex));
+            _logger.LogError(ex, "Database initialisation failed.");
             throw new DatabaseInitializationException(
                 "Docket could not open or update its database. Details are in the Logs folder inside the data directory. " +
                 "If a database update was under way, the backup taken just before it is in the Backups folder.",

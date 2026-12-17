@@ -75,7 +75,7 @@ public partial class SettingsViewModel : PageViewModel
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Saving settings failed ({ExceptionType}).", ex.GetType().Name);
+            _logger.LogError(ex, "Saving settings failed.");
             ErrorMessage = "The settings could not be saved. Please try again.";
             return;
         }

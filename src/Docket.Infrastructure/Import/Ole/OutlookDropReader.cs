@@ -36,7 +36,7 @@ internal sealed class OutlookDropReader
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException)
         {
-            _logger.LogWarning("Reading the drop descriptors failed ({ExceptionType}).", ex.GetType().Name);
+            _logger.LogWarning(ex, "Reading the drop descriptors failed.");
             return [Failed("(dropped item)", ImportErrorKind.OutlookReadFailed,
                 "Outlook did not hand over the message. Please try dragging it again.")];
         }
@@ -96,11 +96,12 @@ internal sealed class OutlookDropReader
                 return Failed(name, ImportErrorKind.AttachmentDragged, AttachmentMessage);
             }
 
+            _logger.LogInformation("Import {ImportId}: copied drop item {Index} ({SourceName}), {Bytes} bytes.", id, descriptor.Index, SafeFileName.ForDisplay(name), length);
             return new DroppedItem(id, name, path, null);
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException or NotSupportedException)
         {
-            _logger.LogWarning("Copying drop item {Index} failed ({ExceptionType}, HRESULT 0x{HResult:X8}).", descriptor.Index, ex.GetType().Name, ex.HResult);
+            _logger.LogWarning(ex, "Import {ImportId}: copying drop item {Index} ({SourceName}) failed, HRESULT 0x{HResult:X8}.", id, descriptor.Index, SafeFileName.ForDisplay(name), ex.HResult);
             DeleteQuietly(directory);
             if (ImportErrors.IsDiskFull(ex))
                 return new DroppedItem(id, name, null, ImportErrors.FromStorageException(ex));
@@ -109,7 +110,7 @@ internal sealed class OutlookDropReader
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogWarning("Copying drop item {Index} failed ({ExceptionType}).", descriptor.Index, ex.GetType().Name);
+            _logger.LogWarning(ex, "Import {ImportId}: copying drop item {Index} ({SourceName}) failed.", id, descriptor.Index, SafeFileName.ForDisplay(name));
             DeleteQuietly(directory);
             var failure = ImportErrors.FromStorageException(ex);
             return new DroppedItem(id, name, null, failure);

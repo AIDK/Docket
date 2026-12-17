@@ -100,12 +100,12 @@ public sealed class EmailImportService : IEmailImportService
             if (duplicate is not null)
             {
                 DeleteQuietly(stagingDirectory);
-                _logger.LogInformation("Import {ImportId}: duplicate ({Reason}).", id, duplicate.Reason);
+                _logger.LogInformation("Import {ImportId}: duplicate ({Reason}) of {ExistingReminderId}. Subject {Subject}, sender {Sender}, Message-ID {MessageId}.", id, duplicate.Reason, duplicate.ExistingReminderId, L(email.Subject), L(email.SenderEmail), L(email.MessageId));
                 return ImportItemResult.IsDuplicate(sourceName, email, duplicate);
             }
 
             batch.Add((email, hash));
-            _logger.LogInformation("Import {ImportId}: staged, {Bytes} bytes, {Attachments} attachment(s).", id, size, email.Attachments.Count);
+            _logger.LogInformation("Import {ImportId}: staged, {Bytes} bytes, {Attachments} attachment(s), {Recipients} recipient(s). Subject {Subject}, sender {Sender}, received {Received:u}, Message-ID {MessageId}.", id, size, email.Attachments.Count, email.Recipients.Count, L(email.Subject), L(email.SenderEmail), email.ReceivedUtc, L(email.MessageId));
             return ImportItemResult.Ready(sourceName, new StagedEmail(id, email, hash, stagingDirectory, size));
         }
         catch (OperationCanceledException)
@@ -117,7 +117,7 @@ public sealed class EmailImportService : IEmailImportService
         {
             DeleteQuietly(stagingDirectory);
             var failure = ImportErrors.FromException(ex);
-            _logger.LogWarning("Import {ImportId}: failed ({Kind}, {ExceptionType}).", id, failure.Kind, ex.GetType().Name);
+            _logger.LogWarning(ex, "Import {ImportId}: failed ({Kind}). Source {SourceName}.", id, failure.Kind, L(sourceName));
             return ImportItemResult.Failed(sourceName, failure);
         }
     }
@@ -161,7 +161,7 @@ public sealed class EmailImportService : IEmailImportService
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             committed = true;
 
-            _logger.LogInformation("Import {ImportId}: registered, {Attachments} attachment(s).", staged.Id, reminder.Attachments.Count);
+            _logger.LogInformation("Import {ImportId}: registered as reminder {ReminderId}, {Attachments} attachment(s). Subject {Subject}, sender {Sender}, Message-ID {MessageId}.", staged.Id, reminder.Id, reminder.Attachments.Count, L(reminder.Subject), L(reminder.SenderEmail), L(reminder.MessageId));
             return reminder;
         }
         catch (Exception ex)
@@ -191,7 +191,7 @@ public sealed class EmailImportService : IEmailImportService
                 failure = ImportErrors.FromException(ex);
             }
 
-            _logger.LogError("Import {ImportId}: commit failed ({Kind}, {ExceptionType}).", staged.Id, failure.Kind, ex.GetType().Name);
+            _logger.LogError(ex, "Import {ImportId}: commit failed ({Kind}). Subject {Subject}, sender {Sender}, Message-ID {MessageId}.", staged.Id, failure.Kind, L(staged.Email.Subject), L(staged.Email.SenderEmail), L(staged.Email.MessageId));
             throw new EmailImportException(failure.Kind, failure.Message, ex);
         }
     }
@@ -337,6 +337,9 @@ public sealed class EmailImportService : IEmailImportService
         return null;
     }
 
+    /// <summary>Values from the email go into the log; line breaks must not be able to forge log entries.</summary>
+    private static string? L(string? value) => value is null ? null : SafeFileName.ForDisplay(value);
+
     private static string DuplicateMessage(DuplicateMatch match)
         => $"This email is already registered (\"{SafeFileName.ForDisplay(match.ExistingSubject)}\").";
 
@@ -351,7 +354,7 @@ public sealed class EmailImportService : IEmailImportService
         {
             // Nothing is registered, so a copy left in Emails would be an orphan nobody can see. The original is still
             // in Outlook and can be dragged in again, so remove the copy.
-            _logger.LogWarning("Could not move a rolled-back import to staging ({ExceptionType}); deleting the copy.", ex.GetType().Name);
+            _logger.LogWarning(ex, "Could not move a rolled-back import {ImportId} to staging; deleting the copy.", Path.GetFileName(finalDirectory));
             DeleteQuietly(finalDirectory);
         }
     }

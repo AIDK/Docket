@@ -17,6 +17,6 @@ Run `Run-Docket.cmd` (not elevated), open **Import email**, and drag emails from
 | 11 | Drag an email of 25 MB or more | Reads; note how long the window freezes |
 | 12 | Drag an email with an attached .msg or .eml | Attached message listed |
 | 13 | Click **Clear**, close and reopen Docket | The `Staging` folder inside the data folder (shown on the Settings page) is empty (startup cleans it) |
-| 14 | Open the newest file in the data folder's `Logs` folder | Lines show counts and sizes only; no subjects, names or addresses |
+| 14 | Open the newest file in the data folder's `Logs` folder | Lines show ids, subject, sender, Message-ID, sizes and counts (enough to trace an email), and full exceptions if something failed. No email body text, and no recipient list |
 
 What I could not test without Outlook: all of the above against real mail. Fixture-based automated tests cover parsing, attachment names, duplicates, commit and rollback.
