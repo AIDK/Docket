@@ -38,6 +38,17 @@ public partial class SettingsViewModel : PageViewModel
 
     public bool HasError => ErrorMessage.Length > 0;
 
+    // A message about an old value must not linger once the person edits the field.
+    partial void OnNotifyTimeTextChanged(string value) => ClearMessages();
+
+    partial void OnLongOverdueDaysTextChanged(string value) => ClearMessages();
+
+    private void ClearMessages()
+    {
+        ErrorMessage = string.Empty;
+        StatusMessage = string.Empty;
+    }
+
     public override async Task OnNavigatedToAsync(CancellationToken cancellationToken)
     {
         _current = await _settingsService.GetAsync(cancellationToken);

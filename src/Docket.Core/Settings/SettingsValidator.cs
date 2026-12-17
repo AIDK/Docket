@@ -4,7 +4,7 @@ namespace Docket.Core.Settings;
 public static class SettingsValidator
 {
     public const int MinLongOverdueDays = 1;
-    public const int MaxLongOverdueDays = 3650;
+    public const int MaxLongOverdueDays = 365;
     public const int MinCheckIntervalSeconds = 10;
     public const int MaxCheckIntervalSeconds = 3600;
     public const int MinBackupRetention = 1;
@@ -16,7 +16,7 @@ public static class SettingsValidator
         var errors = new List<string>();
 
         if (settings.LongOverdueDays is < MinLongOverdueDays or > MaxLongOverdueDays)
-            errors.Add($"Long-overdue days must be between {MinLongOverdueDays} and {MaxLongOverdueDays}.");
+            errors.Add($"Days overdue before the prompt must be between {MinLongOverdueDays} and {MaxLongOverdueDays}.");
 
         if (settings.CheckIntervalSeconds is < MinCheckIntervalSeconds or > MaxCheckIntervalSeconds)
             errors.Add($"Check interval must be between {MinCheckIntervalSeconds} and {MaxCheckIntervalSeconds} seconds.");

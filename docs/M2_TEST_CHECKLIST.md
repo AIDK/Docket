@@ -2,7 +2,7 @@
 
 Automated tests cover Core rules, the database, settings, bootstrap and encoding (`dotnet test Docket.sln`). WPF could not be run on the build machine, so the following need a person on Windows 11. Run the app **non-elevated**.
 
-Get the app: build with `dotnet run --project src/Docket.Desktop`, or use the self-contained zip (`Docket.exe` inside; no .NET installation needed).
+Get the app: double-click `Run-Docket.cmd` (builds and starts it; needs the .NET 10 SDK on the dev machine), or `Publish-Docket.cmd` to create one self-contained file, `publish\Docket.exe` (no .NET needed; copy that single file to another PC).
 
 1. App starts, a window titled "Docket" opens on a paper-coloured background; no error dialog.
 2. Left navigation shows the wordmark "Docket" with a red full stop, then Today, Overdue, Upcoming, Everything, a small "FILED" label, Paid, Archive, and Settings at the bottom. No counts are shown (nothing registered yet).
