@@ -28,7 +28,7 @@ Persistent instructions for every Claude Code session on this repo. Read this fi
 
 ## Security rules
 - Everything stays local. No telemetry, no network calls in normal operation.
-- Never log email bodies, attachment contents or full recipient lists. Log ids, counts, sizes, and exception types.
+- Logging is for debugging, so log generously: ids, Message-ID, subject, sender, sizes, counts, attachment names, and **full exceptions with stack traces**. Never log email body content (plain text, HTML, RTF), attachment contents, or full recipient lists (log the recipient count).
 - Never execute or auto-open attachments. Opening is only on explicit user action, via the shell, with a warning for executable extensions.
 - Sanitise all file names from emails (invalid chars, reserved names, path traversal, length). Verify the final path stays under the data directory.
 - No PDF parsing, OCR or invoice amount/number extraction.

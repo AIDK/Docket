@@ -61,7 +61,7 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 - **Core carries no Windows types.** The drop payload reaches `IEmailImportService` as `DroppedData` (an opaque object); only Infrastructure knows it is the OLE data object.
 - **Navigation.** `NavigationService` receives a page factory from the composition root (no container access). The newest click wins when pages load slowly, and selecting the page already shown does nothing.
 - **Duplicates by sender.** Emails whose sender is only an Exchange distinguished name (no SMTP address) are matched by content hash and Message-ID only, since the subject + sender + time tier needs an address.
-- **Logging.** Exceptions are logged by type only (CLAUDE.md rule), so a log line locates the failing operation but carries no stack trace.
+- **Logging (user decision, 2026-12-17).** Log as much as helps tracing a problem email: ids, Message-ID, subject, sender, sizes, counts, full exceptions with stack traces. Never email body content, attachment contents or full recipient lists. See CLAUDE.md.
 
 ## 8. Dependencies (candidate; verify at point of use)
 | Package | Purpose | Licence | Notes |

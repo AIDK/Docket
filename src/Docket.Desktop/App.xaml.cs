@@ -79,7 +79,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            _log?.LogError("Docket failed to start: {Failure}.", ExceptionSummary.Describe(ex));
+            _log?.LogError(ex, "Docket failed to start.");
             var message = ex switch
             {
                 DatabaseInitializationException or BootstrapFileException => ex.Message,
@@ -101,7 +101,7 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _log?.LogError("Unhandled UI exception: {Failure}.", ExceptionSummary.Describe(e.Exception));
+        _log?.LogError(e.Exception, "Unhandled UI exception.");
         MessageBox.Show(
             "Something went wrong. Details are in the Logs folder inside the data directory.",
             "Docket", MessageBoxButton.OK, MessageBoxImage.Warning);

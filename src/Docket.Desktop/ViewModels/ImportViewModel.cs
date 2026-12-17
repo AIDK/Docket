@@ -64,7 +64,7 @@ public partial class ImportViewModel : PageViewModel
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError("Import failed ({ExceptionType}).", ex.GetType().Name);
+                _logger.LogError(ex, "Import failed; {Staged} email(s) from the previous drop were on screen.", previous.Count);
                 results = [ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
                     "Something unexpected went wrong while importing. Details were written to the log."))];
             }
@@ -75,7 +75,7 @@ public partial class ImportViewModel : PageViewModel
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError("Reading the drop failed ({ExceptionType}).", ex.GetType().Name);
+            _logger.LogError(ex, "Reading the drop failed; {Staged} email(s) from the previous drop were on screen.", previous.Count);
             await DiscardAsync(previous);
             ShowResults([ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
                 "Something unexpected went wrong while reading the dropped email. Details were written to the log."))]);
@@ -111,7 +111,7 @@ public partial class ImportViewModel : PageViewModel
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogWarning("Discarding a staged email failed ({ExceptionType}).", ex.GetType().Name);
+                _logger.LogWarning(ex, "Discarding staged import {ImportId} failed.", item.Id);
             }
         }
     }
