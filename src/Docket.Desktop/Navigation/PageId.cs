@@ -2,10 +2,11 @@ namespace Docket.Desktop.Navigation;
 
 public enum PageId
 {
-    Today,
+    Dashboard,
+    DueToday,
     Overdue,
     Upcoming,
-    Everything,
+    AllReminders,
     Paid,
     Archive,
     Import,

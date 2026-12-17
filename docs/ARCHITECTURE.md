@@ -90,4 +90,4 @@ Unpackaged, self-contained, single-folder publish (win-x64) plus per-user instal
 2. Folder layout with `src/` + `tests/` vs flat.
 3. Entity rename `InvoiceReminder` → `PaymentReminder`.
 4. Serilog file sink vs minimal custom file logger. **Decided: Serilog.**
-5. Fluent styling. **Decided (M2): built-in WPF Fluent theme as base plus custom Ledger dictionaries; WPF-UI not used. See ADR-004.**
+5. Fluent styling. **Decided (M2): built-in WPF Fluent theme as base plus custom Docket dictionaries (Mint style, restyled 2026-12-17); WPF-UI not used. See ADR-004.**

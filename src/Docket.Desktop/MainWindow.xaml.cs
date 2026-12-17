@@ -21,7 +21,7 @@ public partial class MainWindow
         Height = Math.Min(Height, Math.Max(MinHeight, area.Height * 0.9));
     }
 
-    // View-only concern: colour the native title bar with the Ledger palette once the window handle exists.
+    // View-only concern: colour the native title bar with the Docket palette once the window handle exists.
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);

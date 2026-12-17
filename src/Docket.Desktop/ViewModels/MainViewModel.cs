@@ -13,23 +13,26 @@ public partial class MainViewModel : ObservableObject
     {
         _navigation = navigation;
 
-        MainItems = [new(PageId.Import), new(PageId.Today), new(PageId.Overdue), new(PageId.Upcoming), new(PageId.Everything)];
-        FiledItems = [new(PageId.Paid), new(PageId.Archive)];
+        // Order follows the approved mockup. Import email stays as a menu entry until the dashboard has its own drop zone.
+        MainItems =
+        [
+            new(PageId.Dashboard), new(PageId.DueToday), new(PageId.Upcoming), new(PageId.Overdue),
+            new(PageId.AllReminders), new(PageId.Paid), new(PageId.Archive), new(PageId.Import),
+        ];
         SettingsItems = [new(PageId.Settings)];
-        _all = [.. MainItems, .. FiledItems, .. SettingsItems];
+        _all = [.. MainItems, .. SettingsItems];
 
         _navigation.Navigated += (_, _) => OnNavigated();
     }
 
     public IReadOnlyList<NavigationItemViewModel> MainItems { get; }
-    public IReadOnlyList<NavigationItemViewModel> FiledItems { get; }
     public IReadOnlyList<NavigationItemViewModel> SettingsItems { get; }
 
     [ObservableProperty]
     private PageViewModel? _currentPage;
 
     public Task InitializeAsync(CancellationToken cancellationToken = default)
-        => _navigation.NavigateToAsync(PageId.Today, cancellationToken);
+        => _navigation.NavigateToAsync(PageId.Dashboard, cancellationToken);
 
     [RelayCommand]
     private Task NavigateAsync(NavigationItemViewModel? item)

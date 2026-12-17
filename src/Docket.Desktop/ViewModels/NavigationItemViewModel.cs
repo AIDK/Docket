@@ -9,10 +9,12 @@ public partial class NavigationItemViewModel : ObservableObject
     {
         Id = id;
         Title = PageCatalog.TitleOf(id);
+        IconKey = PageCatalog.IconKeyOf(id);
     }
 
     public PageId Id { get; }
     public string Title { get; }
+    public string IconKey { get; }
 
     [ObservableProperty]
     private bool _isSelected;

@@ -12,7 +12,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |
 | 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
 | 6 | Toasts, tray and startup | Not started | toast actions, tray, Task Scheduler startup, graceful exit |
-| 7 | Dashboard and refinement | Not started | all views, search/filter/sort, open email/attachments |
+| 7 | Dashboard and refinement | Not started | all views, search/filter/sort, open email/attachments; dashboard per `mockups/mint-dashboard.png` (stat tiles, drop zone, upcoming table, calendar, recent activity, initials badge from the Windows profile); remove the temporary Import email menu entry |
 | 8 | Testing and release | Not started | test suites, backup/recovery tests, self-contained publish (must run with no .NET installed), install docs |
 
 ## Milestone details
@@ -23,8 +23,8 @@ Deliverables: CLAUDE.md, README, all docs, ADR-001..003, repo skeleton commit (d
 ### M1 — Outlook PoC (highest risk, done first)
 Throwaway WPF app in `poc/`. Inspect formats, read descriptors, fetch `FileContents` per index (IStorage/IStream), save MSG, parse with MsgReader, show subject/sender, extract attachments; test matrix in OUTLOOK_INTEGRATION.md. Output: findings document and go/no-go on OLE approach vs Outlook COM fallback (ADR-002 update). Needs the user for manual tests with real Outlook.
 
-### M2 — Foundation (completed; user tested on Windows 2026-12-17)
-Delivered: solution and five projects (net10.0 / net10.0-windows10.0.19041.0), Core entities and settings rules, EF Core SQLite context with `InitialCreate` migration, pre-migration backup, WAL and foreign keys, bootstrap file and data-directory layout, settings service, Serilog file logging, MSG code-page registration, plain DI composition root, MVVM base, navigation, Ledger colour/typography/control dictionaries, shell and a real Settings page. 65 automated tests. Not verified: anything visual (WPF cannot run on the Linux build machine); see `docs/M2_TEST_CHECKLIST.md`. Deferred: generic host (added with the background service in M5), high-contrast fallback, DatePicker and timeline styles (M4/M7).
+### M2 — Foundation (completed; user tested on Windows 2026-12-17; Mint restyle and new menu built, awaiting the user's approval of the restyled look)
+Delivered: solution and five projects (net10.0 / net10.0-windows10.0.19041.0), Core entities and settings rules, EF Core SQLite context with `InitialCreate` migration, pre-migration backup, WAL and foreign keys, bootstrap file and data-directory layout, settings service, Serilog file logging, MSG code-page registration, plain DI composition root, MVVM base, navigation, colour/typography/control dictionaries (restyled to the Mint design on 2026-12-17), shell and a real Settings page. Automated tests: 76 unit and 68 integration at the time of the restyle, all passing. See `docs/M2_TEST_CHECKLIST.md` for the manual Windows checks. Restyle to the Mint design (2026-12-17): new Colors, Typography, Controls, `Themes/Icons.xaml`, nav icons (`PageCatalog.IconKeyOf`, `ResourceKeyToGeometryConverter`), `LedgerTextBox` renamed `FieldTextBox`, and a menu in the mockup order (Dashboard, Due Today, Upcoming, Overdue, All Reminders, Paid, Archive, Import email, Settings). It compiles and the tests pass; the dev PC screenshots looked right, but the user has not yet approved the restyled look or the new menu. Deferred: generic host (added with the background service in M5), high-contrast fallback, DatePicker and timeline styles (M4/M7).
 
 Original scope:
 Create the real solution, DI/host, MVVM base, EF Core + initial migration, settings service, logging, data-directory bootstrap, shell with sidebar navigation, theme dictionaries. Unit/integration test projects wired.

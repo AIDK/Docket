@@ -1,6 +1,6 @@
 # Docket visual system: proposal (for approval, nothing implemented)
 
-> **Superseded (2026-12-17):** the approved design is "Ledger" in UI_DESIGN_GUIDELINES.md. This proposal is kept for the reasoning only.
+> **Superseded (2026-12-17):** the approved design was "Ledger", itself replaced by "Mint" on 2026-12-17; see UI_DESIGN_GUIDELINES.md for the current design. This proposal is kept for the reasoning only.
 
 Status: draft, 2026-12-17. Extends `UI_DESIGN_GUIDELINES.md`; if approved, that file is updated to match.
 

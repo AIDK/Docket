@@ -6,7 +6,7 @@ using System.Windows.Media;
 namespace Docket.Desktop.Interop;
 
 /// <summary>
-/// Tints the native title bar with the Ledger colours (Windows 11 build 22000+). The system caption buttons,
+/// Tints the native title bar with the Docket colours (Windows 11 build 22000+). The system caption buttons,
 /// snap layouts and keyboard behaviour stay native. On older Windows, or with a high-contrast theme,
 /// nothing is changed and the system title bar is used.
 /// </summary>
