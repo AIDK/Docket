@@ -6,7 +6,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | # | Milestone | Status | Exit criteria |
 |---|---|---|---|
 | 0 | Planning and documentation | In progress (awaiting review) | docs reviewed; open decisions answered |
-| 1 | Outlook drag-and-drop proof of concept | Not started | all 7 PoC tests pass on user's Classic Outlook; findings documented |
+| 1 | Outlook drag-and-drop proof of concept | In progress (PoC built, compiles; awaiting manual tests with Classic Outlook) | all 7 PoC tests pass on user's Classic Outlook; findings documented |
 | 2 | Application foundation | Not started | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
 | 3 | Email import and storage | Not started | validated import; MSG + attachments stored; duplicates detected; errors reported |
 | 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |

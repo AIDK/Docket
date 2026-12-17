@@ -1,0 +1,62 @@
+<Window x:Class="Docket.OutlookPoc.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Docket - Outlook drag-and-drop proof of concept" Width="980" Height="760"
+        MinWidth="720" MinHeight="520" Background="#F7F3EA" FontFamily="Segoe UI" FontSize="13">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Docket" FontFamily="Georgia" FontSize="26" />
+        <TextBlock Grid.Row="0" Text="Milestone 1: Outlook drag-and-drop proof of concept (throwaway)"
+                   Margin="90,12,0,0" Foreground="#6B6558" />
+
+        <Border x:Name="WarningBanner" Grid.Row="1" Margin="0,8,0,0" Padding="10,6" Background="#FBE3D6"
+                BorderBrush="#C4673A" BorderThickness="1" Visibility="Collapsed">
+            <TextBlock x:Name="WarningText" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Scenario label:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="ScenarioBox" Width="300" Padding="3"
+                         ToolTip="Optional. Type what you are about to drag, e.g. 'one PDF attachment'. It is written to findings.md." />
+                <CheckBox x:Name="IncludeMetadataBox" Checked="IncludeMetadataBox_Changed" Unchecked="IncludeMetadataBox_Changed" Margin="16,0,0,0" VerticalAlignment="Center"
+                          Content="Include subject and sender in findings.md"
+                          ToolTip="Off by default so findings.md can be shared without personal content." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="OpenFolderButton" Content="Open output folder" Padding="10,3" Margin="0,0,6,0" Click="OpenFolderButton_Click" />
+                <Button x:Name="ClearButton" Content="Clear list" Padding="10,3" Click="ClearButton_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="DropZone" Grid.Row="3" Margin="0,10,0,0" AllowDrop="True" Background="White"
+                BorderBrush="#B8AF9A" BorderThickness="2" CornerRadius="4"
+                DragEnter="DropZone_DragEnter" DragOver="DropZone_DragOver" DragLeave="DropZone_DragLeave" Drop="DropZone_Drop">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Drag one or more emails (or an attachment, to test) from Classic Outlook onto this area"
+                           FontFamily="Georgia" FontSize="16" HorizontalAlignment="Center" Margin="0,18,0,12"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBox x:Name="LogBox" Grid.Row="1" IsReadOnly="True" BorderThickness="0 1 0 0" BorderBrush="#DDD6C4"
+                         FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" Padding="8" />
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="StatusText" Grid.Row="4" Margin="0,8,0,0" Foreground="#6B6558" TextWrapping="Wrap" />
+    </Grid>
+</Window>
