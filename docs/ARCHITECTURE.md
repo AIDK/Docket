@@ -58,6 +58,7 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 
 ## 7a. Decisions added in M3 review (2026-12-17)
 - **Bootstrap file fails fast.** A missing `bootstrap.json` means the default data folder. One that exists but is unreadable (damaged, empty, locked) or holds a relative path stops startup with a message, instead of silently opening an empty database in the default folder and hiding the real data. Cost: a zero-byte file blocks launch until the person moves it aside.
+- **`DOCKET_ROOT` override.** If the `DOCKET_ROOT` environment variable holds an absolute path, `BootstrapStore.CreateDefault` uses that folder instead of `%LocalAppData%\Docket` (a relative value is rejected). It exists for tooling only, so `tools\Capture-Docket.ps1` can screenshot the app on an empty temp database without touching real data.
 - **Core carries no Windows types.** The drop payload reaches `IEmailImportService` as `DroppedData` (an opaque object); only Infrastructure knows it is the OLE data object.
 - **Navigation.** `NavigationService` receives a page factory from the composition root (no container access). The newest click wins when pages load slowly, and selecting the page already shown does nothing.
 - **Duplicates by sender.** Emails whose sender is only an Exchange distinguished name (no SMTP address) are matched by content hash and Message-ID only, since the subject + sender + time tier needs an address.
