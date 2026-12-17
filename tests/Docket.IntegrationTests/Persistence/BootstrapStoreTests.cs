@@ -1,3 +1,4 @@
+using Docket.Core.Storage;
 using Docket.Infrastructure.Bootstrap;
 
 namespace Docket.IntegrationTests.Persistence;
@@ -31,21 +32,40 @@ public sealed class BootstrapStoreTests : IDisposable
     }
 
     [Fact]
-    public void GetDataDirectory_CorruptFile_FallsBackToDefault()
+    public void GetDataDirectory_CorruptFile_Throws()
     {
         Directory.CreateDirectory(_root);
         File.WriteAllText(BootstrapFile, "{ not json");
+
+        Assert.Throws<BootstrapFileException>(() => new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
+    }
+
+    [Fact]
+    public void GetDataDirectory_FileLockedByAnotherProcess_Throws()
+    {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(BootstrapFile, "{}");
+        using var locked = new FileStream(BootstrapFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        Assert.Throws<BootstrapFileException>(() => new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
+    }
+
+    [Fact]
+    public void GetDataDirectory_FileWithoutPath_ReturnsDefault()
+    {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(BootstrapFile, "{}");
 
         Assert.Equal(DefaultData, new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
     }
 
     [Fact]
-    public void GetDataDirectory_RelativePathInFile_FallsBackToDefault()
+    public void GetDataDirectory_RelativePathInFile_Throws()
     {
         Directory.CreateDirectory(_root);
         File.WriteAllText(BootstrapFile, "{\"DataDirectory\":\"relative\\\\path\"}");
 
-        Assert.Equal(DefaultData, new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
+        Assert.Throws<BootstrapFileException>(() => new BootstrapStore(BootstrapFile, DefaultData).GetDataDirectory());
     }
 
     [Fact]

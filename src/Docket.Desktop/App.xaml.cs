@@ -51,6 +51,12 @@ public partial class App : Application
             var services = new ServiceCollection();
             services.AddLogging(b => b.ClearProviders().AddProvider(new SerilogLoggerProvider(_serilog)));
             services.AddDocketInfrastructure(paths);
+            services.AddSingleton<Func<PageId, PageViewModel>>(sp => id => id switch
+            {
+                PageId.Settings => sp.GetRequiredService<SettingsViewModel>(),
+                PageId.Import => sp.GetRequiredService<ImportViewModel>(),
+                _ => new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id)),
+            });
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>();
             services.AddTransient<SettingsViewModel>();
@@ -73,10 +79,14 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            _log?.LogError(ex, "Docket failed to start ({ExceptionType}).", ex.GetType().Name);
-            var message = ex is DatabaseInitializationException
-                ? ex.Message
-                : "Docket could not start. Details are in the Logs folder inside the data directory.";
+            _log?.LogError("Docket failed to start: {Failure}.", ExceptionSummary.Describe(ex));
+            var message = ex switch
+            {
+                DatabaseInitializationException or BootstrapFileException => ex.Message,
+                // Before logging exists there is no log to point to.
+                _ when _log is null => $"Docket could not start ({ex.GetType().Name}). Nothing was written to the log because logging had not started yet.",
+                _ => "Docket could not start. Details are in the Logs folder inside the data directory.",
+            };
             MessageBox.Show(message, "Docket", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
@@ -91,7 +101,7 @@ public partial class App : Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _log?.LogError(e.Exception, "Unhandled UI exception ({ExceptionType}).", e.Exception.GetType().Name);
+        _log?.LogError("Unhandled UI exception: {Failure}.", ExceptionSummary.Describe(e.Exception));
         MessageBox.Show(
             "Something went wrong. Details are in the Logs folder inside the data directory.",
             "Docket", MessageBoxButton.OK, MessageBoxImage.Warning);

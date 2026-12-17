@@ -69,6 +69,10 @@ internal sealed class MsgParser
                 email = fromHeader;
         }
 
+        // An Exchange distinguished name ("/O=EXCHANGELABS/...") is not an address; better none than a misleading one.
+        if (email is not null && !email.Contains('@', StringComparison.Ordinal))
+            email = null;
+
         var name = message.Sender?.DisplayName;
         return (string.IsNullOrWhiteSpace(name) ? null : name.Trim(), DuplicateKeys.NormalizeEmail(email));
     }

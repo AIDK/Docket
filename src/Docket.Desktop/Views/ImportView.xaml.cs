@@ -10,8 +10,11 @@ public partial class ImportView
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = DragDropEffects.Copy;
+        var accept = DataContext is ImportViewModel { CanAcceptDrop: true };
+        e.Effects = accept ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
+        if (!accept)
+            return;
         DropZone.BorderBrush = (System.Windows.Media.Brush)FindResource("OverdueBrush");
     }
 
@@ -25,6 +28,6 @@ public partial class ImportView
 
         // WPF's DataObject implements the COM IDataObject directly (confirmed on Classic Outlook in M1).
         if (e.Data is System.Runtime.InteropServices.ComTypes.IDataObject com && DataContext is ImportViewModel viewModel)
-            await viewModel.HandleDropAsync(com);
+            await viewModel.HandleDropAsync(new Docket.Core.Import.DroppedData(com));
     }
 }

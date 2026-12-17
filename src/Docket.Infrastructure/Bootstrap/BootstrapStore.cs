@@ -24,25 +24,36 @@ public sealed class BootstrapStore : IBootstrapStore
         return new BootstrapStore(Path.Combine(root, "bootstrap.json"), Path.Combine(root, "Data"));
     }
 
+    /// <exception cref="BootstrapFileException">The file exists but is damaged, locked or holds a relative path.</exception>
     public string GetDataDirectory()
     {
         if (!File.Exists(_filePath))
             return _defaultDataDirectory;
 
+        BootstrapModel? model;
         try
         {
             using var stream = File.OpenRead(_filePath);
-            var model = JsonSerializer.Deserialize<BootstrapModel>(stream);
-            var configured = model?.DataDirectory;
-            return !string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured)
-                ? configured
-                : _defaultDataDirectory;
+            model = JsonSerializer.Deserialize<BootstrapModel>(stream);
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
-            // A damaged bootstrap file must not stop the app from starting; fall back to the default.
-            return _defaultDataDirectory;
+            throw new BootstrapFileException(
+                $"Docket could not read its settings file ({_filePath}). It may be damaged or in use by another program. " +
+                "Your emails and reminders have not been touched. Close other programs that may be using the file and start Docket again. " +
+                "Do not delete or rename it unless you know your data is in the default folder: without it Docket would open an empty database there.",
+                ex);
         }
+
+        var configured = model?.DataDirectory;
+        if (string.IsNullOrWhiteSpace(configured))
+            return _defaultDataDirectory;
+
+        if (!Path.IsPathFullyQualified(configured))
+            throw new BootstrapFileException(
+                $"Docket's settings file ({_filePath}) points to a folder that is not a full path. Your data has not been touched. Correct or remove the file and start Docket again.");
+
+        return configured;
     }
 
     public void SetDataDirectory(string dataDirectory)

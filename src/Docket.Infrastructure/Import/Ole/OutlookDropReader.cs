@@ -48,8 +48,18 @@ internal sealed class OutlookDropReader
         }
 
         var items = new List<DroppedItem>(descriptors.Count);
-        foreach (var descriptor in descriptors)
-            items.Add(CopyOne(data, descriptor, maxBytes));
+        try
+        {
+            foreach (var descriptor in descriptors)
+                items.Add(CopyOne(data, descriptor, maxBytes));
+        }
+        catch
+        {
+            // An unexpected failure part-way through: nobody will receive the items copied so far, so remove them.
+            foreach (var item in items.Where(i => i.MsgPath is not null))
+                DeleteQuietly(Path.GetDirectoryName(item.MsgPath!)!);
+            throw;
+        }
 
         _logger.LogInformation("Drop read: {Items} item(s), {Ready} copied.", items.Count, items.Count(i => i.MsgPath is not null));
         return items;
@@ -92,6 +102,8 @@ internal sealed class OutlookDropReader
         {
             _logger.LogWarning("Copying drop item {Index} failed ({ExceptionType}, HRESULT 0x{HResult:X8}).", descriptor.Index, ex.GetType().Name, ex.HResult);
             DeleteQuietly(directory);
+            if (ImportErrors.IsDiskFull(ex))
+                return new DroppedItem(id, name, null, ImportErrors.FromStorageException(ex));
             return Failed(name, ImportErrorKind.OutlookReadFailed,
                 "Outlook did not hand over the message. Make sure Outlook and Docket are both running without administrator rights, then try again.");
         }

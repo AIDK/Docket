@@ -219,6 +219,24 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Prepare_PayloadIsNotAnOleDataObject_FailsAsNotAnOutlookEmail()
+    {
+        var results = await _service.PrepareAsync(new DroppedData("plain text"));
+
+        Assert.Equal(ImportErrorKind.NotAnOutlookEmail, Assert.Single(results).Failure!.Kind);
+    }
+
+    [Theory]
+    [InlineData(0x80070070)]
+    [InlineData(0x80070027)]
+    public void IsDiskFull_ComAndIoExceptionsWithDiskFullCode_AreRecognised(uint hresult)
+    {
+        Assert.True(ImportErrors.IsDiskFull(new System.Runtime.InteropServices.COMException("x", unchecked((int)hresult))));
+        Assert.True(ImportErrors.IsDiskFull(new IOException("x", unchecked((int)hresult))));
+        Assert.False(ImportErrors.IsDiskFull(new IOException("x", unchecked((int)0x80070005))));
+    }
+
+    [Fact]
     public async Task Discard_StagedEmail_RemovesStagingFolder()
     {
         var result = await PrepareAsync(Create());

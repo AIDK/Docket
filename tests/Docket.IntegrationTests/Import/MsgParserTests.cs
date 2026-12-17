@@ -86,6 +86,15 @@ public sealed class MsgParserTests : IDisposable
     }
 
     [Fact]
+    public void Parse_ExchangeDistinguishedNameSender_HasNoSenderEmailButKeepsName()
+    {
+        var email = Parse(Create(senderName: "Internal Person", senderEmail: "/O=EXCHANGELABS/OU=X/CN=RECIPIENTS/CN=abc"));
+
+        Assert.Equal("Internal Person", email.SenderName);
+        Assert.Null(email.SenderEmail);
+    }
+
+    [Fact]
     public void Parse_NotAMsgFile_ThrowsUnreadableMessage()
     {
         var ex = Assert.Throws<EmailImportException>(() => Parse([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));

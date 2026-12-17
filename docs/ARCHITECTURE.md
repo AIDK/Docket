@@ -56,6 +56,13 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 - `*Date` audit timestamps and notification `SentDate`: UTC.
 - Notify time-of-day: local `TimeOnly` setting; a reminder fires at `ReminderDate + NotifyTime` in the system's current local zone (handles DST by resolving the local time at evaluation).
 
+## 7a. Decisions added in M3 review (2026-12-17)
+- **Bootstrap file fails fast.** A missing `bootstrap.json` means the default data folder. One that exists but is unreadable (damaged, empty, locked) or holds a relative path stops startup with a message, instead of silently opening an empty database in the default folder and hiding the real data. Cost: a zero-byte file blocks launch until the person moves it aside.
+- **Core carries no Windows types.** The drop payload reaches `IEmailImportService` as `DroppedData` (an opaque object); only Infrastructure knows it is the OLE data object.
+- **Navigation.** `NavigationService` receives a page factory from the composition root (no container access). The newest click wins when pages load slowly, and selecting the page already shown does nothing.
+- **Duplicates by sender.** Emails whose sender is only an Exchange distinguished name (no SMTP address) are matched by content hash and Message-ID only, since the subject + sender + time tier needs an address.
+- **Logging.** Exceptions are logged by type only (CLAUDE.md rule), so a log line locates the failing operation but carries no stack trace.
+
 ## 8. Dependencies (candidate; verify at point of use)
 | Package | Purpose | Licence | Notes |
 |---|---|---|---|

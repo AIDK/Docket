@@ -9,7 +9,8 @@ internal static class ImportErrors
     private const int ErrorDiskFull = 0x70;
 
     public static bool IsDiskFull(Exception ex)
-        => ex is IOException && ((ex.HResult & 0xFFFF) is ErrorDiskFull or ErrorHandleDiskFull);
+        => ex is IOException or System.Runtime.InteropServices.COMException
+           && ((ex.HResult & 0xFFFF) is ErrorDiskFull or ErrorHandleDiskFull);
 
     public static ImportFailure FromStorageException(Exception ex) => IsDiskFull(ex)
         ? new ImportFailure(ImportErrorKind.DiskFull, "There is not enough free disk space to import this email. Free some space and try again.")
