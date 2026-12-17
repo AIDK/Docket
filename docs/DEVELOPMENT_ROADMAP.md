@@ -13,7 +13,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
 | 6 | Toasts, tray and startup | Not started | toast actions, tray, Task Scheduler startup, graceful exit |
 | 7 | Dashboard and refinement | Not started | all views, search/filter/sort, open email/attachments |
-| 8 | Testing and release | Not started | test suites, backup/recovery tests, self-contained publish, install docs |
+| 8 | Testing and release | Not started | test suites, backup/recovery tests, self-contained publish (must run with no .NET installed), install docs |
 
 ## Milestone details
 
@@ -43,6 +43,7 @@ Summary cards, lists, search/filter/sort, open email (shell open of MSG) and att
 
 ### M8 — Release
 Edge-case and recovery tests, backup/restore, self-contained win-x64 publish, installer or zip, install and config docs.
+**Release requirement (user, 2026-12-17):** the shipped product must run on a machine with no .NET installed (self-contained publish). Exit check: install and run it on a clean Windows machine/VM without any .NET runtime or SDK, including startup task and toasts.
 
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |
