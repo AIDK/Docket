@@ -11,7 +11,7 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M3 Email import and storage | Built and tested; awaiting manual test with Classic Outlook |
 | M4 Reminder management, M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | Not started |
 
-The app can currently open, show the Ledger-style shell, save settings, and read dragged emails on the **Import email** page (parse, attachments, duplicate check). Saving a reminder needs the registration screen from M4. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+The app can currently open, show the Mint-style shell, save settings, and read dragged emails on the **Import email** page (parse, attachments, duplicate check). Saving a reminder needs the registration screen from M4. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).

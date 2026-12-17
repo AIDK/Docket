@@ -1,39 +1,43 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Brushes are looked up with DynamicResource so this file does not depend on load order. -->
+    <!-- Brushes are looked up with DynamicResource. Only the shadow colours (effects cannot take a brush) use StaticResource, so Colors.xaml must be merged before this file. -->
 
-    <Style x:Key="LedgerFocusVisual">
+    <Style x:Key="DocketFocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Rectangle Margin="-3" Stroke="{DynamicResource InkBrush}" StrokeThickness="2" />
+                    <Rectangle Margin="-3" RadiusX="12" RadiusY="12" Stroke="{DynamicResource InkBrush}" StrokeThickness="2" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- Primary button: Ink fill, Paper text. -->
+    <!-- Primary button: teal fill, white text, soft shadow. -->
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{StaticResource LedgerFocusVisual}" />
-        <Setter Property="Background" Value="{DynamicResource InkBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource PaperBrush}" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DocketFocusVisual}" />
+        <Setter Property="Background" Value="{DynamicResource TealBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnTealBrush}" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="20,9" />
+        <Setter Property="Padding" Value="22,11" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="2"
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="12"
                             Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{StaticResource TealColor}" Opacity="0.3" BlurRadius="8" ShadowDepth="2" Direction="270" />
+                        </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ink2Brush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource TealDarkBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Root" Property="Effect" Value="{x:Null}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -41,15 +45,15 @@
         </Setter>
     </Style>
 
-    <!-- Secondary button: 1 px Ink outline. -->
+    <!-- Secondary button: 1.5 px teal outline, no shadow. -->
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TealDarkBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="2"
-                            BorderBrush="{DynamicResource InkBrush}" BorderThickness="1"
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="12"
+                            BorderBrush="{DynamicResource TealBrush}" BorderThickness="1.5"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -66,23 +70,29 @@
         </Setter>
     </Style>
 
-    <!-- Underline-only text box (1.5 px Ink). -->
-    <Style x:Key="LedgerTextBox" TargetType="TextBox">
+    <!-- Text box: white field, 1 px border, radius 10; the border turns teal and thicker on keyboard focus. -->
+    <Style x:Key="FieldTextBox" TargetType="TextBox">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource InkBrush}" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="Padding" Value="0,6" />
+        <Setter Property="Padding" Value="12,8" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Line" Background="Transparent" BorderBrush="{DynamicResource InkBrush}"
-                            BorderThickness="0,0,0,1.5" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Box" Background="{DynamicResource SurfaceBrush}" CornerRadius="10"
+                            BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Line" Property="BorderThickness" Value="0,0,0,3" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource TealBrush}" />
+                            <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Box" Property="Padding" Value="11,7" />
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource PanelBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -90,24 +100,39 @@
         </Setter>
     </Style>
 
-    <!-- Navigation entry: text only; selected = bold with a short Ink rule on the left. -->
+    <Style x:Key="NavFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="0,1,16,1" RadiusX="12" RadiusY="12" Stroke="{DynamicResource InkBrush}" StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Navigation entry: icon and text; selected = mint pill with a teal bar on the left. -->
     <Style x:Key="NavItemButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{StaticResource LedgerFocusVisual}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource NavFocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Ink2Brush}" />
-        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid Background="Transparent" Margin="0,1">
-                        <Rectangle x:Name="Mark" Width="3" Height="18" HorizontalAlignment="Left"
-                                   VerticalAlignment="Center" Fill="{DynamicResource InkBrush}" Visibility="Collapsed" />
-                        <ContentPresenter Margin="16,6,8,6" />
+                    <Grid Margin="0,1,16,1">
+                        <Border x:Name="Pill" CornerRadius="0,12,12,0" Background="Transparent" />
+                        <Rectangle x:Name="Mark" Width="4" HorizontalAlignment="Left" Fill="{DynamicResource TealBrush}"
+                                   Visibility="Collapsed" />
+                        <ContentPresenter Margin="34,9,12,9" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Tag" Value="selected">
+                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource PanelBrush}" />
                             <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource PanelBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -115,7 +140,7 @@
         </Setter>
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
                 <Setter Property="Tag" Value="selected" />
             </DataTrigger>

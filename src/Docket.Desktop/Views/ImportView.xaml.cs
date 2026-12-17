@@ -13,17 +13,21 @@ public partial class ImportView
         var accept = DataContext is ImportViewModel { CanAcceptDrop: true };
         e.Effects = accept ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
-        if (!accept)
-            return;
-        DropZone.BorderBrush = (System.Windows.Media.Brush)FindResource("OverdueBrush");
+        SetDropHighlight(accept);
     }
 
-    private void OnDragLeave(object sender, DragEventArgs e)
-        => DropZone.BorderBrush = (System.Windows.Media.Brush)FindResource("RuleBrush");
+    private void OnDragLeave(object sender, DragEventArgs e) => SetDropHighlight(false);
+
+    // Thicker as well as teal while a valid item is over the zone, so the cue is not colour alone.
+    private void SetDropHighlight(bool active)
+    {
+        DropOutline.Stroke = (System.Windows.Media.Brush)FindResource(active ? "TealBrush" : "MintStrokeBrush");
+        DropOutline.StrokeThickness = active ? 4 : 2;
+    }
 
     private async void OnDrop(object sender, DragEventArgs e)
     {
-        DropZone.BorderBrush = (System.Windows.Media.Brush)FindResource("RuleBrush");
+        SetDropHighlight(false);
         e.Handled = true;
 
         // WPF's DataObject implements the COM IDataObject directly (confirmed on Classic Outlook in M1).
