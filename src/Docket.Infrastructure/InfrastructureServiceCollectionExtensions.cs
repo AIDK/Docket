@@ -1,5 +1,7 @@
+using Docket.Core.Import;
 using Docket.Core.Settings;
 using Docket.Core.Storage;
+using Docket.Infrastructure.Import;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Settings;
 using Microsoft.Data.Sqlite;
@@ -29,6 +31,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddDbContextFactory<DocketDbContext>(o => o.UseSqlite(connectionString));
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IEmailImportService, EmailImportService>();
         return services;
     }
 }

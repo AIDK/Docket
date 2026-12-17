@@ -15,7 +15,7 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | EmailBody | TEXT | nullable; plain-text for display/search only; MSG is source of truth |
 | OriginalEmailPath | TEXT | relative to data dir |
 | ContentHash | TEXT | SHA-256 of the MSG, **added** for duplicate detection |
-| MessageId | TEXT | Internet Message-ID if present, **added**, secondary duplicate key |
+| MessageId | TEXT | Internet Message-ID if present, **added**, secondary duplicate key. Stored normalised (no angle brackets, lower case) |
 | SupplierName | TEXT | nullable |
 | DueDate | DateOnly | required |
 | ReminderDate | DateOnly | resolved reminder date (offsets resolved at save) |
@@ -42,6 +42,7 @@ Id, PaymentReminderId (FK, cascade), NotificationType (Reminder, Overdue, Snooze
 Single-row (or key/value) table: StartWithWindows, StartMinimised, NotifyTime (local TimeOnly), DefaultReminderPreference, CheckIntervalSeconds, Theme, DataDirectory, BackupDirectory/RetentionCount. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
 
 ## Notes
+- Import (M3): `SenderEmail` is stored lower case and `EmailReceivedDate` is truncated to whole seconds, so the subject + sender + received-time duplicate check is an exact match. Duplicate detection runs in this order: identical `ContentHash`, same `MessageId`, same normalised subject (reply/forward prefixes stripped) + `SenderEmail` + `EmailReceivedDate`. `StoredFileName` is unique per reminder case-insensitively. Files live under `Emails/{yyyy}/{MM}/{ReminderId:N}/` (`original.msg`, `attachments/`), created from `Staging/{id:N}/` by a directory rename.
 - Paths stored relative to the data directory so the folder can be moved/restored.
 - EF Core 8+ maps `DateOnly` natively on SQLite (TEXT). `DateTimeOffset` ordering is poor on SQLite, so UTC `DateTime` is used with a value converter that enforces `Kind=Utc`.
 - Migrations applied at startup after a pre-migration backup; failure aborts startup with a clear message rather than running on a half-migrated schema.

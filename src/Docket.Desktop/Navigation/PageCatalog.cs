@@ -11,6 +11,7 @@ public static class PageCatalog
         PageId.Everything => "Everything",
         PageId.Paid => "Paid",
         PageId.Archive => "Archive",
+        PageId.Import => "Import email",
         PageId.Settings => "Settings",
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
     };

@@ -13,7 +13,7 @@ public partial class MainViewModel : ObservableObject
     {
         _navigation = navigation;
 
-        MainItems = [new(PageId.Today), new(PageId.Overdue), new(PageId.Upcoming), new(PageId.Everything)];
+        MainItems = [new(PageId.Import), new(PageId.Today), new(PageId.Overdue), new(PageId.Upcoming), new(PageId.Everything)];
         FiledItems = [new(PageId.Paid), new(PageId.Archive)];
         SettingsItems = [new(PageId.Settings)];
         _all = [.. MainItems, .. FiledItems, .. SettingsItems];

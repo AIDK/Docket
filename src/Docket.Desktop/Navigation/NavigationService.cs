@@ -19,9 +19,12 @@ public sealed class NavigationService : INavigationService
 
     public async Task NavigateToAsync(PageId id, CancellationToken cancellationToken = default)
     {
-        PageViewModel page = id == PageId.Settings
-            ? _services.GetRequiredService<SettingsViewModel>()
-            : new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id));
+        PageViewModel page = id switch
+        {
+            PageId.Settings => _services.GetRequiredService<SettingsViewModel>(),
+            PageId.Import => _services.GetRequiredService<ImportViewModel>(),
+            _ => new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id)),
+        };
 
         await page.OnNavigatedToAsync(cancellationToken);
 

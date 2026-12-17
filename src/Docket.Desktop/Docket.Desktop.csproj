@@ -8,7 +8,7 @@
     <AssemblyName>Docket</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Application.ThemeMode (built-in Fluent theme) is marked experimental in .NET 10. -->
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <NoWarn>$(NoWarn);WPF0001;MVVMTK0045</NoWarn>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -24,6 +24,24 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MsgReader -> Microsoft.Maui.Graphics pulls Windows App SDK, Win2D and MSIX build tooling in for this Windows target
+         framework. Docket uses none of it (plain WPF), so every one of those packages is excluded to keep it out of the build and the shipped app.
+         (Excluding only the parent does not stop its dependencies, so each is listed. Re-check after updating MsgReader.) -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260529003" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.AI" Version="1.8.76" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="1.8.251216001" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="1.8.25122902" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="1.8.260527000" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="1.8.260525001" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="1.8.2197" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="1.8.260529003" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="1.8.251231004" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260528001" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.20250829.1" ExcludeAssets="all" />
+    <PackageReference Include="System.Numerics.Tensors" Version="9.0.0" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" ExcludeAssets="all" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
