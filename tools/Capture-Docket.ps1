@@ -6,6 +6,7 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1
   powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 -Width 1000 -Height 650 -Out shots\small.png
+  powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 -AllPages -Width 1280 -Height 800
 
 .NOTES
   - Isolated: the app runs with DOCKET_ROOT pointed at a new temp folder (see BootstrapStore), so it starts
@@ -14,6 +15,9 @@
   - Refuses to start a build that lacks the DOCKET_ROOT override (checked before launching).
   - Captures with PrintWindow (PW_RENDERFULLCONTENT): works even if the window is behind others.
   - Width/Height are the outer window size in physical pixels.
+  - -AllPages clicks each navigation entry (found by its accessible name) and saves shots\page-NN-<name>.png
+    (or into -Out when it is a folder name without extension). Nothing is typed or saved in the app. The Settings
+    capture shows the temp Data folder, which proves the isolation.
   - DPI is the system DPI (reported in the output). To test other DPI, change Windows display scaling.
 #>
 param(
@@ -23,6 +27,7 @@ param(
   [int]$TimeoutSec = 30,
   [int]$SettleMs = 1500,
   [switch]$NoBuild,
+  [switch]$AllPages,
   [string]$Configuration = 'Debug'
 )
 $ErrorActionPreference = 'Stop'
@@ -61,9 +66,26 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
   [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 }
 "@
 [W]::SetProcessDpiAwarenessContext([IntPtr](-4)) | Out-Null  # per-monitor v2: physical pixel coordinates
+
+function Save-Window([IntPtr]$h, [string]$file) {
+  $r = New-Object W+RECT
+  [W]::GetWindowRect($h, [ref]$r) | Out-Null
+  $w = $r.R - $r.L; $ht = $r.B - $r.T
+  $bmp = New-Object Drawing.Bitmap $w, $ht
+  $g = [Drawing.Graphics]::FromImage($bmp)
+  $dc = $g.GetHdc()
+  $printed = [W]::PrintWindow($h, $dc, 2)  # PW_RENDERFULLCONTENT
+  $g.ReleaseHdc($dc); $g.Dispose()
+  if (-not $printed) { throw "PrintWindow failed; the screenshot would be blank." }
+  $outFull = [IO.Path]::GetFullPath($file)
+  New-Item -ItemType Directory -Force (Split-Path $outFull) | Out-Null
+  $bmp.Save($outFull, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+  Write-Host "Saved $outFull (${w}x${ht}px, window DPI $([W]::GetDpiForWindow($h)))"
+}
 
 $psi = New-Object Diagnostics.ProcessStartInfo $exe.FullName
 $psi.UseShellExecute = $false
@@ -90,21 +112,33 @@ try {
     [W]::SetWindowPos($h, [IntPtr]::Zero, 50, 50, $Width, $Height, 0x0004) | Out-Null  # SWP_NOZORDER
   }
   Start-Sleep -Milliseconds $SettleMs
-  $r = New-Object W+RECT
-  [W]::GetWindowRect($h, [ref]$r) | Out-Null
-  $w = $r.R - $r.L; $ht = $r.B - $r.T
-  $bmp = New-Object Drawing.Bitmap $w, $ht
-  $g = [Drawing.Graphics]::FromImage($bmp)
-  $dc = $g.GetHdc()
-  $printed = [W]::PrintWindow($h, $dc, 2)  # PW_RENDERFULLCONTENT
-  $g.ReleaseHdc($dc); $g.Dispose()
-  if (-not $printed) { throw "PrintWindow failed; the screenshot would be blank." }
-  $outFull = [IO.Path]::GetFullPath($Out)
-  New-Item -ItemType Directory -Force (Split-Path $outFull) | Out-Null
-  $bmp.Save($outFull, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
-  "Saved $outFull (${w}x${ht}px, window DPI $([W]::GetDpiForWindow($h)))"
+  if ($AllPages) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $outDir = if ([IO.Path]::GetExtension($Out)) { Split-Path ([IO.Path]::GetFullPath($Out)) } else { [IO.Path]::GetFullPath($Out) }
+    Add-Type -AssemblyName System.Windows.Forms
+    $origCursor = [Windows.Forms.Cursor]::Position  # restored in finally
+    $win = [Windows.Automation.AutomationElement]::FromHandle($h)
+    $pages = 'Dashboard','Due Today','Upcoming','Overdue','All Reminders','Paid','Archive','Import email','Settings'
+    $n = 0
+    foreach ($name in $pages) {
+      $n++
+      $cond = New-Object Windows.Automation.AndCondition(
+        (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button)),
+        (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name)))
+      $btn = $win.FindFirst([Windows.Automation.TreeScope]::Descendants, $cond)
+      if (-not $btn) { throw "Navigation entry '$name' not found (renamed? update the page list in this script)." }
+      ($btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke()
+      [W]::SetCursorPos(2, 2) | Out-Null  # keep the pointer off the menu so no hover highlight is captured
+      Start-Sleep -Milliseconds ([Math]::Max($SettleMs, 800))
+      Save-Window $h (Join-Path $outDir ("page-{0:D2}-{1}.png" -f $n, ($name.ToLower() -replace '[^a-z0-9]+', '-')))
+    }
+  }
+  else {
+    Save-Window $h $Out
+  }
 }
 finally {
+  if ($origCursor) { [Windows.Forms.Cursor]::Position = $origCursor }
   if (-not $p.HasExited) {
     $null = $p.CloseMainWindow()
     if (-not $p.WaitForExit(5000)) { $p.Kill(); $p.WaitForExit(5000) | Out-Null }  # the app only works on the temp data folder
