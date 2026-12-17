@@ -15,9 +15,10 @@ It proves (or disproves) that Docket can receive emails dragged from **Classic O
 ## Run it (Windows 11, Classic Outlook for Microsoft 365)
 Start Outlook and the PoC **normally (not as administrator)**. Outlook must be **Classic Outlook** (the "Try the new Outlook" toggle off).
 
-Double-click **`Run-Poc.cmd`** (or run `.\Run-Poc.ps1`). It needs no .NET on the machine if `dist\Docket.OutlookPoc.exe` is present:
-that exe is self-contained (about 65 MB, bundles the .NET 10 runtime). If the exe is missing, the script builds it from source,
-which needs the .NET 10 SDK; if that is missing it asks before installing it with winget.
+Double-click **`Run-Poc.cmd`** (or run `.\Run-Poc.ps1` in PowerShell).
+- If `dist\Docket.OutlookPoc.exe` exists, it is started. That exe is self-contained (about 65 MB, bundles the .NET 10 runtime), so the machine needs no .NET at all.
+- If it does not exist, the script builds it from source into `dist\`. That needs the .NET 10 SDK; if it is missing, the script asks before installing it with winget (`Microsoft.DotNet.SDK.10`).
+- To test on a machine without .NET: run the script once on a machine that can build, then copy `dist\Docket.OutlookPoc.exe` to the test machine and double-click it. The exe is not committed to git.
 
 Why not an in-app check: an app built for .NET 10 cannot start on a machine without .NET 10, so it cannot check or install anything itself.
 A self-contained exe avoids the problem; the launcher script covers the build-from-source case.
