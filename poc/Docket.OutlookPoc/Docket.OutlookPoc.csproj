@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Docket.OutlookPoc</RootNamespace>
+    <AssemblyName>Docket.OutlookPoc</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Classic COM interop (ComImport) is used for IStorage. Keep this a plain framework-dependent app. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MIT, targets net10.0, maintained (6.2.1). Evaluated here for MSG parsing; see docs/ARCHITECTURE.md dependency table. -->
+    <PackageReference Include="MSGReader" Version="6.2.1" />
+  </ItemGroup>
+
+</Project>
