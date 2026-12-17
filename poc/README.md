@@ -13,12 +13,16 @@ It proves (or disproves) that Docket can receive emails dragged from **Classic O
 6. Appends everything to `findings.md`. Email bodies are never written.
 
 ## Run it (Windows 11, Classic Outlook for Microsoft 365)
-Prerequisites: .NET 10 SDK. Start Docket PoC and Outlook **normally (not as administrator)**.
-```
-cd poc\Docket.OutlookPoc
-dotnet run
-```
-Outlook must be **Classic Outlook** (the "Try the new Outlook" toggle off). Output goes to `Documents\DocketPoc\run-<timestamp>\`.
+Start Outlook and the PoC **normally (not as administrator)**. Outlook must be **Classic Outlook** (the "Try the new Outlook" toggle off).
+
+Double-click **`Run-Poc.cmd`** (or run `.\Run-Poc.ps1`). It needs no .NET on the machine if `dist\Docket.OutlookPoc.exe` is present:
+that exe is self-contained (about 65 MB, bundles the .NET 10 runtime). If the exe is missing, the script builds it from source,
+which needs the .NET 10 SDK; if that is missing it asks before installing it with winget.
+
+Why not an in-app check: an app built for .NET 10 cannot start on a machine without .NET 10, so it cannot check or install anything itself.
+A self-contained exe avoids the problem; the launcher script covers the build-from-source case.
+
+Output goes to `Documents\DocketPoc\run-<timestamp>\`.
 
 ## Test matrix (from docs/OUTLOOK_INTEGRATION.md)
 Type a label in "Scenario label" before each drop so the report shows what you did, then drag from the Outlook message list:
