@@ -1,0 +1,32 @@
+namespace Docket.Core.Settings;
+
+/// <summary>Plain validation of settings values. Returns one message per problem; empty means valid.</summary>
+public static class SettingsValidator
+{
+    public const int MinLongOverdueDays = 1;
+    public const int MaxLongOverdueDays = 3650;
+    public const int MinCheckIntervalSeconds = 10;
+    public const int MaxCheckIntervalSeconds = 3600;
+    public const int MinBackupRetention = 1;
+    public const int MaxBackupRetention = 100;
+
+    public static IReadOnlyList<string> Validate(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var errors = new List<string>();
+
+        if (settings.LongOverdueDays is < MinLongOverdueDays or > MaxLongOverdueDays)
+            errors.Add($"Long-overdue days must be between {MinLongOverdueDays} and {MaxLongOverdueDays}.");
+
+        if (settings.CheckIntervalSeconds is < MinCheckIntervalSeconds or > MaxCheckIntervalSeconds)
+            errors.Add($"Check interval must be between {MinCheckIntervalSeconds} and {MaxCheckIntervalSeconds} seconds.");
+
+        if (settings.BackupRetentionCount is < MinBackupRetention or > MaxBackupRetention)
+            errors.Add($"Backups to keep must be between {MinBackupRetention} and {MaxBackupRetention}.");
+
+        if (!Enum.IsDefined(settings.DefaultReminderPreference))
+            errors.Add("Default reminder preference is not a known value.");
+
+        return errors;
+    }
+}

@@ -1,0 +1,72 @@
+<Window x:Class="Docket.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Docket" Width="1280" Height="800" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PaperBrush}"
+        Foreground="{DynamicResource InkBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <Window.Resources>
+        <!-- One navigation entry: title plus an optional count in the signal colour. -->
+        <DataTemplate x:Key="NavItemTemplate">
+            <DockPanel>
+                <TextBlock Text="{Binding Count}" DockPanel.Dock="Right" FontWeight="SemiBold"
+                           Foreground="{DynamicResource OverdueBrush}" VerticalAlignment="Center">
+                    <TextBlock.Visibility>
+                        <Binding Path="HasCount">
+                            <Binding.Converter>
+                                <BooleanToVisibilityConverter />
+                            </Binding.Converter>
+                        </Binding>
+                    </TextBlock.Visibility>
+                </TextBlock>
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+            </DockPanel>
+        </DataTemplate>
+
+        <Style x:Key="NavEntry" TargetType="Button" BasedOn="{StaticResource NavItemButton}">
+            <Setter Property="ContentTemplate" Value="{StaticResource NavItemTemplate}" />
+            <Setter Property="Content" Value="{Binding}" />
+            <Setter Property="Command" Value="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="CommandParameter" Value="{Binding}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+        </Style>
+
+        <DataTemplate x:Key="NavEntryTemplate">
+            <Button Style="{StaticResource NavEntry}" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <DockPanel Grid.Column="0" LastChildFill="True">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource WordmarkText}" Margin="16,28,0,32"
+                       AutomationProperties.Name="Docket">
+                <Run Text="Docket" /><Run Text="." Foreground="{DynamicResource OverdueBrush}" />
+            </TextBlock>
+
+            <ItemsControl DockPanel.Dock="Bottom" Margin="0,0,0,16" Focusable="False"
+                          ItemsSource="{Binding SettingsItems}" ItemTemplate="{StaticResource NavEntryTemplate}" />
+
+            <StackPanel>
+                <ItemsControl Focusable="False" ItemsSource="{Binding MainItems}"
+                              ItemTemplate="{StaticResource NavEntryTemplate}" />
+                <TextBlock Text="FILED" Style="{StaticResource LabelText}" Margin="16,28,0,6" />
+                <ItemsControl Focusable="False" ItemsSource="{Binding FiledItems}"
+                              ItemTemplate="{StaticResource NavEntryTemplate}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Rectangle Grid.Column="1" Fill="{DynamicResource RuleBrush}" />
+
+        <!-- Page content: the view is chosen by the DataTemplate registered for the page view model. -->
+        <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" IsTabStop="False" />
+    </Grid>
+</Window>

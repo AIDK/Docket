@@ -10,7 +10,7 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | Id | Guid (TEXT) | PK |
 | Subject | TEXT | required, max 998 |
 | SenderName, SenderEmail | TEXT | nullable |
-| Recipients | TEXT | JSON array or `; ` joined (decide in M2; JSON preferred) |
+| Recipients | TEXT | JSON array (decided M2: EF Core primitive collection) |
 | EmailReceivedDate | UTC datetime | nullable |
 | EmailBody | TEXT | nullable; plain-text for display/search only; MSG is source of truth |
 | OriginalEmailPath | TEXT | relative to data dir |

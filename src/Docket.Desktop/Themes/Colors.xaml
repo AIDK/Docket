@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Ledger palette (docs/UI_DESIGN_GUIDELINES.md). Views reference the semantic brushes only. -->
+    <Color x:Key="PaperColor">#F8F5EF</Color>
+    <Color x:Key="PanelColor">#EFEBE2</Color>
+    <Color x:Key="RuleColor">#DDD8CC</Color>
+    <Color x:Key="InkColor">#272727</Color>
+    <Color x:Key="Ink2Color">#45423D</Color>
+    <Color x:Key="LabelColor">#6F6A60</Color>
+    <Color x:Key="OverdueColor">#A71E22</Color>
+    <Color x:Key="DueTodayColor">#9A5B00</Color>
+    <Color x:Key="PaidColor">#2F6B3A</Color>
+
+    <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}" />
+    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+    <SolidColorBrush x:Key="RuleBrush" Color="{StaticResource RuleColor}" />
+    <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}" />
+    <SolidColorBrush x:Key="Ink2Brush" Color="{StaticResource Ink2Color}" />
+    <SolidColorBrush x:Key="LabelBrush" Color="{StaticResource LabelColor}" />
+    <SolidColorBrush x:Key="OverdueBrush" Color="{StaticResource OverdueColor}" />
+    <SolidColorBrush x:Key="DueTodayBrush" Color="{StaticResource DueTodayColor}" />
+    <SolidColorBrush x:Key="PaidBrush" Color="{StaticResource PaidColor}" />
+    <SolidColorBrush x:Key="ArchivedBrush" Color="{StaticResource LabelColor}" />
+</ResourceDictionary>
