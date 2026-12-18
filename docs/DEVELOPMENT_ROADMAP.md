@@ -75,4 +75,4 @@ Edge-case and recovery tests, backup/restore, self-contained win-x64 publish, in
 | R10 | Sensitive data leaking to logs/toasts | Low | High | logging rules in CLAUDE.md, review in M8 |
 
 ## Later to-dos
-- App icon (exe, tray, toast identity): design before M6/M8 (requested by user 2026-12-17).
+- App icon and logo: official assets supplied 2026-12-18; apply in the final look-and-feel pass, following `docs/BRANDING_GUIDELINES.md`.
