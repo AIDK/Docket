@@ -28,7 +28,7 @@ The data object is only valid during/shortly after the drop and is tied to the s
 | Risk | Mitigation |
 |---|---|
 | Outlook delivers `IStorage` and the copy yields an unreadable/incomplete MSG | M1 PoC with attachment/embedded-image/large cases; fall back to the Outlook COM object model (`Selection[i].SaveAs(path, olMSG)`) as an alternative path, at the cost of an Outlook PIA/late-bound dependency and Outlook needing to be running |
-| Descriptor sizes/names missing (`FD_FILESIZE` unset) | do not trust sizes; stream until end |
+| Descriptor sizes unreliable (absent in the PoC, present for every email in the M3 test) | content decides: a size only refuses early when over the limit; the copy stops at the limit or when the first bytes are not a compound file |
 | Multiple emails: descriptor count > 1 | iterate by `lindex`; per-item error isolation |
 | Outlook elevated vs Docket not (UIPI) | document; detect and show hint; never elevate Docket |
 | Name collisions: all subjects → same filename, illegal chars, long names | sanitise; store as `original.msg`; keep subject in DB |

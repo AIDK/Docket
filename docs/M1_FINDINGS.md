@@ -10,11 +10,11 @@ The Outlook COM `SaveAs` fallback is **not needed**.
 
 ## What Outlook actually offers
 - Formats: `FileGroupDescriptor(W)`, `FileContents` (`TYMED_ISTORAGE` and `TYMED_ISTREAM` both accepted for messages; `HGLOBAL` refused), `FileNameW` (`TYMED_FILE`), `RenPrivate*`, `CSV`, `CF_TEXT/UNICODETEXT`, `DragImageBits`, `DragContext`. No `CF_HDROP` for emails.
-- Descriptors: one per email, name is the subject plus `.msg`. **Flags are 0, so no file size is provided for emails.** Never trust or require a size; stream until the end.
+- Descriptors: one per email, name is the subject plus `.msg`. **Flags were 0 in the PoC; real Outlook later sent a size for every email (M3 test).** Never trust or require a size; stream until the end.
 - `IStorage` was received for every email; `StgCreateDocfile` + `CopyTo` + `Commit` produced the file. This is the primary path.
 - The plain cast of the WPF `DataObject` to COM `IDataObject` worked every time (path A). The reflection fallback was never needed and should be dropped from the product.
 - Multi-select (3 emails) gives 3 descriptors and works by `lindex`.
-- Dragging an attachment gives a different shape: `CF_HDROP`, `Shell IDList Array`, a descriptor with a size and flags `0x8000006C`, `FileContents` as `ISTREAM` only, and the content is not a compound file. Detection rule: the descriptor has a size / the medium is a stream / no compound-file signature, so reject with a message ("drag the email, not an attachment").
+- Dragging an attachment gives a different shape: `CF_HDROP`, `Shell IDList Array`, a descriptor with a size and flags `0x8000006C`, `FileContents` as `ISTREAM` only, and the content is not a compound file. Detection rule: ~~the descriptor has a size~~ (found wrong in M3 testing: real emails also carry a size) / no compound-file signature, so reject with a message ("drag the email, not an attachment"). Only the content decides.
 - Same email dragged twice: **different bytes** (same size, different SHA-256). A content hash cannot detect duplicates, which confirms the two-tier plan (Message-ID, then normalised key fields).
 
 ## Problems found and fixes

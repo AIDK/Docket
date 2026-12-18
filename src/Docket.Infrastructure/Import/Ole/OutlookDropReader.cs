@@ -69,20 +69,50 @@ internal sealed class OutlookDropReader
     {
         var name = string.IsNullOrWhiteSpace(descriptor.FileName) ? "(unnamed item)" : descriptor.FileName;
 
-        // Outlook gives no size for an email. A size means a dragged attachment (M1).
-        if (descriptor.Size is not null)
-            return Failed(name, ImportErrorKind.AttachmentDragged, AttachmentMessage);
-
+        // The descriptor's size flag is NOT used to tell attachments from emails: M1 saw no sizes for emails, but a real
+        // Outlook gave them for every email (found in the M3 manual test). The content decides: only an Outlook message
+        // is a compound file that MsgReader can open.
         var id = Guid.NewGuid();
         var directory = Path.Combine(_paths.StagingDirectory, id.ToString("N"));
         var path = Path.Combine(directory, "original.msg");
 
+        if (descriptor.Size is > 0 && descriptor.Size > maxBytes)
+        {
+            // Trust a size only to refuse early: a larger claim is never worth copying.
+            _logger.LogInformation("Import {ImportId}: drop item {Index} ({SourceName}) claims {DescriptorSize} bytes, over the limit; not copied.", id, descriptor.Index, SafeFileName.ForDisplay(name), descriptor.Size);
+            return Failed(name, ImportErrorKind.TooLarge,
+                $"This item is larger than the {maxBytes / (1024 * 1024)} MB that Docket accepts.");
+        }
+
         try
         {
             Directory.CreateDirectory(directory);
-            Fetch(data, descriptor.Index, path);
+            var medium = Fetch(data, descriptor.Index, path, TYMED.TYMED_ISTORAGE | TYMED.TYMED_ISTREAM, maxBytes);
+            var magic = HasCompoundFileMagic(path);
+
+            if (!magic && medium != TYMED.TYMED_ISTORAGE)
+            {
+                // Outlook chose a stream. A message is better asked for as a storage, so ask for exactly that once.
+                try
+                {
+                    // Copied beside the first attempt and swapped in only on success, so a failed retry cannot corrupt what was evaluated.
+                    var retryPath = path + ".storage";
+                    var retryMedium = Fetch(data, descriptor.Index, retryPath, TYMED.TYMED_ISTORAGE, maxBytes);
+                    File.Move(retryPath, path, overwrite: true);
+                    medium = retryMedium;
+                    magic = HasCompoundFileMagic(path);
+                }
+                catch (Exception ex) when ((ex is COMException or InvalidCastException or NotSupportedException or IOException or UnauthorizedAccessException) && !ImportErrors.IsDiskFull(ex))
+                {
+                    _logger.LogWarning(ex, "Import {ImportId}: asking for a storage instead of a stream failed, HRESULT 0x{HResult:X8}; keeping the stream result.", id, ex.HResult);
+                }
+            }
 
             var length = new FileInfo(path).Length;
+            _logger.LogInformation(
+                "Import {ImportId}: drop item {Index} ({SourceName}): descriptor flags 0x{Flags:X8}, descriptor size {DescriptorSize}, medium {Medium}, {Bytes} bytes copied, compound file header {Magic}.",
+                id, descriptor.Index, SafeFileName.ForDisplay(name), descriptor.Flags, descriptor.Size?.ToString() ?? "none", medium, length, magic);
+
             if (length > maxBytes)
             {
                 DeleteQuietly(directory);
@@ -90,7 +120,7 @@ internal sealed class OutlookDropReader
                     $"This email is larger than the {maxBytes / (1024 * 1024)} MB that Docket accepts.");
             }
 
-            if (!HasCompoundFileMagic(path))
+            if (!magic)
             {
                 DeleteQuietly(directory);
                 return Failed(name, ImportErrorKind.AttachmentDragged, AttachmentMessage);
@@ -118,9 +148,9 @@ internal sealed class OutlookDropReader
     }
 
     private const string AttachmentMessage =
-        "That looks like an attachment, not an email. Drag the email itself from the message list, not a file from inside it.";
+        "That does not look like an Outlook email (it may be an attachment). Drag the email itself from the message list, not a file from inside it.";
 
-    private static void Fetch(IDataObject data, int index, string destinationPath)
+    private static TYMED Fetch(IDataObject data, int index, string destinationPath, TYMED accepted, long maxBytes)
     {
         var format = new FORMATETC
         {
@@ -128,23 +158,26 @@ internal sealed class OutlookDropReader
             ptd = IntPtr.Zero,
             dwAspect = DVASPECT.DVASPECT_CONTENT,
             lindex = index,
-            tymed = TYMED.TYMED_ISTORAGE | TYMED.TYMED_ISTREAM,
+            tymed = accepted,
         };
 
         data.GetData(ref format, out var medium);
         try
         {
+            var received = medium.tymed;
             switch (medium.tymed)
             {
                 case TYMED.TYMED_ISTORAGE:
                     CopyStorage(medium.unionmember, destinationPath);
                     break;
                 case TYMED.TYMED_ISTREAM:
-                    CopyStream(medium.unionmember, destinationPath);
+                    CopyStream(medium.unionmember, destinationPath, maxBytes);
                     break;
                 default:
                     throw new NotSupportedException("Unexpected storage medium.");
             }
+
+            return received;
         }
         finally
         {
@@ -177,7 +210,11 @@ internal sealed class OutlookDropReader
         }
     }
 
-    private static void CopyStream(IntPtr streamPointer, string destinationPath)
+    /// <summary>
+    /// Copies a stream, but stops early when the content cannot be an email: as soon as the first bytes are not the compound-file
+    /// signature (a dragged attachment), or once more than <paramref name="maxBytes"/> were written (the caller then reports TooLarge).
+    /// </summary>
+    private static void CopyStream(IntPtr streamPointer, string destinationPath, long maxBytes)
     {
         IStream? stream = null;
         try
@@ -185,6 +222,9 @@ internal sealed class OutlookDropReader
             stream = (IStream)Marshal.GetObjectForIUnknown(streamPointer);
             using var file = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
             var buffer = new byte[ChunkSize];
+            long written = 0;
+            var head = new byte[CompoundFileMagic.Length];
+            var headLength = 0;
             var readPointer = Marshal.AllocCoTaskMem(sizeof(int));
             try
             {
@@ -195,6 +235,17 @@ internal sealed class OutlookDropReader
                     if (read <= 0)
                         break;
                     file.Write(buffer, 0, read);
+                    written += read;
+                    if (written > maxBytes)
+                        break;
+                    if (headLength < head.Length)
+                    {
+                        var take = Math.Min(read, head.Length - headLength);
+                        Array.Copy(buffer, 0, head, headLength, take);
+                        headLength += take;
+                        if (headLength == head.Length && !head.AsSpan().SequenceEqual(CompoundFileMagic))
+                            break;
+                    }
                 }
             }
             finally
