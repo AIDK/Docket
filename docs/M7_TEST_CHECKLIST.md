@@ -14,7 +14,7 @@ Use Settings > Testing > "Delete all test data" between runs to start clean. Run
 | 8 | With a reminder open (detail) or Settings edited, drop an email | A question before leaving the page; No keeps the page, and the dashboard banner appears later |
 | 9 | Click a day with a dot in the calendar; click it again | The table shows only that day ("Due on ..."), then all again; the arrows change month |
 | 10 | Type part of a supplier or subject in the dashboard search, then in a list page search | The table / list narrows; "Clear" restores; a no-match search says so |
-| 11 | On a list page, change Sort by and the direction button | Rows reorder; Default order returns to soonest due |
+| 11 | On a list page, change the Sort box and the Ascending/Descending button | Rows reorder; Default order returns to soonest due |
 | 12 | Mark one paid, then look at Recent Activity | "Marked as paid" with the supplier and "Today at ..." |
 | 13 | Open a reminder, click "Open email in Outlook" | The stored .msg opens in Classic Outlook |
 | 14 | Open a reminder with an attachment, click Open on it | Opens in its program; an .exe/.html/.docm attachment asks first |

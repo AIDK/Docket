@@ -39,24 +39,24 @@
         <Style x:Key="StatTile" TargetType="Border">
             <Setter Property="CornerRadius" Value="16" />
             <Setter Property="BorderThickness" Value="4,0,0,0" />
-            <Setter Property="Padding" Value="20,18" />
-            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="0,0,12,0" />
         </Style>
 
         <Style x:Key="CalendarDayButton" TargetType="Button">
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="40" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="38" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
-                            <Ellipse x:Name="Disc" Width="34" Height="34" Fill="Transparent" Stroke="Transparent" StrokeThickness="2" />
-                            <TextBlock x:Name="Number" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource InkBrush}" FontSize="13.5" />
+                            <Ellipse x:Name="Disc" Width="30" Height="30" VerticalAlignment="Top" Fill="Transparent" Stroke="Transparent" StrokeThickness="2" />
+                            <TextBlock x:Name="Number" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,8"
+                                       Foreground="{DynamicResource InkBrush}" FontSize="13" />
                             <Ellipse x:Name="Dot" Width="6" Height="6" VerticalAlignment="Bottom" HorizontalAlignment="Center"
-                                     Margin="0,0,0,1" Visibility="Collapsed" />
+                                     Margin="0,0,0,0" Visibility="Collapsed" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding InMonth}" Value="False">
@@ -102,12 +102,12 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <Grid Margin="32,36,32,28">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="24,32,24,28">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MinWidth="560" />
-                <ColumnDefinition Width="24" />
-                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" MinWidth="400" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="280" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -120,7 +120,7 @@
                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
             </StackPanel>
             <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <Grid Width="220">
+                <Grid Width="196">
                     <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Search reminders" />
                     <TextBlock Text="Search reminders…" Style="{StaticResource CaptionText}" IsHitTestVisible="False" Margin="14,0,0,0" VerticalAlignment="Center">
@@ -133,7 +133,7 @@
                         </TextBlock.Visibility>
                     </TextBlock>
                 </Grid>
-                <Border Width="40" Height="40" CornerRadius="20" Margin="12,0,0,0" Background="{DynamicResource TealBrush}"
+                <Border Width="40" Height="40" CornerRadius="20" Margin="10,0,0,0" Background="{DynamicResource TealBrush}"
                         Visibility="{Binding HasInitials, Converter={StaticResource BoolToVisibility}}"
                         AutomationProperties.Name="Your initials">
                     <TextBlock Text="{Binding UserInitials}" Foreground="{DynamicResource OnTealBrush}" FontWeight="SemiBold" FontSize="14"

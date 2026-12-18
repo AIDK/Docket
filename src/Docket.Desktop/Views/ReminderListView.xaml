@@ -44,8 +44,16 @@
             </StackPanel>
 
             <!-- Search and sort. Search matches subject, supplier and sender; sort keeps working while the search changes. -->
-            <DockPanel Grid.Row="1" Margin="0,16,0,0" LastChildFill="False">
-                <Grid DockPanel.Dock="Left" Width="320">
+            <Grid Grid.Row="1" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="280" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
                     <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Search reminders" />
                     <TextBlock Text="Search reminders…" Style="{StaticResource CaptionText}" IsHitTestVisible="False" Margin="14,0,0,0" VerticalAlignment="Center">
@@ -58,14 +66,15 @@
                         </TextBlock.Visibility>
                     </TextBlock>
                 </Grid>
-                <Button DockPanel.Dock="Left" Content="Clear" Command="{Binding ClearSearchCommand}" Style="{StaticResource SecondaryButton}"
-                        Padding="14,6" FontSize="13" Margin="8,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="{Binding DirectionLabel}" Command="{Binding ToggleDirectionCommand}" IsEnabled="{Binding CanChooseDirection}"
-                        Style="{StaticResource SecondaryButton}" Padding="14,6" FontSize="13" Margin="8,0,0,0" AutomationProperties.Name="Reverse the sort order" />
-                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="170"
+                <Button Grid.Column="1" Content="Clear" Command="{Binding ClearSearchCommand}" Style="{StaticResource SecondaryButton}"
+                        Padding="14,6" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="Sort:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="16,0,8,0" />
+                <ComboBox Grid.Column="4" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="150" VerticalAlignment="Center"
                           AutomationProperties.Name="Sort by" />
-                <TextBlock DockPanel.Dock="Right" Text="Sort by" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-            </DockPanel>
+                <Button Grid.Column="5" Content="{Binding DirectionLabel}" Command="{Binding ToggleDirectionCommand}" IsEnabled="{Binding CanChooseDirection}"
+                        Style="{StaticResource SecondaryButton}" Padding="14,6" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="124"
+                        AutomationProperties.Name="Reverse the sort order" />
+            </Grid>
 
             <StackPanel Grid.Row="2" Margin="0,16,0,0">
                 <TextBlock Text="{Binding Message}" Style="{StaticResource BodyText}" Foreground="{DynamicResource PaidBrush}"

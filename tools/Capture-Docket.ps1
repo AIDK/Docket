@@ -125,7 +125,7 @@ try {
     Add-Type -AssemblyName System.Windows.Forms
     $origCursor = [Windows.Forms.Cursor]::Position  # restored in finally
     $win = [Windows.Automation.AutomationElement]::FromHandle($h)
-    $pages = 'Dashboard','Due Today','Upcoming','Overdue','All Reminders','Paid','Archive','Import email','Settings'
+    $pages = 'Dashboard','Due Today','Upcoming','Overdue','All Reminders','Paid','Archive','Settings'
     $n = 0
     foreach ($name in $pages) {
       $n++
