@@ -4,7 +4,7 @@ namespace Docket.Desktop.Interop;
 
 /// <summary>
 /// The icon in the notification area. WPF has no tray icon of its own, so this wraps the Windows Forms one, which is the only
-/// reason that library is referenced. The icon is a stand-in until the branding pass. Dispose it on exit, or Windows keeps a
+/// reason that library is referenced. Dispose it on exit, or Windows keeps a
 /// ghost icon until the pointer moves over it.
 /// </summary>
 public sealed class TrayIcon : IDisposable
@@ -21,7 +21,7 @@ public sealed class TrayIcon : IDisposable
 
         _icon = new NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = LoadIcon(),
             Text = "Docket",
             ContextMenuStrip = _menu,
             Visible = true,
@@ -31,6 +31,27 @@ public sealed class TrayIcon : IDisposable
             if (e.Button == MouseButtons.Left)
                 open();
         };
+    }
+
+    // The official icon from the embedded resource at the size the tray uses; the stock icon only if loading fails.
+    private static System.Drawing.Icon LoadIcon()
+    {
+        try
+        {
+            var stream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/docket.ico"))?.Stream;
+            if (stream is not null)
+            {
+                using (stream)
+                    return new System.Drawing.Icon(stream, SystemInformation.SmallIconSize);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Falls through to the stock icon: a missing logo must never stop the tray from working.
+            System.Diagnostics.Trace.TraceWarning("Tray icon could not be loaded: " + ex.Message);
+        }
+
+        return System.Drawing.SystemIcons.Application;
     }
 
     public void Dispose()

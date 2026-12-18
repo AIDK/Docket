@@ -50,13 +50,40 @@
                        Margin="16,0,0,0" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
 
+        <TextBlock Text="BACKUP" Style="{StaticResource LabelText}" Margin="0,48,0,0" />
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8"
+                   Text="Copies the database and all stored emails into the Backups folder. The ten newest backups are kept." />
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Back up now" Command="{Binding BackUpNowCommand}" Style="{StaticResource SecondaryButton}" />
+            <TextBlock Text="{Binding BackupMessage}" Style="{StaticResource BodyText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <TextBlock Text="No backups yet. Choose Back up now to make one." Margin="0,12,0,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Backups.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <ComboBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" Margin="0,12,0,0"
+                  AutomationProperties.Name="Backups to restore from" />
+        <Button Content="Restore selected backup…" Command="{Binding RestoreBackupCommand}" Style="{StaticResource SecondaryButton}"
+                HorizontalAlignment="Left" Margin="0,8,0,0" />
+
+        <StackPanel Visibility="{Binding ShowTestingTools, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="TESTING" Style="{StaticResource LabelText}" Margin="0,48,0,0" />
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8"
-                   Text="For trying Docket out. Removes every reminder and the stored emails so you can add them again. Will be hidden in the release version." />
+                   Text="For trying Docket out. Removes every reminder and the stored emails so you can add them again. Not part of the release version." />
         <StackPanel Orientation="Horizontal">
             <Button Content="Delete all test data…" Command="{Binding ResetDataCommand}" Style="{StaticResource SecondaryButton}" />
             <TextBlock Text="{Binding ResetMessage}" Style="{StaticResource BodyText}" VerticalAlignment="Center"
                        Margin="16,0,0,0" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
         </StackPanel>
     </StackPanel>
     </ScrollViewer>

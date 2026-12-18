@@ -12,6 +12,8 @@
     <RootNamespace>Docket.Desktop</RootNamespace>
     <AssemblyName>Docket</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Official icon, copied unchanged from assets/branding (see docs/BRANDING_GUIDELINES.md). -->
+    <ApplicationIcon>..\..\assets\branding\docket.ico</ApplicationIcon>
     <!-- Application.ThemeMode (built-in Fluent theme) is marked experimental in .NET 10. -->
     <NoWarn>$(NoWarn);WPF0001;MVVMTK0045;WFO0003</NoWarn>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -28,9 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- Same file embedded, for the window icon and the tray icon. -->
+    <Resource Include="..\..\assets\branding\docket.ico" Link="Assets\docket.ico" />
   </ItemGroup>
 
   <ItemGroup>

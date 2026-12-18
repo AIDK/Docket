@@ -3,7 +3,7 @@
 Rules for the Docket logo, icon and wordmark. For colours, type and layout of the app itself see `UI_DESIGN_GUIDELINES.md` and ADR-004.
 
 ## Status
-The official brand assets exist but are **not yet in the repository and not yet applied to the app**. By decision of the user (2026-12-18) they are applied near the end of the project, together with a look-and-feel revision pass. Until then the sidebar keeps its placeholder mark, and no session should add the asset files or change the app for branding.
+Applied in M8 (user decision, 2026-12-18). The masters are in `assets/branding/` byte-identical to what was supplied. `docket.ico` is the exe, window and tray icon; the sidebar uses `docket-icon.svg` through `Themes/Logo.xaml`, a hand conversion to a WPF drawing (WPF cannot render SVG; update it if the master changes). The logo gradients (`#08766F`, `#00B99F`, `#54D9C1`) are the brand's own mint/teal and are kept as supplied; the app's action teal (`#0A7F70`) is deliberately darker for text contrast. Not yet done: logo on toasts, wordmark in the README, checks at 200% scaling.
 
 ## Source assets
 Supplied by the user, kept in the project files at `Docket_Brand_Assets/` (not in this repo yet):

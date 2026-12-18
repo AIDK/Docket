@@ -13,6 +13,7 @@ using Docket.Desktop.Presentation;
 using Docket.Desktop.ViewModels;
 using Docket.Infrastructure;
 using Docket.Infrastructure.Bootstrap;
+using Docket.Infrastructure.Maintenance;
 using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Startup;
@@ -136,6 +137,11 @@ public partial class App : Application
             // pressed before startup finishes waits for MarkReady below.
             _toastRouter = _services.GetRequiredService<ToastActivationRouter>();
             _toastRouter.Start();
+
+            // A restore chosen in Settings is applied now, while nothing has opened the database yet.
+            var restoreNote = await Task.Run(() => _services.GetRequiredService<RestoreApplier>().ApplyIfStaged());
+            if (restoreNote is not null)
+                MessageBox.Show(restoreNote, "Docket", MessageBoxButton.OK, MessageBoxImage.Information);
 
             await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
             await _services.GetRequiredService<IEmailImportService>().CleanStagingAsync(); // leftovers from a crash or exit mid-import

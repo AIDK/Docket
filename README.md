@@ -35,7 +35,7 @@ dotnet build Docket.sln
 dotnet test Docket.sln
 Run-Docket.cmd            # builds and starts the app from source
 ```
-Self-contained single-file build (runs on a PC without .NET): `Publish-Docket.cmd` creates `publish\Docket.exe`.
+Self-contained single-file build (runs on a PC without .NET): `Publish-Docket.cmd` creates `publish\Docket.exe` and `dist\Docket-win-x64.zip`. Install guide, data folder and backup/restore: `docs/INSTALL.md`.
 
 Data (database, emails, attachments, logs, backups) lives in `%LocalAppData%\Docket\Data`. The location is recorded in `%LocalAppData%\Docket\bootstrap.json`.
 

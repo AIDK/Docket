@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 180">
+<g transform="translate(8 10) scale(0.98)">
+<defs>
+  <linearGradient id="dGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#08766F"/>
+    <stop offset="0.55" stop-color="#00B99F"/>
+    <stop offset="1" stop-color="#54D9C1"/>
+  </linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#A5F0E1"/>
+    <stop offset="1" stop-color="#42D6BD"/>
+  </linearGradient>
+</defs>
+<path d="M18 8 H90 C133 8 162 36 162 80 C162 124 133 152 90 152 H18 Q8 152 8 142 V18 Q8 8 18 8 Z" fill="url(#dGrad)"/>
+<path d="M8 105 L76 152 H90 C133 152 162 124 162 80 C162 68 159 57 154 47 L107 83 L63 121 Z" fill="url(#ribbon)" opacity=".96"/>
+<path d="M45 38 H91 Q98 38 98 45 V109 Q98 116 91 116 H45 Q38 116 38 109 V45 Q38 38 45 38 Z" fill="#FFFFFF"/>
+<path d="M51 55 H83 M51 68 H88" fill="none" stroke="#79DDCD" stroke-width="7" stroke-linecap="round"/>
+<path d="M51 91 L64 103 L88 78" fill="none" stroke="#00A991" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="195" y="119" font-family="Segoe UI, Arial, sans-serif" font-size="104" font-weight="700" letter-spacing="-4" fill="#073F3D">Docket</text>
+<circle cx="555" cy="111" r="8" fill="#54D9C1"/>
+</svg>
