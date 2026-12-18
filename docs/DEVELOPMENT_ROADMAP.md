@@ -44,6 +44,7 @@ Decisions: offsets that would fall before today become today; a custom date must
 Not in M4 (M7): search, filter, sort, dashboard tiles/calendar, opening the email or attachments, the "paid older than 90 days" archive view.
 Startup also moves stored email folders that no reminder owns (older than 1 hour) into an `Orphaned` folder in the data directory instead of deleting them (`QuarantineOrphanedFoldersAsync`); a failure there never blocks startup. View models pass an application-shutdown cancellation token. Registering an email that turns out to be a duplicate (the same email queued twice) marks it as a duplicate and moves on.
 Tests: 148 unit, 97 integration. Not verified: the WPF screens on a Windows display (compile-checked only) and anything that needs Classic Outlook.
+UI follow-up (2026-12-18): reminder lists restyled as card tables and count pills added to the menu (see `UI_DESIGN_GUIDELINES.md`). Checked on screen on the dev PC with sample data; 148 unit and 100 integration tests pass.
 
 ### M5 — Background engine
 `ReminderBackgroundService` with injected clock; history; missed-reminder recovery; resume-from-sleep handling.

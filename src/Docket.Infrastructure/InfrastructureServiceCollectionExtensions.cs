@@ -33,6 +33,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddDbContextFactory<DocketDbContext>(o => o.UseSqlite(connectionString));
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<ReminderChangeNotifier>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
         return services;

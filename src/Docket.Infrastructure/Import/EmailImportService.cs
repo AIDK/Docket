@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Security.Cryptography;
 using Docket.Core.Entities;
 using Docket.Core.Import;
+using Docket.Core.Reminders;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Import.Ole;
 using Docket.Infrastructure.Persistence;
@@ -23,6 +24,7 @@ public sealed class EmailImportService : IEmailImportService
     private readonly DataPaths _paths;
     private readonly IDbContextFactory<DocketDbContext> _dbFactory;
     private readonly TimeProvider _clock;
+    private readonly ReminderChangeNotifier _changes;
     private readonly ILogger<EmailImportService> _logger;
     private readonly OutlookDropReader _reader;
     private readonly MsgParser _parser = new();
@@ -31,8 +33,10 @@ public sealed class EmailImportService : IEmailImportService
         DataPaths paths,
         IDbContextFactory<DocketDbContext> dbFactory,
         TimeProvider clock,
+        ReminderChangeNotifier changes,
         ILoggerFactory loggerFactory)
     {
+        _changes = changes;
         _paths = paths;
         _dbFactory = dbFactory;
         _clock = clock;
@@ -160,6 +164,7 @@ public sealed class EmailImportService : IEmailImportService
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             committed = true;
+            _changes.NotifyChanged();
 
             _logger.LogInformation("Import {ImportId}: registered as reminder {ReminderId}, {Attachments} attachment(s). Subject {Subject}, sender {Sender}, Message-ID {MessageId}.", staged.Id, reminder.Id, reminder.Attachments.Count, L(reminder.Subject), L(reminder.SenderEmail), L(reminder.MessageId));
             return reminder;

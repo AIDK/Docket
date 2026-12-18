@@ -45,6 +45,11 @@ The native title bar is tinted with Paper (caption), Ink (text) and Rule (border
 
 Left navigation 236 px on the mint gradient. Wordmark: teal mark (placeholder; the logo and app icon are designed later) above the word "Docket". Items have an outline icon (`Themes/Icons.xaml`) and a label, in the mockup order with no group labels: Dashboard, Due Today, Upcoming, Overdue, All Reminders, Paid, Archive, Import email (temporary, see Dashboard), and Settings pinned at the bottom. Items are 16 px text with 24 px icons. Selected item: mint pill (rounded on the right) with a 4 px teal bar on the left, semibold. Overdue count in the Overdue colour. The mockup's footer ("Running in background, notifications active" and "Minimise to tray") is added with the background service in M5, because it must reflect real state; the menu list scrolls when the window is short.
 
+Due Today, Upcoming and Overdue show a count pill in the matching status style, hidden at zero. The counts refresh on navigation and when reminders change (`ReminderChangeNotifier`).
+
+## Reminder lists
+Every list page uses the card table (`CardGrid` styles): a rounded white card, a rounded light header band (`#EEF4F2`) without dividers, a hairline between rows, a status pill, a status-coloured bar at the start of each row and a `...` row menu (Open, and Archive where allowed). Bar colours follow the status; the Due Today bar is a brighter amber (`#E8912D`) than the pill text, which looks brown on a thin bar. Selected rows are blue-grey (`#E6EEF5`) so the pills stay visible.
+
 ## Dashboard (target, built in M7)
 Follows `mockups/mint-dashboard.png`: title and one-line subtitle; top-right search field, notification bell and initials badge; three tinted stat tiles (Due Today, Upcoming, Overdue: counts only, each with a View link); a dashed drop zone with an **Import Email** button; an "Upcoming Payments" card (table: Supplier, Email Subject, Received, Due Date, Reminder, Status pill, row menu; coloured left bar per row); a month calendar with today highlighted; a Recent Activity card (from the history table); a dismissible tip bar. The 30-day timeline and inline row expansion of the Ledger design are **not** part of this direction.
 
