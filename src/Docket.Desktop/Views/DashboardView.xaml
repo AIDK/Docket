@@ -102,10 +102,10 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <Grid Margin="24,32,24,28">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MinWidth="400" />
+                <ColumnDefinition Width="*" MinWidth="0" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="280" />
             </Grid.ColumnDefinitions>
@@ -241,10 +241,9 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Supplier" Binding="{Binding Supplier}" Width="1.3*" MinWidth="90" ElementStyle="{StaticResource TrimmedCell}" />
-                                    <DataGridTextColumn Header="Email subject" Binding="{Binding Subject}" Width="1.8*" MinWidth="110" ElementStyle="{StaticResource TrimmedCell}" />
+                                    <DataGridTextColumn Header="Supplier" Binding="{Binding Supplier}" Width="1.3*" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
+                                    <DataGridTextColumn Header="Email subject" Binding="{Binding Subject}" Width="1.8*" MinWidth="80" ElementStyle="{StaticResource TrimmedCell}" />
                                     <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="80" ElementStyle="{StaticResource TrimmedCell}" />
-                                    <DataGridTextColumn Header="Reminder" Binding="{Binding Reminder}" Width="Auto" MinWidth="80" ElementStyle="{StaticResource TrimmedCell}" />
                                     <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="90">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
