@@ -38,7 +38,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [ObservableProperty] private string _subject = string.Empty;
     [ObservableProperty] private string _sender = string.Empty;
     [ObservableProperty] private string _received = string.Empty;
-    [ObservableProperty] private IReadOnlyList<string> _attachments = [];
+    [ObservableProperty] private IReadOnlyList<AttachmentItemViewModel> _attachments = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEdit))]
@@ -111,7 +111,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         Subject = SafeFileName.ForDisplay(reminder.Subject);
         Sender = SafeFileName.ForDisplay(ReminderText.Sender(reminder));
         Received = ReminderText.Received(reminder.EmailReceivedDate);
-        Attachments = [.. reminder.Attachments.Select(a => SafeFileName.ForDisplay(a.IsInline ? $"{a.FileName} (inline)" : a.FileName))];
+        Attachments = [.. reminder.Attachments.Select(a => new AttachmentItemViewModel(a))];
         OnPropertyChanged(nameof(HasAttachments));
 
         Status = ReminderRules.StatusOf(reminder, today);
@@ -127,6 +127,39 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
 
         if (reloadForm)
             Form.Load(reminder);
+    }
+
+    /// <summary>Opens the stored copy of the email (the .msg) in Outlook. Never changes it.</summary>
+    [RelayCommand]
+    private async Task OpenEmailAsync()
+    {
+        if (_reminder is null)
+            return;
+
+        ReportOpenResult(await _services.Files.OpenAsync(_reminder.OriginalEmailPath, "email"));
+    }
+
+    /// <summary>Opens an attachment on the person's explicit click. A file type that can run code asks first.</summary>
+    [RelayCommand]
+    private async Task OpenAttachmentAsync(AttachmentItemViewModel? attachment)
+    {
+        if (attachment is null)
+            return;
+
+        if (attachment.IsRisky && !_services.Confirmation.Confirm(
+                "Open attachment",
+                $"\"{attachment.Display}\" is a type of file that can run programs. Only open it if you were expecting it from someone you trust.",
+                "Open it anyway"))
+            return;
+
+        ReportOpenResult(await _services.Files.OpenAsync(attachment.RelativePath, attachment.Display));
+    }
+
+    private void ReportOpenResult(string? error)
+    {
+        ErrorMessage = error ?? string.Empty;
+        if (error is null)
+            Message = string.Empty;
     }
 
     [RelayCommand]

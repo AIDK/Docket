@@ -5,32 +5,8 @@
         <StackPanel Margin="56,48,56,32" MaxWidth="760" HorizontalAlignment="Left">
             <TextBlock Text="Import email" Style="{StaticResource PageTitleText}" />
 
-            <Grid Margin="0,28,0,0">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                <Setter Property="Opacity" Value="0.6" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <Border x:Name="DropZone" Padding="24,36" AllowDrop="True" CornerRadius="16"
-                        Background="{DynamicResource PanelBrush}"
-                        DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop"
-                        AutomationProperties.Name="Drop zone for emails dragged from Outlook">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="Drop emails here" Style="{StaticResource HeadingText}" FontSize="22"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock Style="{StaticResource CaptionText}" HorizontalAlignment="Center" TextAlignment="Center"
-                                   Margin="0,8,0,0" MaxWidth="440"
-                                   Text="Drag one or more emails from the message list in Classic Outlook. Drag the email itself, not an attachment." />
-                    </StackPanel>
-                </Border>
-                <!-- Dashed outline drawn over the drop zone; it never takes part in hit testing. -->
-                <Rectangle x:Name="DropOutline" RadiusX="16" RadiusY="16" StrokeThickness="2" StrokeDashArray="4,3"
-                           Stroke="{DynamicResource MintStrokeBrush}" IsHitTestVisible="False" />
-            </Grid>
+            <TextBlock Style="{StaticResource BodyText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                       Text="Drop emails from Classic Outlook anywhere in this window, or use Import Email on the Dashboard. Drag the email itself, not an attachment." />
 
             <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" Margin="0,20,0,0"
                        AutomationProperties.LiveSetting="Polite" />

@@ -73,7 +73,7 @@ public partial class ImportViewModel : PageViewModel
     public bool ShowEmptyHint => !IsBusy && Results.Count == 0;
 
     /// <summary>False while a drop is being read or a registration is being saved; the view refuses further drops until it is done.</summary>
-    public bool CanAcceptDrop => !IsBusy && Registration is not { IsSaving: true };
+    public bool CanAcceptDrop => !IsBusy && !_maintenance && Registration is not { IsSaving: true };
 
     partial void OnRegistrationChanged(RegistrationViewModel? oldValue, RegistrationViewModel? newValue)
     {
@@ -95,15 +95,24 @@ public partial class ImportViewModel : PageViewModel
     /// A drop that arrives while another is being read or saved is ignored. Emails still waiting for registration stay in
     /// the queue; the new ones are added behind them.
     /// </summary>
-    public async Task HandleDropAsync(DroppedData dropData)
+    public Task<bool> HandleDropAsync(DroppedData dropData)
+        => HandleAsync(() => _import.PrepareAsync(dropData, _shutdown));
+
+    /// <summary>The same as a drop, for .msg files chosen with the Import Email button.</summary>
+    public Task<bool> HandleFilesAsync(IReadOnlyList<string> paths)
+        => HandleAsync(() => _import.PrepareFilesAsync(paths, _shutdown));
+
+    // `prepare` is called synchronously on the caller's thread: for a drop, the copy out of Outlook happens before its first await.
+    // Returns false when the drop was refused (busy, saving, or the data is being deleted); true once it was handled.
+    private async Task<bool> HandleAsync(Func<Task<IReadOnlyList<ImportItemResult>>> prepareItems)
     {
         if (!CanAcceptDrop)
-            return;
+            return false;
 
         BeginOperation();
         try
         {
-            var prepare = _import.PrepareAsync(dropData, _shutdown); // synchronous part runs here, on the UI thread
+            var prepare = prepareItems(); // synchronous part runs here, on the UI thread
             Summary = "Reading email…";
 
             IReadOnlyList<ImportItemResult> results;
@@ -135,13 +144,43 @@ public partial class ImportViewModel : PageViewModel
         {
             EndOperation();
         }
+
+        return true;
     }
 
-    [RelayCommand]
-    private async Task ClearAsync()
+    /// <summary>True while a drop is being read or a registration is being saved, so nothing may delete the staging folder.</summary>
+    public bool IsWorking => IsBusy || Registration is { IsSaving: true };
+
+    private bool _maintenance;
+
+    /// <summary>Stops new drops while the stored data is being deleted. False if an import or save is running; pair with <see cref="EndMaintenance"/>.</summary>
+    public bool TryBeginMaintenance()
     {
-        if (IsBusy || Registration is { IsSaving: true })
-            return;
+        if (IsWorking || _maintenance)
+            return false;
+
+        _maintenance = true;
+        OnPropertyChanged(nameof(CanAcceptDrop));
+        return true;
+    }
+
+    public void EndMaintenance()
+    {
+        _maintenance = false;
+        OnPropertyChanged(nameof(CanAcceptDrop));
+    }
+
+    /// <summary>Emails read but not yet registered or skipped.</summary>
+    public int WaitingCount => Results.Count(r => r.Outcome == ImportOutcome.Ready);
+
+    [RelayCommand]
+    private Task ClearAsync() => ClearQueueAsync();
+
+    /// <summary>Abandons everything on the page and deletes the staged copies. Does nothing (returns false) while an import or save is running.</summary>
+    public async Task<bool> ClearQueueAsync()
+    {
+        if (IsWorking)
+            return false;
 
         // Everything still waiting is abandoned, so its staged copies go too.
         var waiting = StagedItems();
@@ -151,6 +190,7 @@ public partial class ImportViewModel : PageViewModel
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(ShowEmptyHint));
         await DiscardAsync(waiting);
+        return true;
     }
 
     /// <summary>Shows the form for the first email that is ready and not yet dealt with, unless one is already showing.</summary>

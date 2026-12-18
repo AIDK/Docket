@@ -1,9 +1,11 @@
 using Docket.Core.Import;
+using Docket.Core.Maintenance;
 using Docket.Core.Notifications;
 using Docket.Core.Reminders;
 using Docket.Core.Settings;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Import;
+using Docket.Infrastructure.Maintenance;
 using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Reminders;
@@ -39,6 +41,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ReminderChangeNotifier>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
+        services.AddSingleton<IDataResetService, DataResetService>();
         services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // the desktop app replaces it with the toast channel
         services.AddSingleton<NotificationEngine>();
         services.AddSingleton<NotificationActionHandler>();

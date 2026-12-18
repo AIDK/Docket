@@ -18,8 +18,8 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
             <!-- View-model-first navigation: each page view model gets its view here. -->
-            <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}">
-                <views:PlaceholderPageView />
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardView />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:ImportViewModel}">
                 <views:ImportView />

@@ -315,4 +315,35 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
         Assert.Equal(data, File.ReadAllBytes(stored));
         Assert.Equal(data.Length, reminder.Attachments[0].FileSize);
     }
+
+    [Fact]
+    public async Task PrepareFilesAsync_ChosenMsgFile_IsCopiedToStagingAndOriginalIsLeftAlone()
+    {
+        var bytes = Create(subject: "From disk");
+        var source = Path.Combine(_env.Paths.Root, "chosen.msg");
+        File.WriteAllBytes(source, bytes);
+
+        var results = await _service.PrepareFilesAsync([source]);
+
+        var result = Assert.Single(results);
+        Assert.True(result.IsReady, result.Failure?.Message);
+        Assert.Equal("From disk", result.Email!.Subject);
+        Assert.Equal(bytes, File.ReadAllBytes(source));
+        Assert.StartsWith(_env.Paths.StagingDirectory, result.Staged!.StagingDirectory);
+    }
+
+    [Fact]
+    public async Task PrepareFilesAsync_NotAMsgFileOrMissing_ReportsFailurePerFile()
+    {
+        var text = Path.Combine(_env.Paths.Root, "note.txt");
+        File.WriteAllText(text, "hi");
+        var missing = Path.Combine(_env.Paths.Root, "gone.msg");
+
+        var results = await _service.PrepareFilesAsync([text, missing]);
+
+        Assert.Equal(2, results.Count);
+        Assert.All(results, r => Assert.NotNull(r.Failure));
+        Assert.Equal(ImportErrorKind.NotAnOutlookEmail, results[0].Failure!.Kind);
+        Assert.Empty(Directory.GetDirectories(_env.Paths.StagingDirectory));
+    }
 }

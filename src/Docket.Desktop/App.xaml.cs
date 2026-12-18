@@ -106,18 +106,24 @@ public partial class App : Application
             {
                 PageId.Settings => sp.GetRequiredService<SettingsViewModel>(),
                 PageId.Import => sp.GetRequiredService<ImportViewModel>(),
+                PageId.Dashboard => sp.GetRequiredService<DashboardViewModel>(),
                 _ when PageCatalog.ViewOf(id) is { } view => new ReminderListViewModel(
                     view, PageCatalog.TitleOf(id), PageCatalog.SubtitleOf(id), PageCatalog.EmptyTextOf(id),
                     sp.GetRequiredService<ReminderPageServices>()),
-                _ => new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id)),
+                _ => throw new ArgumentOutOfRangeException(nameof(id), id, "No page is registered for this id."),
             });
             services.AddSingleton<IWakeSignal, SystemEventsWakeSignal>();
             services.AddSingleton<AppShutdown>();
             services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+            services.AddSingleton<IFileOpener, ShellFileOpener>();
             services.AddSingleton<ReminderPageServices>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>();
             services.AddTransient<SettingsViewModel>();
+            services.AddSingleton<EmailDropService>();
+            services.AddTransient(sp => new DashboardViewModel(
+                sp.GetRequiredService<ReminderPageServices>(), sp.GetRequiredService<INavigationService>(),
+                sp.GetRequiredService<EmailDropService>(), UserInitials.From(WindowsUserName.Get())));
             services.AddSingleton<ImportViewModel>(); // keeps staged emails while the person moves between pages
             services.AddTransient<MainWindow>();
             _host = builder.Build();

@@ -38,6 +38,7 @@ Docket/
 | Backup | SQLite online backup API (`VACUUM INTO` or `BackupDatabase`) + file copy of `Emails/` |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
 | Notifications | `NotificationEngine`, `ToastNotificationSink`, `ToastActivationRouter`, `NotificationActionHandler` |
+| Maintenance | `DataResetService` (M7 testing aid: empties reminders and stored email folders; Core contract `IDataResetService`; to be hidden in release builds, see roadmap M8) |
 | Startup | `TaskSchedulerStartupRegistration` (per-user logon task via `schtasks.exe`) |
 
 ## 5. Desktop
@@ -45,6 +46,7 @@ Docket/
 - Single-instance enforcement (M6, `SingleInstance`): a named mutex per data folder plus a named event. A second launch raises the event (the first instance shows its window) and exits; a launch from the sign-in task or from a toast does not raise it. A toast click while Docket is running goes straight to the running process through Windows' toast activation, so the mutex is not involved.
 - Navigation: sidebar → `INavigationService` → ViewModel-first `DataTemplate`s.
 - MVVM via CommunityToolkit.Mvvm (source generators).
+- M7: `EmailDropService` receives drops from the whole window (`MainWindow` code-behind only forwards the OLE data object) and files chosen on the dashboard, runs them through `ImportViewModel`, and shows the Import page; `DashboardViewModel` derives tiles, table and calendar from `ListAsync(All)` and activity from `RecentActivityAsync`; `ShellFileOpener` opens stored files through the shell (path checked under the data folder). No new NuGet packages.
 - Drop zone: a thin behaviour/control hands the raw `IDataObject` to an `IEmailImportService`; no import logic in code-behind.
 - Tray: the WinForms `NotifyIcon` (M6; `UseWindowsForms` is on only for this, and its namespaces are not imported implicitly because they clash with WPF's). No extra package.
 

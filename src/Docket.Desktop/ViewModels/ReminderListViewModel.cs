@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Entities;
 using Docket.Core.Reminders;
 using Microsoft.Extensions.Logging;
 
@@ -15,6 +16,9 @@ public partial class ReminderListViewModel : PageViewModel
     private IReadOnlyList<ReminderRowViewModel> _selection = [];
     private int _loadCounter; // only the newest load may fill the list
     private bool _isWorking; // a double-click must not run the same action twice
+    private IReadOnlyList<PaymentReminder> _loaded = [];
+    private DateOnly _today;
+    private bool _reloadPending;
 
     public ReminderListViewModel(ReminderView view, string title, string subtitle, string emptyText, ReminderPageServices services)
     {
@@ -27,10 +31,60 @@ public partial class ReminderListViewModel : PageViewModel
     }
 
     public override string Title { get; }
+
+    public override bool HasUnsavedWork => Detail is not null;
     public string Subtitle { get; }
     public string EmptyText { get; }
 
     public ObservableCollection<ReminderRowViewModel> Items { get; } = [];
+
+    /// <summary>The orderings offered in the Sort box. "Default" is the order of the page itself (soonest due first).</summary>
+    public IReadOnlyList<SortOption> SortOptions { get; } =
+    [
+        new(ReminderSortKey.Default, "Default order"),
+        new(ReminderSortKey.DueDate, "Due date"),
+        new(ReminderSortKey.ReceivedDate, "Received date"),
+        new(ReminderSortKey.Supplier, "Supplier"),
+        new(ReminderSortKey.Subject, "Email subject"),
+    ];
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChooseDirection))]
+    private SortOption _selectedSort = new(ReminderSortKey.Default, "Default order");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DirectionLabel))]
+    private bool _sortDescending;
+
+    public bool CanChooseDirection => SelectedSort.Key != ReminderSortKey.Default;
+    public string DirectionLabel => SortDescending ? "Z to A / newest first" : "A to Z / oldest first";
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+    partial void OnSelectedSortChanged(SortOption value) => ApplyFilter();
+    partial void OnSortDescendingChanged(bool value) => ApplyFilter();
+
+    [RelayCommand]
+    private void ToggleDirection() => SortDescending = !SortDescending;
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = string.Empty;
+
+    /// <summary>Text shown when the table is empty: a search that found nothing reads differently from an empty list.</summary>
+    public string EmptyDisplayText => _loaded.Count > 0 ? "No reminders match your search." : EmptyText;
+
+    private void ApplyFilter()
+    {
+        var shown = ReminderSorter.Sort(_loaded.Where(r => ReminderSearch.Matches(r, SearchText)), r => r, SelectedSort.Key, SortDescending);
+        Items.Clear();
+        foreach (var reminder in shown)
+            Items.Add(new ReminderRowViewModel(reminder, _today));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyDisplayText));
+    }
 
     /// <summary>Archived reminders cannot be archived again.</summary>
     public bool CanArchive => _view != ReminderView.Archive;
@@ -59,16 +113,29 @@ public partial class ReminderListViewModel : PageViewModel
     public string CountText => Items.Count switch
     {
         0 => string.Empty,
+        _ when Items.Count != _loaded.Count => $"{Items.Count} of {_loaded.Count} reminders · Double-click a row to open it",
         1 => "1 reminder · Double-click a row to open it",
         _ => $"{Items.Count} reminders · Double-click a row to open it",
     };
 
     public override Task OnNavigatedToAsync(CancellationToken cancellationToken) => LoadAsync(cancellationToken);
 
+    // Something changed elsewhere (an import, a toast button). Not while a reminder is open (the list reloads when it closes) or rows are selected (a reload would clear the selection).
+    public override Task OnRemindersChangedAsync()
+    {
+        if (Detail is null && !_isWorking && _selection.Count == 0)
+            return LoadAsync();
+
+        _reloadPending = true; // done as soon as the selection is cleared (a closed reminder reloads the list itself)
+        return Task.CompletedTask;
+    }
+
     /// <summary>Called by the view when the selection in the table changes (a view-only concern: DataGrid.SelectedItems cannot be bound).</summary>
     public void SetSelection(IReadOnlyList<ReminderRowViewModel> rows)
     {
         _selection = rows;
+        if (rows.Count == 0 && _reloadPending && Detail is null && !_isWorking)
+            _ = LoadAsync();
         ArchiveSelectedCommand.NotifyCanExecuteChanged();
         OpenSelectedCommand.NotifyCanExecuteChanged();
     }
@@ -79,15 +146,15 @@ public partial class ReminderListViewModel : PageViewModel
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(navigation, _services.Shutdown.Token);
         var cancellationToken = linked.Token;
         var request = ++_loadCounter;
+        _reloadPending = false;
         try
         {
             var reminders = await _services.Reminders.ListAsync(_view, cancellationToken);
             if (request != _loadCounter)
                 return; // a newer load started meanwhile; its result is the current one
-            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone).DateTime);
-            Items.Clear();
-            foreach (var reminder in reminders)
-                Items.Add(new ReminderRowViewModel(reminder, today));
+            _today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone).DateTime);
+            _loaded = reminders;
+            ApplyFilter();
             ErrorMessage = string.Empty;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

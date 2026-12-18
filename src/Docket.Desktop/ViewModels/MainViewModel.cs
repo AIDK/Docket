@@ -34,11 +34,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _clock = clock;
         _logger = logger;
 
-        // Order follows the approved mockup. Import email stays as a menu entry until the dashboard has its own drop zone.
+        // Order follows the approved mockup. Importing is done from the dashboard or by dropping an email anywhere in the window; the Import page is only shown after that.
         MainItems =
         [
             new(PageId.Dashboard), new(PageId.DueToday), new(PageId.Upcoming), new(PageId.Overdue),
-            new(PageId.AllReminders), new(PageId.Paid), new(PageId.Archive), new(PageId.Import),
+            new(PageId.AllReminders), new(PageId.Paid), new(PageId.Archive),
         ];
         SettingsItems = [new(PageId.Settings)];
         _all = [.. MainItems, .. SettingsItems];
@@ -48,7 +48,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         // Changes can come from any thread (an import runs off the UI thread); the update itself happens on the UI thread.
         changes.Changed += (_, _) =>
         {
-            RunOnUiThread(() => _ = RefreshCountsAsync());
+            RunOnUiThread(() =>
+            {
+                _ = RefreshCountsAsync();
+                _ = RefreshCurrentPageAsync();
+            });
         };
     }
 
@@ -126,6 +130,20 @@ public partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Refreshing the menu counts failed.");
+        }
+    }
+
+    // The page that is open may summarise reminders (the dashboard); it reloads itself. A failure is logged and never stops the app.
+    private async Task RefreshCurrentPageAsync()
+    {
+        try
+        {
+            if (CurrentPage is { } page)
+                await page.OnRemindersChangedAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Refreshing the current page after a change failed.");
         }
     }
 

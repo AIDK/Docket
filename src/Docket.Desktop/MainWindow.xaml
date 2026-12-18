@@ -7,7 +7,8 @@
         Background="{DynamicResource PaperBrush}"
         Foreground="{DynamicResource InkBrush}"
         FontFamily="{StaticResource UiFont}" FontSize="14"
-        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
+        AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" Drop="OnDrop">
     <Window.Resources>
         <conv:ResourceKeyToGeometryConverter x:Key="IconConverter" />
 

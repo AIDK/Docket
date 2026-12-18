@@ -50,14 +50,16 @@ Due Today, Upcoming and Overdue show a count pill in the matching status style, 
 ## Reminder lists
 Every list page uses the card table (`CardGrid` styles): a rounded white card, a rounded light header band (`#EEF4F2`) without dividers, a hairline between rows, a status pill, a status-coloured bar at the start of each row and a `...` row menu (Open, and Archive where allowed). Bar colours follow the status; the Due Today bar is a brighter amber (`#E8912D`) than the pill text, which looks brown on a thin bar. Selected rows are blue-grey (`#E6EEF5`) so the pills stay visible.
 
-## Dashboard (target, built in M7)
+## Dashboard (built in M7; deviations from the target are listed below)
 Follows `mockups/mint-dashboard.png`: title and one-line subtitle; top-right search field, notification bell and initials badge; three tinted stat tiles (Due Today, Upcoming, Overdue: counts only, each with a View link); a dashed drop zone with an **Import Email** button; an "Upcoming Payments" card (table: Supplier, Email Subject, Received, Due Date, Reminder, Status pill, row menu; coloured left bar per row); a month calendar with today highlighted; a Recent Activity card (from the history table); a dismissible tip bar. The 30-day timeline and inline row expansion of the Ledger design are **not** part of this direction.
 
 Decisions and open points (user, 2026-12-17):
 - **Initials badge:** keep only if the initials can be derived from the Windows profile (display name via the Windows user API, falling back to the account name); there is no login. If neither yields a letter, hide the badge.
-- **Calendar:** use the built-in WPF `Calendar` control, restyled (Monday first, fixed-size day cells, today as a teal circle, neighbouring-month days muted), so alignment is exact; a small custom 7x6 grid control is the fallback if due-date markers are too awkward on the built-in one. Whether a day click lists that day's payments is not decided and not in the spec.
-- **Import duplication:** the dashboard drop zone replaces the **Import email** menu entry and page. The page stays until the dashboard is built because it is the only way to test drag-and-drop; then remove it (the window-wide drop and a .msg file picker behind the button remain).
-- **Notification bell:** not in the spec; confirm what it opens (or drop it) before building.
+- **Calendar (decided in M7):** a small custom 7x6 grid (the fallback named earlier), not the WPF `Calendar`: Monday first, today as a teal disc, neighbouring-month days muted, a coloured dot on days with an open payment (red overdue, orange due today, teal upcoming). Clicking a day lists that day's payments in the table; clicking it again clears the filter (user accepted the recommendation, 2026-12-18).
+- **Import (done in M7):** the **Import email** menu entry is gone. Emails are dropped anywhere in the window, or a saved .msg is chosen with the Import Email button; the Import page (registration form) is shown after a drop, and the dashboard shows a banner with a Continue link while emails still wait for their due dates. Dropping while an open reminder or an edited settings form could lose changes asks first.
+- **Stat tile colours (M7):** follow the status colours of the lists (Due Today orange, Upcoming teal, Overdue red), as the list bars do (PR 12); the mockup had Due Today teal and Upcoming orange.
+- **Notification bell:** dropped (nothing to show). The dashboard table has no row menu; "View All" opens the list.
+- **Lists (M7):** a search box (subject, supplier, sender) and a Sort box with a direction button sit above every list table.
 - **Search, bell and badge** are not shown on Import email or Settings.
 
 ## Detail page and registration
