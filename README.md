@@ -3,6 +3,8 @@
 Docket is a local Windows desktop app that turns emails in Classic Outlook into payment reminders. Drag an invoice email in, set a due date, and Docket keeps the original email and attachments on your machine and reminds you when payment is due. Nothing leaves your computer, and Outlook is not needed after the import.
 
 ## Status
+All milestones M0 to M8 are built and merged to `main` (last updated 2026-12-18).
+
 | Milestone | State |
 |---|---|
 | M0 Planning and documentation | Done |
@@ -12,16 +14,22 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M4 Reminder management | Done; verified on Classic Outlook |
 | M5 Background engine | Done; sleep/wake, due-today and digest checks not run on Windows (automated tests only) |
 | M6 Notifications and startup | Done; toasts, buttons, tray, Settings checkboxes and footer verified on Windows. A real sign-in start (reboot) is not yet tested |
-| M7 Dashboard | Next (starts only on the user's go) |
-| M8 Release | Not started |
+| M7 Dashboard | Done; verified on the Classic Outlook machine (register, edit, open attachments and email, due dates, past-due shows overdue) |
+| M8 Testing and release | Built and merged (backup/restore, release build, icon and logo, install guide). Manual run of [docs/M8_TEST_CHECKLIST.md](docs/M8_TEST_CHECKLIST.md) pending |
 
-The app can currently:
-- Read emails dragged from Classic Outlook onto the **Import email** page (parse, attachments, duplicate check) and register each one as a reminder on a registration form (due date, reminder preference, notes).
-- List reminders on **Due Today**, **Upcoming**, **Overdue**, **All Reminders**, **Paid** and **Archive** pages. The lists are card-style tables with a status-coloured bar on each row, and the sidebar shows count badges for Due Today, Upcoming and Overdue.
-- Open a reminder to edit it, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, and permanently delete it from the Archive. Several reminders can be archived at once, and a prompt offers to archive reminders that have been overdue for a long time (the number of days is a setting).
-- At startup, set aside stored email folders that no reminder owns (into an `Orphaned` folder) instead of deleting them.
+**Next:** the user installs the release build on 2026-12-19 and the client starts a pilot. The pilot also covers Windows toast pop-ups on the Outlook machine, which have not been tested there yet. Fixes from the M8 checklist and the pilot go into follow-up PRs.
 
-M5 and M6: the background engine decides what is due and Docket shows it as a Windows toast (reminder date, due date, then daily while overdue; more than three at once become one summary). A toast has Snooze, Mark as paid and Open Docket buttons, which work even when Docket is closed. Closing the window keeps Docket running in the tray (Exit is in the tray menu), a second launch brings the first window forward, and Settings can start Docket when you sign in to Windows (optionally straight to the tray). Not built yet: the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Native Windows toasts are kept (user decision); the Docket logo is added in the final branding pass. Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+**Known limits:** the date picker on the detail form shows dates in the Windows short format (for example 2026/11/03) while lists show "3 Nov 2026" (user decision to leave it). Windows toasts use native styling without the Docket logo. Not run on Windows: attachment drag, Explorer file and 25 MB+ email imports (M3), sleep/wake, due-today by clock change and the 4+ digest (M5).
+
+The app can:
+- Read emails dragged from Classic Outlook onto the dashboard drop zone (or anywhere in the window, or chosen with **Import Email**), parse them, check for duplicates, and register each one as a reminder (due date, reminder preference, notes). The original `.msg` and attachments are stored locally.
+- Show a **Dashboard** (Due Today / Upcoming / Overdue tiles, upcoming payments, a month calendar where a day can be clicked, recent activity, initials badge from the Windows profile) and the lists **Due Today**, **Upcoming**, **Overdue**, **All Reminders**, **Paid** and **Archive**, with search and sort, status-coloured rows and count badges in the menu.
+- Edit a reminder, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, permanently delete it from the Archive, archive several at once, and open the stored email and attachments (executable files warn first). A prompt offers to archive long-overdue reminders (number of days is a setting).
+- Notify with native Windows toasts (reminder date, due date, then daily while overdue; more than three at once become one summary) with Snooze, Mark as paid and Open Docket buttons that also work when Docket is closed. Closing the window keeps Docket in the tray; a second launch brings the first window forward; Settings can start Docket at sign-in (optionally in the tray).
+- Back up the database and stored emails from Settings (the ten newest are kept) and restore one at the next start; the data from before a restore is kept.
+- Ship as one self-contained exe plus a zip (no .NET needed). The "Delete all test data" button exists in Debug builds only.
+
+Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).
@@ -54,7 +62,8 @@ docs/                      specification, architecture, ADRs, design guidelines,
 - [CLAUDE.md](CLAUDE.md): working rules for Claude Code sessions
 - [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)
 - [docs/OUTLOOK_INTEGRATION.md](docs/OUTLOOK_INTEGRATION.md), [docs/M1_FINDINGS.md](docs/M1_FINDINGS.md), [docs/NOTIFICATION_DESIGN.md](docs/NOTIFICATION_DESIGN.md)
-- [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md) (current "Mint" design), [docs/BRANDING_GUIDELINES.md](docs/BRANDING_GUIDELINES.md) (logo and icon rules, applied in the final pass)
+- [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md) (current "Mint" design), [docs/BRANDING_GUIDELINES.md](docs/BRANDING_GUIDELINES.md) (logo and icon rules; applied in M8)
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
 - [docs/DECISIONS/](docs/DECISIONS/): ADR-001 tech stack, ADR-002 email import, ADR-003 background processing, ADR-004 UI styling
-- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md), [M5](docs/M5_TEST_CHECKLIST.md), [M6](docs/M6_TEST_CHECKLIST.md)
+- [docs/INSTALL.md](docs/INSTALL.md): install, data folder, backup and restore
+- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md), [M5](docs/M5_TEST_CHECKLIST.md), [M6](docs/M6_TEST_CHECKLIST.md), [M7](docs/M7_TEST_CHECKLIST.md), [M8](docs/M8_TEST_CHECKLIST.md)

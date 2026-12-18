@@ -13,7 +13,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | 5 | Background reminder engine | Completed (2026-12-18; PR 15; the user ran the log checks. Sleep/wake, due-today by clock change and digest checks were skipped by the user, see M5 status) | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
 | 6 | Toasts, tray and startup | Completed (2026-12-18; PR 16; toasts, buttons incl. Open Docket, tray/exit, Settings checkboxes and footer verified by the user on Windows. Not yet tested: a real sign-in start via the scheduled task) | toast actions, tray, Task Scheduler startup, graceful exit |
 | 7 | Dashboard and refinement | Completed (2026-12-18; PR 18; verified by the user on the Classic Outlook machine: register, edit, open attachments/email, due dates, past due shows overdue. Notification pop-ups on that machine are tested in the pilot from the week of 2026-12-21) | all views, search/filter/sort, open email/attachments; dashboard per `docs/mockups/mint-dashboard.png` (stat tiles, drop zone, upcoming table, calendar, recent activity, initials badge from the Windows profile); remove the temporary Import email menu entry |
-| 8 | Testing and release | In progress (built, awaiting the user's test; see M8 status) | test suites, backup/recovery tests, self-contained publish (must run with no .NET installed), install docs |
+| 8 | Testing and release | Built and merged (2026-12-18, PR 19). Manual run of M8_TEST_CHECKLIST.md pending; the user installs on 2026-12-19 and the client pilot starts (also covers toast pop-ups on the Outlook machine). Fixes go in follow-up PRs | test suites, backup/recovery tests, self-contained publish (must run with no .NET installed), install docs |
 
 ## Milestone details
 
@@ -65,7 +65,7 @@ Built: `ToastNotificationSink` replaces the logging stand-in (supplier or sender
 Decisions: identity is an explicit AppUserModelID `Docket.App` set in the process; the notifications library registers its display name and COM activator in HKCU, so no Start Menu shortcut is created (the design's shortcut requirement is dropped; see NOTIFICATION_DESIGN.md). M5 carry-overs: stand-in `Skipped` rows are deleted at startup (only that sink's own, identified by its reason text); **Failed deliveries are retried once per start of Docket, never within a run** (so a failing channel cannot repeat every minute; a Failed row from an old slot is not resent late because the planner only offers the latest slot). A failed button action (Mark as paid / Snooze) is logged and shown as a small toast; an action on a reminder that is already paid or archived is silent. "Start with Windows" on the Settings page shows what Windows says (the task exists or not), and nothing changes the task except the Save button, so a debug build or a screenshot run can never rewrite the real task. Windows notifications turned off (or by policy) make a delivery fail and show in the footer.
 Tests: 201 unit, 145 integration (notification wording, action parsing, action handler against real SQLite, startup task XML and `schtasks` handling with a fake process runner, startup recovery of Pending / Failed / stand-in Skipped rows). Verified by the user on Windows (2026-12-18): toasts, Snooze and Mark as paid, Open Docket, tray and Exit, the Settings checkboxes (task created and removed without admin) and the quiet footer. **Not tested:** a real sign-in start through the scheduled task. Decisions (user): native Windows toasts are kept; the logo is added in the branding pass; the footer is quiet text, not a card. See `docs/M6_TEST_CHECKLIST.md`.
 
-### M7 — Dashboard (built, awaiting the user's test)
+### M7 — Dashboard (completed; verified on the Classic Outlook machine, see status)
 Original scope: summary cards (stat tiles), drop zone, upcoming table, calendar, recent activity, initials badge, lists, search/filter/sort, open email (shell open of MSG) and attachments (with executable warning).
 
 ### M7 — status
@@ -105,4 +105,6 @@ Tests: 244 unit, 170 integration (backup contents, pruning, incomplete backups i
 | R10 | Sensitive data leaking to logs/toasts | Low | High | logging rules in CLAUDE.md, review in M8 |
 
 ## Later to-dos
-- App icon and logo: official assets supplied 2026-12-18; apply in the final look-and-feel pass, following `docs/BRANDING_GUIDELINES.md`.
+- App icon and logo: applied in M8 (exe, window, tray, sidebar). Still open: logo on toasts, wordmark in the README, checks at 200% scaling (see `docs/BRANDING_GUIDELINES.md`).
+- Date picker on the detail form uses the Windows short date (user decision 2026-12-18: leave as is).
+- Pilot (from 2026-12-19): installing the release build, toast pop-ups on the Outlook machine, a real sign-in start.
