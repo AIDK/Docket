@@ -2,8 +2,10 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Docket.Core.Import;
+using Docket.Core.Notifications;
 using Docket.Core.Reminders;
 using Docket.Core.Storage;
+using Docket.Desktop.Interop;
 using Docket.Desktop.Navigation;
 using Docket.Desktop.Presentation;
 using Docket.Desktop.ViewModels;
@@ -13,6 +15,7 @@ using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Storage;
 using Docket.Infrastructure.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Extensions.Logging;
@@ -22,7 +25,9 @@ namespace Docket.Desktop;
 /// <summary>Composition root: builds the service provider, prepares the data directory and database, shows the shell.</summary>
 public partial class App : Application
 {
-    private ServiceProvider? _services;
+    private IHost? _host;
+    private IServiceProvider? _services;
+    private bool _hostStarted;
     private Serilog.Core.Logger? _serilog;
     private Microsoft.Extensions.Logging.ILogger? _log;
 
@@ -50,8 +55,11 @@ public partial class App : Application
                     shared: false)
                 .CreateLogger();
 
-            var services = new ServiceCollection();
-            services.AddLogging(b => b.ClearProviders().AddProvider(new SerilogLoggerProvider(_serilog)));
+            // The generic host runs the background reminder service. Defaults are off: no config files, console or event-log logging.
+            var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+            builder.Logging.ClearProviders().AddProvider(new SerilogLoggerProvider(_serilog));
+            builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(5));
+            var services = builder.Services;
             services.AddDocketInfrastructure(paths);
             services.AddSingleton<Func<PageId, PageViewModel>>(sp => id => id switch
             {
@@ -62,6 +70,7 @@ public partial class App : Application
                     sp.GetRequiredService<ReminderPageServices>()),
                 _ => new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id)),
             });
+            services.AddSingleton<IWakeSignal, SystemEventsWakeSignal>();
             services.AddSingleton<AppShutdown>();
             services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
             services.AddSingleton<ReminderPageServices>();
@@ -70,7 +79,8 @@ public partial class App : Application
             services.AddTransient<SettingsViewModel>();
             services.AddSingleton<ImportViewModel>(); // keeps staged emails while the person moves between pages
             services.AddTransient<MainWindow>();
-            _services = services.BuildServiceProvider();
+            _host = builder.Build();
+            _services = _host.Services;
             _log = _services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
             await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
@@ -85,6 +95,10 @@ public partial class App : Application
             {
                 _log.LogWarning(ex, "Checking for orphaned email folders failed; continuing.");
             }
+
+            // After the database is ready: the background service reads it as soon as it starts.
+            _hostStarted = true; // set first: even a start that fails part-way must be stopped before the host is disposed
+            await _host.StartAsync();
 
             var main = _services.GetRequiredService<MainViewModel>();
             await main.InitializeAsync();
@@ -113,9 +127,36 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _services?.GetService<AppShutdown>()?.Cancel(); // stop work still running before the database closes
-        _services?.Dispose();
+        StopHost();
         _serilog?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Stops the background service (cancelling its token, letting an in-flight database write finish), then disposes the host.</summary>
+    private void StopHost()
+    {
+        if (_host is null)
+            return;
+
+        var stopped = true;
+        try
+        {
+            if (_hostStarted)
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                // On a pool thread so nothing in the shutdown can wait for the UI thread that is waiting here.
+                Task.Run(() => _host.StopAsync(timeout.Token)).GetAwaiter().GetResult();
+            }
+        }
+        catch (Exception ex)
+        {
+            stopped = false;
+            _log?.LogError(ex, "Stopping the background service failed or timed out.");
+        }
+
+        // Disposing under a pass that is still writing would break it; the process is exiting anyway.
+        if (stopped)
+            _host.Dispose();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

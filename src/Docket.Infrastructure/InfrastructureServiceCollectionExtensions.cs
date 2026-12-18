@@ -1,8 +1,10 @@
 using Docket.Core.Import;
+using Docket.Core.Notifications;
 using Docket.Core.Reminders;
 using Docket.Core.Settings;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Import;
+using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Reminders;
 using Docket.Infrastructure.Settings;
@@ -10,6 +12,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Docket.Infrastructure;
 
@@ -36,6 +39,9 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ReminderChangeNotifier>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
+        services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // replaced by the toast channel in M6
+        services.AddSingleton<NotificationEngine>();
+        services.AddHostedService<ReminderBackgroundService>(); // needs an IWakeSignal from the host application
         return services;
     }
 }
