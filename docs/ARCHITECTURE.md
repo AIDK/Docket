@@ -41,7 +41,7 @@ Docket/
 | Startup | Task Scheduler registrar (per-user logon trigger) |
 
 ## 5. Desktop
-- **M2:** plain `Microsoft.Extensions.DependencyInjection` + logging built in `App.xaml.cs` (the composition root). The generic host (`Microsoft.Extensions.Hosting`) is deferred to M5, when the `BackgroundService` needs it; nothing uses it before then.
+- **M2:** plain `Microsoft.Extensions.DependencyInjection` + logging built in `App.xaml.cs` (the composition root). **M5:** the composition root now builds a generic host (`Host.CreateEmptyApplicationBuilder` with defaults disabled: no config files, no console/event-log logging; Serilog stays the only logger). The host is built first, the database is initialised, then `StartAsync` starts `ReminderBackgroundService`; on exit `StopAsync` runs on a pool thread with a 5 s limit (the one place `OnExit` waits, accepted because the process is ending) before the host is disposed.
 - Single-instance enforcement (named mutex + signal to existing instance), so toast clicks and second launches restore the first window.
 - Navigation: sidebar → `INavigationService` → ViewModel-first `DataTemplate`s.
 - MVVM via CommunityToolkit.Mvvm (source generators).
@@ -69,7 +69,7 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 |---|---|---|---|
 | Microsoft.EntityFrameworkCore.Sqlite (+Design) | ORM | MIT | version must match chosen TFM |
 | Microsoft.Extensions.DependencyInjection 10.0.16, Microsoft.Extensions.Logging 10.0.16 | DI container and logging (Desktop); `...Abstractions` 10.0.16 (Infrastructure) | MIT | in use since M2 |
-| Microsoft.Extensions.Hosting | BackgroundService | MIT | deferred to M5 |
+| Microsoft.Extensions.Hosting 10.0.16 (Desktop), Microsoft.Extensions.Hosting.Abstractions 10.0.16 (Infrastructure) | Generic host, `BackgroundService` | MIT | in use since M5; maintained by Microsoft, targets net10.0 |
 | Serilog.Extensions.Logging 10.0.0 + Serilog.Sinks.File 8.0.0 | daily rolling file log, 14 files kept; plugged in as an MS Logging provider | Apache-2.0 | in use since M2 (checked: maintained, net10-compatible via netstandard) |
 | CommunityToolkit.Mvvm 8.4.2 | MVVM helpers | MIT | in use since M2 |
 | Microsoft.EntityFrameworkCore.Sqlite / .Design 10.0.16 | in use since M2 (Design is build-time only, `PrivateAssets=all`) | MIT | EF packages must match the TFM major (11.x is net11-only) |

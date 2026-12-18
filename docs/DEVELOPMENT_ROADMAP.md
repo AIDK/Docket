@@ -47,10 +47,16 @@ Startup also moves stored email folders that no reminder owns (older than 1 hour
 Tests: 148 unit, 97 integration. Not verified: the WPF screens on a Windows display (compile-checked only) and anything that needs Classic Outlook.
 UI follow-up (2026-12-18): reminder lists restyled as card tables and count pills added to the menu (see `UI_DESIGN_GUIDELINES.md`). Checked on screen on the dev PC with sample data; 148 unit and 100 integration tests pass.
 
-### M5 — Background engine
-`ReminderBackgroundService` with injected clock; history; missed-reminder recovery; resume-from-sleep handling.
+### M5 — Background engine (completed; see status below)
+Original scope: `ReminderBackgroundService` with injected clock; history; missed-reminder recovery; resume-from-sleep handling.
+
+### M5 — status
+Built: `NotificationPlanner` (Core; pure rules for which slot is due: reminder date, daily overdue, snooze ended), `NotificationEngine` (one evaluation pass: reads the database, records a `NotificationHistory` row before delivering, delivers, records the outcome; deletes rows left Pending by a crash at startup so the slot is delivered again), `ReminderBackgroundService` (hosted loop: startup, every `CheckIntervalSeconds`, and immediately on a wake signal), `IWakeSignal` with a Windows implementation (resume from sleep, clock / time-zone change; Desktop), `INotificationSink` with a logging stand-in that records Skipped until M6, and the generic host in `App.xaml.cs`.
+Decisions: only the latest due slot per reminder is considered, so a long absence gives one notification; the duplicate-guard key is the local date of the slot (not the time), so changing the notification time never resends (a time-zone change only if it keeps the local date); more than 3 due in one pass are one digest; daily overdue notifications stop at the long-overdue day count and resume while "Keep" is active; an overdue slot older than yesterday is never sent late; the daily-overdue on/off setting from the design is not added (always on); a "due today" notification (type `DueToday`) fires on the due date when it differs from the reminder date (user decision). A failed delivery is not retried (at most once).
+Tests: 172 unit, 120 integration (planner rules, DST, engine against real SQLite with a fixed clock, restart, failure, cancellation, log contents, the hosted loop and wake signals). Not verified: the Windows wake events, host start and shutdown in the real app, and the log output on a real run (see `docs/M5_TEST_CHECKLIST.md`).
 
 ### M6 — Notifications and startup
+Carry-overs from M5: delete the `Skipped` history rows written by the stand-in sink when the toast sink is installed, and decide whether `Failed` deliveries are retried.
 AUMID/shortcut, toasts and actions, activation when not running, tray, single instance, Task Scheduler registration, start minimised.
 
 ### M7 — Dashboard

@@ -10,7 +10,7 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M2 Application foundation (shell, settings, database, logging) | Done |
 | M3 Email import and storage | Done; verified on Classic Outlook for normal email drags |
 | M4 Reminder management | Done; verified on Classic Outlook |
-| M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | Not started (M5 is next) |
+| M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | M5 built (awaiting review); M6-M8 not started |
 
 The app can currently:
 - Read emails dragged from Classic Outlook onto the **Import email** page (parse, attachments, duplicate check) and register each one as a reminder on a registration form (due date, reminder preference, notes).
@@ -18,7 +18,7 @@ The app can currently:
 - Open a reminder to edit it, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, and permanently delete it from the Archive. Several reminders can be archived at once, and a prompt offers to archive reminders that have been overdue for a long time (the number of days is a setting).
 - At startup, set aside stored email folders that no reminder owns (into an `Orphaned` folder) instead of deleting them.
 
-Not built yet: reminder notifications and the background engine (M5, next), toasts, tray and start with Windows (M6), the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snoozing is stored but nothing acts on it until M5. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+Built in M5 but not visible yet: the background engine decides what is due and records it in the notification history; with no toasts yet it only writes to the log. Not built yet: toasts, tray and start with Windows (M6), the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snooze ends are tracked by the engine (M5). Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).
