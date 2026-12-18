@@ -58,7 +58,7 @@ dotnet ef migrations add <Name> -p src/Docket.Infrastructure -s src/Docket.Infra
 ## Visual verification (screenshots)
 Claude can build, launch and screenshot the WPF app (the script has been used on the dev PC through a Remote Control session since PRs 7 and 8; `-SeedFrom` loads sample data) on the dev PC (cloud/Linux sessions cannot run WPF; use a session on this machine):
 ```
-powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 [-Width 1000 -Height 650] [-Out shots\name.png] [-NoBuild]
+powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 [-Width 1280 -Height 680] [-Out shots\name.png] [-NoBuild]
 ```
 - Builds Debug, starts `Docket.exe`, waits for the main window, optionally resizes it (outer size, physical px), captures it with `PrintWindow` (intended to work even if the window is covered), then closes the app (it force-kills it after 5 s; only temp data is at risk). Then open the PNG with the Read tool.
 - Isolated: the script sets `DOCKET_ROOT` (read by `BootstrapStore.CreateDefault`) to a new temp folder, so the app starts with an empty DB and never touches real data; it aborts before launching if Docket is already running or if the build lacks the override. Because the screenshot is read by Claude, never capture with real data visible (there is no real-data switch).
