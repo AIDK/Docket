@@ -50,6 +50,9 @@ Due Today, Upcoming and Overdue show a count pill in the matching status style, 
 ## Reminder lists
 Every list page uses the card table (`CardGrid` styles): a rounded white card, a rounded light header band (`#EEF4F2`) without dividers, a hairline between rows, a status pill, a status-coloured bar at the start of each row and a `...` row menu (Open, and Archive where allowed). Bar colours follow the status; the Due Today bar is a brighter amber (`#E8912D`) than the pill text, which looks brown on a thin bar. Selected rows are blue-grey (`#E6EEF5`) so the pills stay visible.
 
+## Supported screens (user decision, 2026-12-18)
+Docket is designed for screens of **1920 x 1080 pixels or larger, at up to 150% Windows scaling**. At 150% that screen offers only 1280 x 720 usable units, so the window minimum is **1280 x 680** (default 1600 x 900, capped to 90% of the work area). Smaller screens or higher scaling are not supported and may clip. The user did not like the layout in smaller windows, so layouts are tuned for this minimum and up.
+
 ## Dashboard (built in M7; deviations from the target are listed below)
 Follows `mockups/mint-dashboard.png`: title and one-line subtitle; top-right search field, notification bell and initials badge; three tinted stat tiles (Due Today, Upcoming, Overdue: counts only, each with a View link); a dashed drop zone with an **Import Email** button; an "Upcoming Payments" card (table: Supplier, Email Subject, Received, Due Date, Reminder, Status pill, row menu; coloured left bar per row); a month calendar with today highlighted; a Recent Activity card (from the history table); a dismissible tip bar. The 30-day timeline and inline row expansion of the Ledger design are **not** part of this direction.
 
@@ -59,7 +62,7 @@ Decisions and open points (user, 2026-12-17):
 - **Import (done in M7):** the **Import email** menu entry is gone. Emails are dropped anywhere in the window, or a saved .msg is chosen with the Import Email button; the Import page (registration form) is shown after a drop, and the dashboard shows a banner with a Continue link while emails still wait for their due dates. Dropping while an open reminder or an edited settings form could lose changes asks first.
 - **Stat tile colours (M7):** follow the status colours of the lists (Due Today orange, Upcoming teal, Overdue red), as the list bars do (PR 12); the mockup had Due Today teal and Upcoming orange.
 - **Notification bell:** dropped (nothing to show). The dashboard table has no row menu; "View All" opens the list.
-- **Lists (M7):** a search box (subject, supplier, sender), a Sort box and an Ascending/Descending button sit in one row above every list table (the dashboard is laid out for the 1000 px minimum window: flexible left column, right column 280, no horizontal scroll; its table omits the Reminder column, which the lists show).
+- **Lists (M7):** a search box (subject, supplier, sender), a Sort box and an Ascending/Descending button sit in one row above every list table (the dashboard is laid out for the 1280 px minimum window: flexible left column, right column 280, no horizontal scroll; its table omits the Reminder column, which the lists show).
 - **Search, bell and badge** are not shown on Import email or Settings.
 
 ## Detail page and registration
