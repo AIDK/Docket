@@ -41,7 +41,12 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ReminderChangeNotifier>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
+#if DEBUG
+        // Testing aid only: not registered in Release builds, so a production user cannot wipe their data from Settings.
         services.AddSingleton<IDataResetService, DataResetService>();
+#endif
+        services.AddSingleton<IBackupService, BackupService>();
+        services.AddSingleton<RestoreApplier>();
         services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // the desktop app replaces it with the toast channel
         services.AddSingleton<NotificationEngine>();
         services.AddSingleton<NotificationActionHandler>();

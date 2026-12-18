@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:Docket.Desktop.Converters"
-        Title="Docket" Width="1600" Height="900" MinWidth="1280" MinHeight="660"
+        Title="Docket" Icon="pack://application:,,,/Assets/docket.ico" Width="1600" Height="900" MinWidth="1280" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource PaperBrush}"
         Foreground="{DynamicResource InkBrush}"
@@ -59,12 +59,9 @@
         <!-- Navigation -->
         <DockPanel Grid.Column="0" LastChildFill="True" Background="{DynamicResource SidebarBrush}">
             <StackPanel DockPanel.Dock="Top" Margin="34,32,0,22" AutomationProperties.Name="Docket">
-                <!-- Placeholder mark; the logo is designed later together with the app icon. -->
-                <Border Width="40" Height="36" CornerRadius="9,16,16,9" HorizontalAlignment="Left"
-                        Background="{DynamicResource TealBrush}">
-                    <TextBlock Text="D" Foreground="{DynamicResource OnTealBrush}" FontWeight="ExtraBold" FontSize="22"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
+                <!-- Official symbol (assets/branding/docket-icon.svg, converted to Themes/Logo.xaml). -->
+                <Image Source="{StaticResource DocketLogo}" Width="42" Height="40" HorizontalAlignment="Left"
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Docket logo" />
                 <TextBlock Text="Docket" Style="{StaticResource WordmarkText}" Margin="0,6,0,0" />
             </StackPanel>
 

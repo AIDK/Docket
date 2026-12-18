@@ -1,5 +1,7 @@
 # M7 manual test checklist (Windows, Classic Outlook)
 
+**Result (user, 2026-12-18, Classic Outlook machine):** verified: register, edit, open attachments and email, due dates, a past due date shows as overdue. **Notification pop-ups on that machine are still to be tested in the pilot starting the week of 2026-12-21.**
+
 Use Settings > Testing > "Delete all test data" between runs to start clean. Run the app from `Run-Docket.cmd` (not elevated).
 
 | # | Do this | Expected |

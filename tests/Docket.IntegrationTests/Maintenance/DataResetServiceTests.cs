@@ -70,4 +70,15 @@ public sealed class DataResetServiceTests : IAsyncLifetime
         var result = await _service.ResetAsync();
         Assert.Equal(0, result.RemindersDeleted);
     }
+
+    [Fact]
+    public void ResetService_IsRegisteredOnlyInDebugBuilds()
+    {
+        var registered = _env.Services.GetService(typeof(Docket.Core.Maintenance.IDataResetService)) is not null;
+#if DEBUG
+        Assert.True(registered);
+#else
+        Assert.False(registered); // a release build must not be able to wipe the data from Settings
+#endif
+    }
 }

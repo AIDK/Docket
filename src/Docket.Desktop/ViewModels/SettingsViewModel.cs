@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Docket.Core.Maintenance;
@@ -13,17 +14,21 @@ public partial class SettingsViewModel : PageViewModel
 {
     private readonly ISettingsService _settingsService;
     private readonly IStartupRegistration _startup;
-    private readonly IDataResetService _reset;
+    private readonly IDataResetService? _reset;
+    private readonly IBackupService _backups;
+    private readonly IAppLifecycle _lifecycle;
     private readonly ImportViewModel _import;
     private readonly IConfirmationService _confirmation;
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IDataResetService reset, ImportViewModel import, IConfirmationService confirmation, DataPaths paths, ILogger<SettingsViewModel> logger)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
     {
         _settingsService = settingsService;
         _startup = startup;
         _reset = reset;
+        _backups = backups;
+        _lifecycle = lifecycle;
         _import = import;
         _confirmation = confirmation;
         _logger = logger;
@@ -42,6 +47,88 @@ public partial class SettingsViewModel : PageViewModel
             || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised);
 
     public string DataFolder { get; }
+
+    /// <summary>The testing section exists only where the reset service is registered (Debug builds), never in a release.</summary>
+    public bool ShowTestingTools => _reset is not null;
+
+    public ObservableCollection<BackupItem> Backups { get; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
+    private BackupItem? _selectedBackup;
+
+    [ObservableProperty]
+    private string _backupMessage = string.Empty;
+
+    [RelayCommand]
+    private async Task BackUpNowAsync(CancellationToken cancellationToken)
+    {
+        BackupMessage = "Backing up…";
+        try
+        {
+            var info = await _backups.CreateBackupAsync(cancellationToken);
+            BackupMessage = $"Backup created ({BackupItem.FormatSize(info.SizeBytes)}).";
+            try
+            {
+                await RefreshBackupsAsync(info.Name, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Listing backups after a backup failed.");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            BackupMessage = string.Empty;
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Creating a backup failed.");
+            BackupMessage = "The backup could not be created. Details were written to the log.";
+        }
+    }
+
+    private bool CanRestore() => SelectedBackup is not null;
+
+    [RelayCommand(CanExecute = nameof(CanRestore))]
+    private async Task RestoreBackupAsync(CancellationToken cancellationToken)
+    {
+        if (SelectedBackup is not { } chosen)
+            return;
+        if (!_confirmation.Confirm(
+                "Restore a backup",
+                $"Docket will close now. The next time you start it, your reminders and stored emails are replaced by the backup from {chosen.Display}. " +
+                "Emails waiting on the Import page and unsaved settings are discarded. Your current data is kept in the Backups folder.",
+                "Restore and close"))
+            return;
+
+        if (!_backups.StageRestore(chosen.Name))
+        {
+            BackupMessage = "That backup is missing or incomplete, so it cannot be restored.";
+            try
+            {
+                await RefreshBackupsAsync(null, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Listing backups failed.");
+            }
+
+            return;
+        }
+
+        _lifecycle.Exit("Restore of a backup was requested in Settings");
+    }
+
+    private async Task RefreshBackupsAsync(string? select, CancellationToken cancellationToken)
+    {
+        var list = await _backups.ListBackupsAsync(cancellationToken);
+        Backups.Clear();
+        foreach (var b in list)
+            Backups.Add(new BackupItem(b));
+        SelectedBackup = Backups.FirstOrDefault(b => b.Name == select);
+    }
 
     [ObservableProperty]
     private string _notifyTimeText = string.Empty;
@@ -98,6 +185,17 @@ public partial class SettingsViewModel : PageViewModel
         StartMinimised = _current.StartMinimised;
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
+        try
+        {
+            await RefreshBackupsAsync(null, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // A problem with the Backups folder must not stop the rest of the settings from loading.
+            _logger.LogWarning(ex, "Listing backups failed.");
+            BackupMessage = "The list of backups could not be read. Details were written to the log.";
+        }
+
         _isLoaded = true;
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
@@ -110,6 +208,8 @@ public partial class SettingsViewModel : PageViewModel
     private async Task ResetDataAsync(CancellationToken cancellationToken)
     {
         ResetMessage = string.Empty;
+        if (_reset is null)
+            return;
         if (!_confirmation.Confirm(
                 "Delete all test data",
                 "This permanently deletes every reminder, its history and the stored copies of the emails and attachments. Settings are kept. The emails in Outlook are not touched.",
@@ -127,7 +227,7 @@ public partial class SettingsViewModel : PageViewModel
         {
             // Emails still waiting on the Import page point into the folders about to be deleted, so they go first.
             await _import.ClearQueueAsync();
-            var result = await _reset.ResetAsync(cancellationToken);
+            var result = await _reset!.ResetAsync(cancellationToken);
             ResetMessage = result.FoldersNotRemoved == 0
                 ? $"Deleted {result.RemindersDeleted} reminders."
                 : $"Deleted {result.RemindersDeleted} reminders, but {result.FoldersNotRemoved} stored folders could not be removed (a file may be open). Details are in the log.";
