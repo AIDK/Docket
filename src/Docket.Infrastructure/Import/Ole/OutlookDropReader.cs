@@ -15,6 +15,8 @@ namespace Docket.Infrastructure.Import.Ole;
 /// </summary>
 internal sealed class OutlookDropReader
 {
+    private const int DvETymed = unchecked((int)0x80040069);
+    private const int DvEFormatEtc = unchecked((int)0x80040064);
     private const int ChunkSize = 256 * 1024;
     private static readonly byte[] CompoundFileMagic = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 
@@ -104,7 +106,16 @@ internal sealed class OutlookDropReader
                 }
                 catch (Exception ex) when ((ex is COMException or InvalidCastException or NotSupportedException or IOException or UnauthorizedAccessException) && !ImportErrors.IsDiskFull(ex))
                 {
-                    _logger.LogWarning(ex, "Import {ImportId}: asking for a storage instead of a stream failed, HRESULT 0x{HResult:X8}; keeping the stream result.", id, ex.HResult);
+                    File.Delete(path + ".storage");
+                    if (ex is COMException { HResult: DvETymed or DvEFormatEtc })
+                    {
+                        // Expected for plain files such as a PDF: Outlook has no storage form for them.
+                        _logger.LogInformation("Import {ImportId}: no storage form offered (HRESULT 0x{HResult:X8}); keeping the stream result.", id, ex.HResult);
+                    }
+                    else
+                    {
+                        _logger.LogWarning(ex, "Import {ImportId}: asking for a storage instead of a stream failed, HRESULT 0x{HResult:X8}; keeping the stream result.", id, ex.HResult);
+                    }
                 }
             }
 
