@@ -5,7 +5,8 @@ Windows toasts need an **AppUserModelID (AUMID)**. Docket (M6):
 1. Sets an explicit AUMID in the process (`SetCurrentProcessExplicitAppUserModelID("Docket.App")`) before any window or toast exists.
 2. Uses `CommunityToolkit.WinUI.Notifications` (`ToastNotificationManagerCompat`), which for an unpackaged app writes `HKCU\Software\Classes\AppUserModelId\Docket.App` (display name and icon) and registers a COM activator (`HKCU\Software\Classes\CLSID\{...}\LocalServer32` = `Docket.exe -ToastActivated`) the first time it is used. **No Start Menu shortcut is created**; the earlier design called for one, but the library's registration makes it unnecessary (decided M6; if a Windows version proves otherwise, a shortcut helper is the fallback).
 3. Subscribes to `OnActivated` as early as possible in startup, because that is what registers the activator.
-The display name comes from the assembly's product name (`Docket`); the icon is the program's own icon (a placeholder until the branding pass).
+The display name comes from the assembly's product name (`Docket`); the icon is the program's own icon (a placeholder until the branding pass). Native Windows toasts are kept (user decision, 2026-12-18); the Docket logo is added in the branding pass.
+Verified on Windows by the user (2026-12-18): toast content, Snooze, Mark as paid, Open Docket, and tray/exit. Not yet tested: a real sign-in start.
 
 ## Content
 Title: supplier (fallback sender). Body: email subject, due date, reminder type ("Due today", "Due in 3 days", "Overdue by 2 days"). Actions: **Open Docket** (foreground activation; clicking the toast itself does the same), **Mark as paid**, **Snooze** with a drop-down (tomorrow / 3 days / 1 week, the same choices as in the app; the design's 1 hour and next business day were dropped to match the app). A summary toast (4 or more at once) has only Open Docket. A toast for a reminder replaces an earlier toast for the same reminder (same tag) instead of stacking one per day. Attributes limited, no body text or amounts in toasts (privacy on lock screen).
@@ -18,8 +19,9 @@ Title: supplier (fallback sender). Body: email subject, due date, reminder type 
 ## When to notify
 `ReminderBackgroundService` (see ADR-003) evaluates every N seconds (default 60 s):
 - reminder is due when `now_local >= ReminderDate + NotifyTime`, status Pending, not snoozed, and no `NotificationHistory` row for `(reminder, type, scheduledDate)`.
-- **Missed while off:** on startup and after resume from sleep, the same query finds past-due undelivered items; they are sent once as a single digest toast if more than 3, individually otherwise.
-- **Overdue:** one notification when a due date passes, then a daily reminder at NotifyTime (configurable; default on) until Paid/Cancelled.
+- **Missed while off:** on startup and after resume from sleep, the same query finds past-due undelivered items; only the latest due slot per reminder is sent, and more than 3 at once become a single digest toast; otherwise they are sent individually. Failed deliveries are retried once per start of Docket (ADR-003).
+- **Due today:** one notification on the due date (type `DueToday`; when the reminder date is the due date it fires once, as Reminder).
+- **Overdue:** a daily notification at NotifyTime after the due date (always on, no setting) until Paid or Archived, stopping at the long-overdue day count unless "Keep" is active.
 - **Snooze:** sets `SnoozedUntil`; the service ignores the item until then.
 - Windows Focus Assist / Do Not Disturb may suppress toast display; the notification is still recorded as Sent, and the item shows in the dashboard.
 
@@ -27,8 +29,7 @@ Title: supplier (fallback sender). Body: email subject, due date, reminder type 
 Unique key `(PaymentReminderId, NotificationType, ScheduledDate)` (ScheduledDate is the slot's local date for Reminder/Overdue, the snooze end instant for Snoozed; see ADR-003) plus insert-before-send (status Pending → Sent/Failed) makes delivery at-most-once per schedule slot, even across restarts.
 
 ## Open questions
-- Default notify time (proposal 09:00 local).
-- Whether the overdue daily repeat is desired (proposal: yes, toggleable). M5: always on, no setting.
+- Decided: the default notify time is set in Settings; the daily overdue repeat is always on (no setting).
 - Decided (user, 2026-12-18): a "due today" notification on the due date, in addition to the reminder-date one and the daily overdue ones. When the reminder date is the due date it fires once (as Reminder). Type `DueToday`.
 
 ## Long-overdue behaviour (added 2026-12-17)

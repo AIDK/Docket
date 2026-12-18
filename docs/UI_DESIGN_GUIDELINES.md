@@ -61,7 +61,10 @@ Decisions and open points (user, 2026-12-17):
 - **Search, bell and badge** are not shown on Import email or Settings.
 
 ## Detail page and registration
-Not yet designed in this style. They will use cards, the field styles above and the primary **Mark as paid** / **Save reminder** buttons, following the content rules.
+Built in M4 with the card, field and button styles above: the registration form on the Import page (due date, reminder preference, notes) and the reminder detail screen (edit, **Mark as paid**, Reopen, Snooze, Archive, long-overdue banner). The Settings page also carries the start-with-Windows checkboxes (M6).
+
+## Phase 2: accent colour
+Idea (user, 2026-12-17), not for v1: let Settings replace the teal accent with a colour from a predefined set of pastel colours. Requires one source for the accent in `Themes/Colors.xaml` and a contrast check per colour.
 
 ## Archive and long overdue (unchanged behaviour)
 Archive (stored Cancelled status) hides a reminder from Today, counts and notifications; the Archive view offers **Restore** and **Delete permanently** (confirmation). After N days overdue (Settings, default 30, max 365) an inline notice asks "Still need to pay this?" with **Mark as paid**, **Archive**, **Keep**. Never auto-hidden.
