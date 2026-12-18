@@ -8,10 +8,17 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M0 Planning and documentation | Done |
 | M1 Outlook drag-and-drop proof of concept | Done (go) |
 | M2 Application foundation (shell, settings, database, logging) | Done |
-| M3 Email import and storage | Built and tested; awaiting manual test with Classic Outlook |
-| M4 Reminder management, M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | Not started |
+| M3 Email import and storage | Done; verified on Classic Outlook for normal email drags |
+| M4 Reminder management | Done; verified on Classic Outlook |
+| M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | Not started (M5 is next) |
 
-The app can currently open, show the Mint-style shell, save settings, and read dragged emails on the **Import email** page (parse, attachments, duplicate check). Saving a reminder needs the registration screen from M4. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+The app can currently:
+- Read emails dragged from Classic Outlook onto the **Import email** page (parse, attachments, duplicate check) and register each one as a reminder on a registration form (due date, reminder preference, notes).
+- List reminders on **Due Today**, **Upcoming**, **Overdue**, **All Reminders**, **Paid** and **Archive** pages. The lists are card-style tables with a status-coloured bar on each row, and the sidebar shows count badges for Due Today, Upcoming and Overdue.
+- Open a reminder to edit it, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, and permanently delete it from the Archive. Several reminders can be archived at once, and a prompt offers to archive reminders that have been overdue for a long time (the number of days is a setting).
+- At startup, set aside stored email folders that no reminder owns (into an `Orphaned` folder) instead of deleting them.
+
+Not built yet: reminder notifications and the background engine (M5, next), toasts, tray and start with Windows (M6), the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snoozing is stored but nothing acts on it until M5. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).
@@ -47,4 +54,4 @@ docs/                      specification, architecture, ADRs, design guidelines,
 - [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md)
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
 - [docs/DECISIONS/](docs/DECISIONS/): ADR-001 tech stack, ADR-002 email import, ADR-003 background processing, ADR-004 UI styling
-- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md)
+- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md)
