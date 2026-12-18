@@ -59,7 +59,7 @@ Decisions and open points (user, 2026-12-17):
 - **Import (done in M7):** the **Import email** menu entry is gone. Emails are dropped anywhere in the window, or a saved .msg is chosen with the Import Email button; the Import page (registration form) is shown after a drop, and the dashboard shows a banner with a Continue link while emails still wait for their due dates. Dropping while an open reminder or an edited settings form could lose changes asks first.
 - **Stat tile colours (M7):** follow the status colours of the lists (Due Today orange, Upcoming teal, Overdue red), as the list bars do (PR 12); the mockup had Due Today teal and Upcoming orange.
 - **Notification bell:** dropped (nothing to show). The dashboard table has no row menu; "View All" opens the list.
-- **Lists (M7):** a search box (subject, supplier, sender), a Sort box and an Ascending/Descending button sit in one row above every list table (the dashboard is laid out for the 1000 px minimum window: left column at least 400, right column 280, horizontal scroll as a fallback).
+- **Lists (M7):** a search box (subject, supplier, sender), a Sort box and an Ascending/Descending button sit in one row above every list table (the dashboard is laid out for the 1000 px minimum window: flexible left column, right column 280, no horizontal scroll; its table omits the Reminder column, which the lists show).
 - **Search, bell and badge** are not shown on Import email or Settings.
 
 ## Detail page and registration
