@@ -155,7 +155,8 @@ public sealed class ReminderService : IReminderService
             ReminderTransitions.Archive(reminder, now);
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        _changes.NotifyChanged();
+        if (reminders.Count > 0)
+            _changes.NotifyChanged();
         foreach (var reminder in reminders)
             _logger.LogInformation("Reminder {ReminderId} archived. Subject {Subject}, sender {Sender}.", reminder.Id, L(reminder.Subject), L(reminder.SenderEmail));
         return reminders.Count;
