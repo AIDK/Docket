@@ -21,6 +21,7 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
             _env.Paths,
             _env.Get<IDbContextFactory<Docket.Infrastructure.Persistence.DocketDbContext>>(),
             new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)),
+            new Docket.Core.Reminders.ReminderChangeNotifier(),
             _env.Get<Microsoft.Extensions.Logging.ILoggerFactory>());
     }
 
@@ -59,7 +60,7 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
         using var factory = LoggerFactory.Create(b => b.AddProvider(capture));
         var service = new EmailImportService(
             _env.Paths, _env.Get<IDbContextFactory<Docket.Infrastructure.Persistence.DocketDbContext>>(),
-            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), factory);
+            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), new Docket.Core.Reminders.ReminderChangeNotifier(), factory);
         var id = Guid.NewGuid();
 
         var result = await service.PrepareFileAsync(
@@ -88,7 +89,7 @@ public sealed class EmailImportServiceTests : IAsyncLifetime
         using var factory = LoggerFactory.Create(b => b.AddProvider(capture));
         var service = new EmailImportService(
             _env.Paths, _env.Get<IDbContextFactory<Docket.Infrastructure.Persistence.DocketDbContext>>(),
-            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), factory);
+            new FixedClock(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero)), new Docket.Core.Reminders.ReminderChangeNotifier(), factory);
         var id = Guid.NewGuid();
 
         await service.PrepareFileAsync(id, "x.msg", Stage(Create(subject: "Real\r\n2026-12-17 [INF] forged"), id), [], CancellationToken.None);

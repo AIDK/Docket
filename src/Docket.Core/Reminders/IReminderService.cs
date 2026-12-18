@@ -8,6 +8,9 @@ public interface IReminderService
     /// <summary>Reminders on a list, soonest due date first. Only the columns the lists show are loaded: no body, recipients or attachments.</summary>
     Task<IReadOnlyList<PaymentReminder>> ListAsync(ReminderView view, CancellationToken cancellationToken = default);
 
+    /// <summary>The numbers shown beside Due Today, Upcoming and Overdue in the menu. Same rules as the lists, so the number always matches the list.</summary>
+    Task<ReminderCounts> CountsAsync(CancellationToken cancellationToken = default);
+
     /// <summary>One reminder with its attachments, or null if it no longer exists.</summary>
     Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 

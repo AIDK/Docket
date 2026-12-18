@@ -19,6 +19,7 @@ public sealed class ReminderService : IReminderService
     private readonly ISettingsService _settings;
     private readonly DataPaths _paths;
     private readonly TimeProvider _clock;
+    private readonly ReminderChangeNotifier _changes;
     private readonly ILogger<ReminderService> _logger;
 
     public ReminderService(
@@ -26,8 +27,10 @@ public sealed class ReminderService : IReminderService
         ISettingsService settings,
         DataPaths paths,
         TimeProvider clock,
+        ReminderChangeNotifier changes,
         ILogger<ReminderService> logger)
     {
+        _changes = changes;
         _dbFactory = dbFactory;
         _settings = settings;
         _paths = paths;
@@ -78,6 +81,19 @@ public sealed class ReminderService : IReminderService
             ArchivedDate = r.ArchivedDate,
             OverduePromptSnoozedUntil = r.OverduePromptSnoozedUntil,
         }).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<ReminderCounts> CountsAsync(CancellationToken cancellationToken = default)
+    {
+        var today = Today();
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var pending = db.PaymentReminders.AsNoTracking().Where(r => r.Status == ReminderStatus.Pending);
+
+        // Same rules as ListAsync (and ReminderRules.IsInView).
+        var dueToday = await pending.CountAsync(r => r.DueDate == today, cancellationToken).ConfigureAwait(false);
+        var upcoming = await pending.CountAsync(r => r.DueDate > today, cancellationToken).ConfigureAwait(false);
+        var overdue = await pending.CountAsync(r => r.DueDate < today, cancellationToken).ConfigureAwait(false);
+        return new ReminderCounts(dueToday, upcoming, overdue);
     }
 
     public async Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default)
@@ -139,6 +155,7 @@ public sealed class ReminderService : IReminderService
             ReminderTransitions.Archive(reminder, now);
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _changes.NotifyChanged();
         foreach (var reminder in reminders)
             _logger.LogInformation("Reminder {ReminderId} archived. Subject {Subject}, sender {Sender}.", reminder.Id, L(reminder.Subject), L(reminder.SenderEmail));
         return reminders.Count;
@@ -161,6 +178,7 @@ public sealed class ReminderService : IReminderService
 
         db.PaymentReminders.Remove(reminder); // attachments and notification history cascade
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _changes.NotifyChanged();
         _logger.LogInformation("Reminder {ReminderId} deleted from the database. Subject {Subject}, sender {Sender}.", id, L(subject), L(sender));
 
         // A stored path that is not under Emails/yyyy/MM/id is deliberately not deleted; report that the files remain.
@@ -283,6 +301,7 @@ public sealed class ReminderService : IReminderService
 
         apply(reminder, now, today);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _changes.NotifyChanged();
         _logger.LogInformation("Reminder {ReminderId} {Change}. Subject {Subject}, sender {Sender}.", id, what, L(reminder.Subject), L(reminder.SenderEmail));
         return reminder;
     }

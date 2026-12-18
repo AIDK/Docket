@@ -18,13 +18,20 @@
     <Color x:Key="MintStrokeColor">#9FD9CF</Color>
     <Color x:Key="OverdueColor">#C8282E</Color>
     <Color x:Key="DueTodayColor">#A85400</Color>
+    <Color x:Key="DueTodayBarColor">#E8912D</Color>  <!-- row bar only: the pill text colour reads as brown on a thin bar -->
     <Color x:Key="PaidColor">#0B6E55</Color>
     <!-- Pale backgrounds for status pills; the matching status colour is the text on them. -->
     <Color x:Key="OverdueTintColor">#FBE4E5</Color>
     <Color x:Key="DueTodayTintColor">#FCEBD6</Color>
     <Color x:Key="PaidTintColor">#DDF3EA</Color>
     <Color x:Key="ArchivedTintColor">#EDF0F2</Color>
+    <Color x:Key="HeaderBandColor">#EEF4F2</Color>   <!-- table header band -->
+    <Color x:Key="RowHoverColor">#F5FAF9</Color>
+    <Color x:Key="RowSelectedColor">#E6EEF5</Color>  <!-- blue-grey, so mint pills and buttons stay visible on a selected row -->
 
+    <SolidColorBrush x:Key="HeaderBandBrush" Color="{StaticResource HeaderBandColor}" />
+    <SolidColorBrush x:Key="RowHoverBrush" Color="{StaticResource RowHoverColor}" />
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource RowSelectedColor}" />
     <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
     <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
@@ -39,6 +46,7 @@
     <SolidColorBrush x:Key="MintStrokeBrush" Color="{StaticResource MintStrokeColor}" />
     <SolidColorBrush x:Key="OverdueBrush" Color="{StaticResource OverdueColor}" />
     <SolidColorBrush x:Key="DueTodayBrush" Color="{StaticResource DueTodayColor}" />
+    <SolidColorBrush x:Key="DueTodayBarBrush" Color="{StaticResource DueTodayBarColor}" />
     <SolidColorBrush x:Key="PaidBrush" Color="{StaticResource PaidColor}" />
     <SolidColorBrush x:Key="ArchivedBrush" Color="{StaticResource LabelColor}" />
     <SolidColorBrush x:Key="OverdueTintBrush" Color="{StaticResource OverdueTintColor}" />

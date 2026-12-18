@@ -8,6 +8,13 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
         </Style>
+
+        <!-- Opened by the "..." button of a row. The view gives it the page's view model and selects the row first. -->
+        <ContextMenu x:Key="RowMenu">
+            <MenuItem Header="Open" Command="{Binding OpenSelectedCommand}" />
+            <MenuItem Header="Archive" Command="{Binding ArchiveSelectedCommand}"
+                      Visibility="{Binding CanArchive, Converter={StaticResource BoolToVisibility}}" />
+        </ContextMenu>
     </UserControl.Resources>
     <Grid>
         <!-- The list. Hidden (not removed) while a reminder is open, so the selection survives going back. -->
@@ -41,32 +48,48 @@
                            Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Assertive" />
             </StackPanel>
 
-            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="12" Margin="0,16,0,0">
+            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,16,16,8" Margin="0,16,0,0">
                 <Grid>
-                    <DataGrid x:Name="Table" ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True"
-                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
-                              SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource RuleBrush}"
-                              Background="Transparent" BorderThickness="0" RowHeight="44" FontSize="13"
-                              SelectionChanged="OnSelectionChanged"
+                    <!-- The rounded header band sits behind the table's own (transparent) header row. -->
+                    <Border Height="40" VerticalAlignment="Top" CornerRadius="10" Background="{DynamicResource HeaderBandBrush}" />
+                    <!-- Header and cell styles are set here, not only in CardGrid: the Fluent theme's implicit styles outrank values from a style setter. -->
+                    <DataGrid x:Name="Table" ItemsSource="{Binding Items}" Style="{StaticResource CardGrid}"
+                              ColumnHeaderStyle="{StaticResource CardGridHeader}" CellStyle="{StaticResource CardGridCell}"
+                              SelectionMode="Extended" SelectionChanged="OnSelectionChanged"
                               AutomationProperties.Name="Reminders">
                         <DataGrid.RowStyle>
-                            <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Style TargetType="DataGridRow" BasedOn="{StaticResource CardGridRow}">
                                 <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick" />
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Supplier" Binding="{Binding Supplier}" Width="1.2*" MinWidth="100" ElementStyle="{StaticResource TrimmedCell}" />
+                            <!-- Status-coloured bar. -->
+                            <DataGridTemplateColumn Header="" Width="20" CanUserResize="False" CellStyle="{StaticResource CardGridEdgeCell}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource RowAccentBar}" Tag="{Binding StatusKind}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Supplier" Binding="{Binding Supplier}" Width="1.4*" MinWidth="100" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Email subject" Binding="{Binding Subject}" Width="2*" MinWidth="130" ElementStyle="{StaticResource TrimmedCell}" />
-                            <DataGridTextColumn Header="Received" Binding="{Binding Received}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource TrimmedCell}" />
-                            <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource TrimmedCell}" />
-                            <DataGridTextColumn Header="Reminder" Binding="{Binding Reminder}" Width="Auto" MinWidth="95" ElementStyle="{StaticResource TrimmedCell}" />
-                            <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="100">
+                            <DataGridTextColumn Header="Received" Binding="{Binding Received}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
+                            <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
+                            <DataGridTextColumn Header="Reminder" Binding="{Binding Reminder}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
+                            <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="90">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource StatusPill}" Tag="{Binding StatusKind}">
                                             <TextBlock Text="{Binding Status}" />
                                         </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <!-- Row menu. -->
+                            <DataGridTemplateColumn Header="" Width="40" CanUserResize="False" CellStyle="{StaticResource CardGridEdgeCell}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource RowMenuButton}" Click="OnRowMenuClick" AutomationProperties.Name="Row actions" ToolTip="Actions" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

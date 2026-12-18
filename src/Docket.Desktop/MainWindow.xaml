@@ -11,7 +11,7 @@
     <Window.Resources>
         <conv:ResourceKeyToGeometryConverter x:Key="IconConverter" />
 
-        <!-- One navigation entry: icon, title and an optional count in the signal colour. -->
+        <!-- One navigation entry: icon, title and an optional count in the pill. -->
         <DataTemplate x:Key="NavItemTemplate">
             <DockPanel>
                 <Path DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center"
@@ -19,16 +19,11 @@
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                       StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       Stretch="None" />
-                <TextBlock Text="{Binding Count}" DockPanel.Dock="Right" FontWeight="SemiBold"
-                           Foreground="{DynamicResource OverdueBrush}" VerticalAlignment="Center">
-                    <TextBlock.Visibility>
-                        <Binding Path="HasCount">
-                            <Binding.Converter>
-                                <BooleanToVisibilityConverter />
-                            </Binding.Converter>
-                        </Binding>
-                    </TextBlock.Visibility>
-                </TextBlock>
+                <Border DockPanel.Dock="Right" Style="{StaticResource StatusPill}" Tag="{Binding CountKind}"
+                        Padding="9,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding HasCount, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding Count}" />
+                </Border>
                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
             </DockPanel>
         </DataTemplate>

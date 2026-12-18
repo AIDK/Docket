@@ -14,6 +14,7 @@ public sealed class ReminderServiceTests : IAsyncLifetime
     // 2026-12-18 10:00 UTC; with the fixed UTC zone, "today" is 18 December.
     private readonly FixedClock _clock = new(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
     private readonly TestEnvironment _env = new();
+    private readonly ReminderChangeNotifier _changes = new();
     private ReminderService _service = null!;
     private static readonly DateOnly Today = new(2026, 12, 18);
 
@@ -26,6 +27,7 @@ public sealed class ReminderServiceTests : IAsyncLifetime
             _env.Get<ISettingsService>(),
             _env.Paths,
             _clock,
+            _changes,
             NullLogger<ReminderService>.Instance);
     }
 
@@ -77,6 +79,46 @@ public sealed class ReminderServiceTests : IAsyncLifetime
         Assert.Equal([paid.Id], await Ids(ReminderView.Paid));
         Assert.Equal([archived.Id], await Ids(ReminderView.Archive));
         Assert.Equal([dueToday.Id, upcoming.Id, overdue.Id, paid.Id], await Ids(ReminderView.All));
+    }
+
+    [Fact]
+    public async Task CountsAsync_MatchesTheListsAndIgnoresPaidAndArchived()
+    {
+        await AddAsync(Today);
+        await AddAsync(Today.AddDays(2));
+        await AddAsync(Today.AddDays(9));
+        await AddAsync(Today.AddDays(-3));
+        await AddAsync(Today.AddDays(-3), ReminderStatus.Paid);
+        await AddAsync(Today, ReminderStatus.Cancelled);
+
+        var counts = await _service.CountsAsync();
+
+        Assert.Equal(new ReminderCounts(DueToday: 1, Upcoming: 2, Overdue: 1), counts);
+        Assert.Equal(counts.Upcoming, (await _service.ListAsync(ReminderView.Upcoming)).Count);
+    }
+
+    [Fact]
+    public async Task CountsAsync_NextDay_MovesDueTodayToOverdue()
+    {
+        await AddAsync(Today);
+        _clock.Advance(TimeSpan.FromDays(1));
+
+        Assert.Equal(new ReminderCounts(0, 0, 1), await _service.CountsAsync());
+    }
+
+    [Fact]
+    public async Task ChangingReminders_RaisesChangedForEachKindOfChange()
+    {
+        var first = await AddAsync(Today.AddDays(1));
+        var second = await AddAsync(Today.AddDays(2));
+        var raised = 0;
+        _changes.Changed += (_, _) => raised++;
+
+        await _service.MarkPaidAsync(first.Id);
+        await _service.ArchiveAsync([second.Id]);
+        await _service.DeleteAsync(second.Id);
+
+        Assert.Equal(3, raised);
     }
 
     [Fact]
