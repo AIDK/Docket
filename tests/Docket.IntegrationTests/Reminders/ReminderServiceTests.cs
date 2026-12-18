@@ -444,4 +444,37 @@ public sealed class ReminderServiceTests : IAsyncLifetime
         await _service.DeleteAsync(reminder.Id);
         Assert.Null(await _service.GetAsync(reminder.Id));
     }
+
+    [Fact]
+    public async Task RecentActivityAsync_MixedEvents_ReturnsNewestFirstAcrossKinds()
+    {
+        var a = await AddAsync(Today.AddDays(3), subject: "A");
+        var b = await AddAsync(Today.AddDays(4), ReminderStatus.Paid, subject: "B");
+        await using (var db = await _env.CreateContextAsync())
+        {
+            var ra = await db.PaymentReminders.SingleAsync(r => r.Id == a.Id);
+            var rb = await db.PaymentReminders.SingleAsync(r => r.Id == b.Id);
+            ra.ImportedDate = new DateTime(2026, 12, 10, 8, 0, 0, DateTimeKind.Utc);
+            rb.ImportedDate = new DateTime(2026, 12, 11, 8, 0, 0, DateTimeKind.Utc);
+            rb.CompletedDate = new DateTime(2026, 12, 15, 8, 0, 0, DateTimeKind.Utc);
+            db.NotificationHistory.Add(new NotificationHistory
+            {
+                Id = Guid.NewGuid(), PaymentReminderId = a.Id, ScheduledDate = new DateTime(2026, 12, 17, 0, 0, 0, DateTimeKind.Utc),
+                SentDate = new DateTime(2026, 12, 17, 9, 0, 0, DateTimeKind.Utc), Status = NotificationStatus.Sent,
+            });
+            db.NotificationHistory.Add(new NotificationHistory
+            {
+                Id = Guid.NewGuid(), PaymentReminderId = a.Id, ScheduledDate = new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc),
+                Status = NotificationStatus.Failed,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var activity = await _service.RecentActivityAsync(10);
+
+        Assert.Equal([ActivityKind.ReminderSent, ActivityKind.MarkedPaid, ActivityKind.Registered, ActivityKind.Registered],
+            activity.Select(x => x.Kind).ToArray());
+        Assert.Equal(a.Id, activity[0].ReminderId);
+        Assert.Equal(2, (await _service.RecentActivityAsync(2)).Count);
+    }
 }

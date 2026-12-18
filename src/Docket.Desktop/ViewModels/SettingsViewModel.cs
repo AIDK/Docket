@@ -1,8 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Maintenance;
 using Docket.Core.Settings;
 using Docket.Core.Startup;
 using Docket.Core.Storage;
+using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
 namespace Docket.Desktop.ViewModels;
@@ -11,18 +13,33 @@ public partial class SettingsViewModel : PageViewModel
 {
     private readonly ISettingsService _settingsService;
     private readonly IStartupRegistration _startup;
+    private readonly IDataResetService _reset;
+    private readonly ImportViewModel _import;
+    private readonly IConfirmationService _confirmation;
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, DataPaths paths, ILogger<SettingsViewModel> logger)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IDataResetService reset, ImportViewModel import, IConfirmationService confirmation, DataPaths paths, ILogger<SettingsViewModel> logger)
     {
         _settingsService = settingsService;
         _startup = startup;
+        _reset = reset;
+        _import = import;
+        _confirmation = confirmation;
         _logger = logger;
         DataFolder = paths.Root;
     }
 
     public override string Title => "Settings";
+
+    private bool _isLoaded;
+    private string _savedNotifyTime = string.Empty;
+    private string _savedLongOverdue = string.Empty;
+
+    /// <summary>True when the form differs from what was loaded or last saved.</summary>
+    public override bool HasUnsavedWork => _isLoaded
+        && (NotifyTimeText != _savedNotifyTime || LongOverdueDaysText != _savedLongOverdue
+            || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised);
 
     public string DataFolder { get; }
 
@@ -79,8 +96,51 @@ public partial class SettingsViewModel : PageViewModel
 
         StartWithWindows = _current.StartWithWindows;
         StartMinimised = _current.StartMinimised;
+        _savedNotifyTime = NotifyTimeText;
+        _savedLongOverdue = LongOverdueDaysText;
+        _isLoaded = true;
         ErrorMessage = string.Empty;
         StatusMessage = string.Empty;
+    }
+
+    [ObservableProperty]
+    private string _resetMessage = string.Empty;
+
+    [RelayCommand]
+    private async Task ResetDataAsync(CancellationToken cancellationToken)
+    {
+        ResetMessage = string.Empty;
+        if (!_confirmation.Confirm(
+                "Delete all test data",
+                "This permanently deletes every reminder, its history and the stored copies of the emails and attachments. Settings are kept. The emails in Outlook are not touched.",
+                "Delete everything"))
+            return;
+
+        // Imports are refused from here until the reset is over, so nothing can be staged into folders that are being deleted.
+        if (!_import.TryBeginMaintenance())
+        {
+            ResetMessage = "An email is being read or saved right now. Wait until it has finished, then try again.";
+            return;
+        }
+
+        try
+        {
+            // Emails still waiting on the Import page point into the folders about to be deleted, so they go first.
+            await _import.ClearQueueAsync();
+            var result = await _reset.ResetAsync(cancellationToken);
+            ResetMessage = result.FoldersNotRemoved == 0
+                ? $"Deleted {result.RemindersDeleted} reminders."
+                : $"Deleted {result.RemindersDeleted} reminders, but {result.FoldersNotRemoved} stored folders could not be removed (a file may be open). Details are in the log.";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Deleting all test data failed.");
+            ResetMessage = "The data could not be deleted. Details were written to the log.";
+        }
+        finally
+        {
+            _import.EndMaintenance();
+        }
     }
 
     [RelayCommand]
@@ -139,6 +199,8 @@ public partial class SettingsViewModel : PageViewModel
         }
 
         _current = updated;
+        _savedNotifyTime = NotifyTimeText;
+        _savedLongOverdue = LongOverdueDaysText;
         ErrorMessage = string.Empty;
         StatusMessage = "Saved.";
     }

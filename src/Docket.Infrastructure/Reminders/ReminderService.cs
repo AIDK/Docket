@@ -96,6 +96,33 @@ public sealed class ReminderService : IReminderService
         return new ReminderCounts(dueToday, upcoming, overdue);
     }
 
+    public async Task<IReadOnlyList<ActivityItem>> RecentActivityAsync(int count, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var reminders = db.PaymentReminders.AsNoTracking();
+
+        // Each source is cut to `count` newest first, so the merge below never holds more than 3 x count rows.
+        var registered = await reminders.OrderByDescending(r => r.ImportedDate).Take(count)
+            .Select(r => new { r.Id, r.SupplierName, r.SenderName, r.SenderEmail, At = r.ImportedDate }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var paid = await reminders.Where(r => r.Status == ReminderStatus.Paid && r.CompletedDate != null).OrderByDescending(r => r.CompletedDate).Take(count)
+            .Select(r => new { r.Id, r.SupplierName, r.SenderName, r.SenderEmail, At = r.CompletedDate!.Value }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var sent = await (from n in db.NotificationHistory.AsNoTracking()
+                          where n.Status == NotificationStatus.Sent && n.SentDate != null
+                          join r in reminders on n.PaymentReminderId equals r.Id
+                          orderby n.SentDate descending
+                          select new { n.PaymentReminderId, r.SupplierName, r.SenderName, r.SenderEmail, At = n.SentDate!.Value })
+            .Take(count).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        static string Who(string? supplier, string? name, string? email)
+            => new[] { supplier, name, email }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "Unknown sender";
+
+        return [.. registered.Select(r => new ActivityItem(r.Id, ActivityKind.Registered, Who(r.SupplierName, r.SenderName, r.SenderEmail), r.At))
+            .Concat(paid.Select(r => new ActivityItem(r.Id, ActivityKind.MarkedPaid, Who(r.SupplierName, r.SenderName, r.SenderEmail), r.At)))
+            .Concat(sent.Select(n => new ActivityItem(n.PaymentReminderId, ActivityKind.ReminderSent, Who(n.SupplierName, n.SenderName, n.SenderEmail), n.At)))
+            .OrderByDescending(a => a.OccurredUtc).ThenBy(a => a.ReminderId).Take(count)];
+    }
+
     public async Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);

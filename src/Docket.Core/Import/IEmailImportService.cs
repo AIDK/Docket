@@ -16,6 +16,12 @@ public interface IEmailImportService
     /// </summary>
     Task<IReadOnlyList<ImportItemResult>> PrepareAsync(DroppedData dropData, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Reads .msg files chosen on disk with the Import Email button. The files are copied, never changed or moved. Same results
+    /// and same staging as <see cref="PrepareAsync"/>; anything that is not a .msg is reported per file.
+    /// </summary>
+    Task<IReadOnlyList<ImportItemResult>> PrepareFilesAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default);
+
     /// <summary>Moves a staged email into permanent storage and registers it. Throws <see cref="EmailImportException"/>.</summary>
     Task<PaymentReminder> CommitAsync(StagedEmail staged, ReminderRegistration registration, CancellationToken cancellationToken = default);
 

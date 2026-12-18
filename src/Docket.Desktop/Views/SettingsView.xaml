@@ -49,6 +49,15 @@
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource BodyText}" VerticalAlignment="Center"
                        Margin="16,0,0,0" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
+
+        <TextBlock Text="TESTING" Style="{StaticResource LabelText}" Margin="0,48,0,0" />
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8"
+                   Text="For trying Docket out. Removes every reminder and the stored emails so you can add them again. Will be hidden in the release version." />
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Delete all test data…" Command="{Binding ResetDataCommand}" Style="{StaticResource SecondaryButton}" />
+            <TextBlock Text="{Binding ResetMessage}" Style="{StaticResource BodyText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
     </StackPanel>
     </ScrollViewer>
 </UserControl>

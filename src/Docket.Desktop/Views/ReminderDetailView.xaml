@@ -42,11 +42,18 @@
                     <TextBlock Style="{StaticResource BodyText}" Margin="0,2,0,0">
                         <Run Text="Received" /> <Run Text="{Binding Received, Mode=OneWay}" />
                     </TextBlock>
-                    <ItemsControl ItemsSource="{Binding Attachments}" Margin="0,8,0,0" Focusable="False"
+                    <Button Content="Open email in Outlook" Command="{Binding OpenEmailCommand}" Style="{StaticResource SecondaryButton}"
+                            HorizontalAlignment="Left" Padding="16,7" FontSize="13.5" Margin="0,12,0,0" />
+                    <ItemsControl ItemsSource="{Binding Attachments}" Margin="0,12,0,0" Focusable="False"
                                   Visibility="{Binding HasAttachments, Converter={StaticResource BoolToVisibility}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
+                                <DockPanel Margin="0,2,0,2">
+                                    <Button DockPanel.Dock="Right" Content="Open" Style="{StaticResource SecondaryButton}" Padding="12,3" FontSize="12.5"
+                                            Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="Open attachment" />
+                                    <TextBlock Text="{Binding Display}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

@@ -56,7 +56,85 @@ public sealed class EmailImportService : IEmailImportService
 
         // Synchronous on purpose: runs on the caller's (UI) thread, before the first await.
         var dropped = _reader.CopyToStaging(com, MaxMessageBytes);
+        return await PrepareDroppedAsync(dropped, cancellationToken).ConfigureAwait(false);
+    }
 
+    public Task<IReadOnlyList<ImportItemResult>> PrepareFilesAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        return PrepareFilesCoreAsync(paths, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ImportItemResult>> PrepareFilesCoreAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+    {
+        var copied = await Task.Run(() =>
+        {
+            var items = new List<DroppedItem>(paths.Count);
+            try
+            {
+                foreach (var path in paths)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    items.Add(CopyFileToStaging(path));
+                }
+            }
+            catch
+            {
+                // Nobody will receive the copies made so far.
+                foreach (var item in items.Where(i => i.MsgPath is not null))
+                    DeleteQuietly(Path.GetDirectoryName(item.MsgPath!)!);
+                throw;
+            }
+
+            return items;
+        }, cancellationToken).ConfigureAwait(false);
+        return await PrepareDroppedAsync(copied, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Copies a .msg chosen on disk into its own staging folder. The original is only read, never changed or moved.
+    private DroppedItem CopyFileToStaging(string sourcePath)
+    {
+        var id = Guid.NewGuid();
+        var name = SafeFileName.ForDisplay(Path.GetFileName(sourcePath));
+        if (!string.Equals(Path.GetExtension(sourcePath), ".msg", StringComparison.OrdinalIgnoreCase))
+        {
+            return new DroppedItem(id, name, null, new ImportFailure(ImportErrorKind.NotAnOutlookEmail,
+                "Only Outlook email files (.msg) can be imported this way."));
+        }
+
+        var directory = Path.Combine(_paths.StagingDirectory, id.ToString("N"));
+        var path = Path.Combine(directory, "original.msg");
+        try
+        {
+            var length = new FileInfo(sourcePath).Length;
+            if (length > MaxMessageBytes)
+            {
+                return new DroppedItem(id, name, null, new ImportFailure(ImportErrorKind.TooLarge,
+                    $"This email is larger than the {MaxMessageBytes / (1024 * 1024)} MB that Docket accepts."));
+            }
+
+            Directory.CreateDirectory(directory);
+            File.Copy(sourcePath, path);
+            _logger.LogInformation("Import {ImportId}: copied chosen file ({Bytes} bytes), name {SourceName}.", id, length, name);
+            return new DroppedItem(id, name, path, null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Import {ImportId}: copying the chosen file {SourceName} failed.", id, name);
+            DeleteQuietly(directory);
+            return new DroppedItem(id, name, null, ImportErrors.FromStorageException(ex));
+        }
+        catch (Exception ex) when (ex is NotSupportedException or ArgumentException)
+        {
+            // A path Windows cannot use (for example an illegal character): this file fails, the others carry on.
+            _logger.LogWarning(ex, "Import {ImportId}: the chosen file {SourceName} has an unusable path.", id, name);
+            DeleteQuietly(directory);
+            return new DroppedItem(id, name, null, new ImportFailure(ImportErrorKind.UnreadableMessage, "This file could not be read."));
+        }
+    }
+
+    private async Task<IReadOnlyList<ImportItemResult>> PrepareDroppedAsync(IReadOnlyList<DroppedItem> dropped, CancellationToken cancellationToken)
+    {
         var results = new List<ImportItemResult>(dropped.Count);
         var batch = new List<(ParsedEmail Email, string Hash)>();
         try

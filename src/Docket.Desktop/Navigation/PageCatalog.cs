@@ -60,17 +60,11 @@ public static class PageCatalog
     public static string EmptyTextOf(PageId id) => id switch
     {
         PageId.DueToday => "Nothing is due today.",
-        PageId.Upcoming => "No upcoming payments. Drag an email from Classic Outlook into Import email to add one.",
+        PageId.Upcoming => "No upcoming payments. Drag an email from Classic Outlook onto the window to add one.",
         PageId.Overdue => "Nothing is overdue.",
-        PageId.AllReminders => "No reminders yet. Drag an email from Classic Outlook into Import email to add one.",
+        PageId.AllReminders => "No reminders yet. Drag an email from Classic Outlook onto the window to add one.",
         PageId.Paid => "No reminders have been marked as paid yet.",
         PageId.Archive => "The archive is empty.",
-        _ => string.Empty,
-    };
-
-    public static string PlaceholderTextOf(PageId id) => id switch
-    {
-        PageId.Dashboard => "The dashboard arrives in a later version. For now, use the lists in the menu, or import an email.",
         _ => string.Empty,
     };
 }

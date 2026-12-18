@@ -1,0 +1,274 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Entities;
+using Docket.Core.Import;
+using Docket.Core.Reminders;
+using Docket.Desktop.Navigation;
+using Docket.Desktop.Presentation;
+using Microsoft.Extensions.Logging;
+
+namespace Docket.Desktop.ViewModels;
+
+/// <summary>
+/// The overview: counts, the drop zone, the next payments, a month calendar and recent activity. Everything is derived from
+/// the open (pending) reminders and the activity timestamps; nothing is stored for the dashboard itself.
+/// </summary>
+public partial class DashboardViewModel : PageViewModel
+{
+    private const int UpcomingRowCount = 5;
+    private const int ActivityCount = 6;
+
+    private readonly ReminderPageServices _services;
+    private readonly INavigationService _navigation;
+    private readonly EmailDropService _drop;
+    private readonly ILogger<DashboardViewModel> _logger;
+    private IReadOnlyList<PaymentReminder> _open = [];
+    private DateOnly _today;
+    private int _loadCounter;
+
+    public DashboardViewModel(ReminderPageServices services, INavigationService navigation, EmailDropService drop, string userInitials)
+    {
+        _services = services;
+        _navigation = navigation;
+        _drop = drop;
+        _logger = services.LoggerFactory.CreateLogger<DashboardViewModel>();
+        UserInitials = userInitials;
+        _today = CurrentToday();
+        _shownMonth = new DateOnly(_today.Year, _today.Month, 1);
+    }
+
+    public override string Title => "Dashboard";
+    public string Subtitle => "Keep track of your upcoming payments";
+
+    /// <summary>Letters for the round badge; empty hides it.</summary>
+    public string UserInitials { get; }
+    public bool HasInitials => UserInitials.Length > 0;
+
+    public ObservableCollection<ReminderRowViewModel> Rows { get; } = [];
+    public ObservableCollection<CalendarDayViewModel> Days { get; } = [];
+    public ObservableCollection<ActivityRowViewModel> Activity { get; } = [];
+
+    public IReadOnlyList<string> WeekdayHeaders { get; } = BuildWeekdayHeaders();
+
+    [ObservableProperty] private int _dueTodayCount;
+    [ObservableProperty] private int _upcomingCount;
+    [ObservableProperty] private int _overdueCount;
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MonthTitle))]
+    private DateOnly _shownMonth;
+
+    /// <summary>The day picked on the calendar; the table then lists only payments due that day.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedDay))]
+    [NotifyPropertyChangedFor(nameof(TableTitle))]
+    private DateOnly? _selectedDay;
+
+    [ObservableProperty]
+    private bool _tipVisible = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    private string _importMessage = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TableEmptyText))]
+    [NotifyPropertyChangedFor(nameof(TableIsEmpty))]
+    private bool _isLoaded;
+
+    /// <summary>Shown when emails from an import are still on the Import page, since that page has no menu entry.</summary>
+    public bool HasPendingImport => _drop.WaitingCount > 0;
+    public string PendingImportText => _drop.WaitingCount switch
+    {
+        0 => string.Empty,
+        1 => "1 email is waiting for its due date.",
+        var n => $"{n} emails are waiting for their due dates.",
+    };
+
+    [RelayCommand]
+    private Task ContinueImportAsync() => _drop.ShowImportPageAsync();
+
+    public bool HasError => ErrorMessage.Length > 0;
+    public bool HasMessage => ImportMessage.Length > 0;
+    public bool HasSelectedDay => SelectedDay is not null;
+    public bool TableIsEmpty => IsLoaded && Rows.Count == 0;
+    public string MonthTitle => ShownMonth.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
+
+    public string TableTitle => SelectedDay is { } day ? $"Due on {ReminderText.Date(day)}" : "Upcoming Payments";
+
+    public string TableEmptyText
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(SearchText))
+                return "No payments match your search.";
+            return SelectedDay is not null ? "Nothing is due on this day." : "No payments to show. Drag an Outlook email onto this window to add one.";
+        }
+    }
+
+    partial void OnSearchTextChanged(string value) => RebuildTable();
+
+    partial void OnSelectedDayChanged(DateOnly? value)
+    {
+        RebuildTable();
+        RebuildCalendar();
+    }
+
+    partial void OnShownMonthChanged(DateOnly value) => RebuildCalendar();
+
+    public override Task OnNavigatedToAsync(CancellationToken cancellationToken) => LoadAsync(cancellationToken);
+
+    public override Task OnRemindersChangedAsync() => LoadAsync(CancellationToken.None);
+
+    private DateOnly CurrentToday()
+        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone).DateTime);
+
+    private async Task LoadAsync(CancellationToken navigation)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(navigation, _services.Shutdown.Token);
+        var cancellationToken = linked.Token;
+        var request = ++_loadCounter;
+        try
+        {
+            var reminders = await _services.Reminders.ListAsync(ReminderView.All, cancellationToken);
+            var activity = await _services.Reminders.RecentActivityAsync(ActivityCount, cancellationToken);
+            if (request != _loadCounter)
+                return; // a newer load is the current one
+
+            _today = CurrentToday();
+            _open = [.. reminders.Where(r => r.Status == ReminderStatus.Pending)];
+            DueTodayCount = _open.Count(r => ReminderRules.StatusOf(r, _today) == EffectiveStatus.DueToday);
+            UpcomingCount = _open.Count(r => ReminderRules.StatusOf(r, _today) == EffectiveStatus.Pending);
+            OverdueCount = _open.Count(r => ReminderRules.StatusOf(r, _today) == EffectiveStatus.Overdue);
+
+            var nowLocal = TimeZoneInfo.ConvertTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone).DateTime;
+            Activity.Clear();
+            foreach (var item in activity)
+                Activity.Add(new ActivityRowViewModel(item, nowLocal));
+
+            ErrorMessage = string.Empty;
+            OnPropertyChanged(nameof(HasPendingImport));
+            OnPropertyChanged(nameof(PendingImportText));
+            RebuildTable();
+            RebuildCalendar();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Loading the dashboard failed.");
+            if (request == _loadCounter)
+                ErrorMessage = "The dashboard could not be loaded. Details were written to the log.";
+        }
+        finally
+        {
+            if (request == _loadCounter && !cancellationToken.IsCancellationRequested)
+                IsLoaded = true;
+        }
+    }
+
+    // Soonest due first (the list order); overdue items come first because they are the oldest dates.
+    private void RebuildTable()
+    {
+        var shown = _open
+            .Where(r => SelectedDay is not { } day || r.DueDate == day)
+            .Where(r => ReminderSearch.Matches(r, SearchText))
+            .Take(UpcomingRowCount)
+            .Select(r => new ReminderRowViewModel(r, _today));
+        Rows.Clear();
+        foreach (var row in shown)
+            Rows.Add(row);
+        OnPropertyChanged(nameof(TableIsEmpty));
+        OnPropertyChanged(nameof(TableEmptyText));
+    }
+
+    private void RebuildCalendar()
+    {
+        var byDay = _open.GroupBy(r => r.DueDate).ToDictionary(g => g.Key, g => g.ToList());
+        Days.Clear();
+        foreach (var date in MonthGrid.Build(ShownMonth.Year, ShownMonth.Month))
+        {
+            byDay.TryGetValue(date, out var due);
+            EffectiveStatus? marker = due is null ? null : due.Select(r => ReminderRules.StatusOf(r, _today)).Min(Urgency) switch
+            {
+                0 => EffectiveStatus.Overdue,
+                1 => EffectiveStatus.DueToday,
+                _ => EffectiveStatus.Pending,
+            };
+            Days.Add(new CalendarDayViewModel(date, date.Month == ShownMonth.Month, date == _today, date == SelectedDay, marker, due?.Count ?? 0));
+        }
+    }
+
+    private static int Urgency(EffectiveStatus status) => status switch
+    {
+        EffectiveStatus.Overdue => 0,
+        EffectiveStatus.DueToday => 1,
+        _ => 2,
+    };
+
+    private static IReadOnlyList<string> BuildWeekdayHeaders()
+    {
+        var names = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames; // Sunday first
+        return [.. Enumerable.Range(1, 7).Select(i => names[i % 7][..Math.Min(2, names[i % 7].Length)])];
+    }
+
+    [RelayCommand]
+    private void PreviousMonth() => ShownMonth = ShownMonth.AddMonths(-1);
+
+    [RelayCommand]
+    private void NextMonth() => ShownMonth = ShownMonth.AddMonths(1);
+
+    /// <summary>Clicking the selected day again clears the filter.</summary>
+    [RelayCommand]
+    private void SelectDay(CalendarDayViewModel? day)
+    {
+        if (day is null)
+            return;
+
+        SelectedDay = SelectedDay == day.Date ? null : day.Date;
+        if (!day.InMonth)
+            ShownMonth = new DateOnly(day.Date.Year, day.Date.Month, 1);
+    }
+
+    [RelayCommand]
+    private void ClearDay() => SelectedDay = null;
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = string.Empty;
+
+    [RelayCommand]
+    private void DismissTip() => TipVisible = false;
+
+    [RelayCommand]
+    private Task ShowDueTodayAsync() => _navigation.NavigateToAsync(PageId.DueToday);
+
+    [RelayCommand]
+    private Task ShowUpcomingAsync() => _navigation.NavigateToAsync(PageId.Upcoming);
+
+    [RelayCommand]
+    private Task ShowOverdueAsync() => _navigation.NavigateToAsync(PageId.Overdue);
+
+    [RelayCommand]
+    private Task ShowAllAsync() => _navigation.NavigateToAsync(PageId.AllReminders);
+
+    /// <summary>Whether the window will take a drop right now (false while an earlier one is being read or saved).</summary>
+    public bool CanAcceptDrop => _drop.CanAcceptDrop;
+
+    /// <summary>Called by the view with the .msg files chosen in the file dialog.</summary>
+    public async Task ImportFilesAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0 || !_drop.CanAcceptDrop)
+            return;
+
+        ImportMessage = string.Empty;
+        if (!await _drop.ImportFilesAsync(paths))
+            ImportMessage = "The file could not be imported. Details were written to the log.";
+    }
+}

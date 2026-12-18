@@ -11,6 +11,9 @@ public interface IReminderService
     /// <summary>The numbers shown beside Due Today, Upcoming and Overdue in the menu. Same rules as the lists, so the number always matches the list.</summary>
     Task<ReminderCounts> CountsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>The newest things that happened, newest first: reminders registered, marked paid, and notifications sent. Built from existing timestamps; no separate log is kept.</summary>
+    Task<IReadOnlyList<ActivityItem>> RecentActivityAsync(int count, CancellationToken cancellationToken = default);
+
     /// <summary>One reminder with its attachments, or null if it no longer exists.</summary>
     Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
