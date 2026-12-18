@@ -279,7 +279,7 @@ public sealed class NotificationEngineTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RecoverInterruptedAsync_PendingRows_AreRemovedSoTheSlotIsDeliveredAgain()
+    public async Task RecoverAtStartupAsync_PendingRows_AreRemovedSoTheSlotIsDeliveredAgain()
     {
         var reminder = await AddAsync(Today);
         await using (var db = await _env.CreateContextAsync())
@@ -295,12 +295,74 @@ public sealed class NotificationEngineTests : IAsyncLifetime
             await db.SaveChangesAsync();
         }
 
-        var changed = await CreateEngine().RecoverInterruptedAsync(CancellationToken.None);
+        var changed = await CreateEngine().RecoverAtStartupAsync(CancellationToken.None);
 
         Assert.Equal(1, changed);
         Assert.Empty(await HistoryAsync());
         Assert.Equal(1, await CreateEngine().EvaluateAsync("startup", CancellationToken.None));
         Assert.Equal(NotificationStatus.Sent, Assert.Single(await HistoryAsync()).Status);
+    }
+
+    private async Task AddHistoryAsync(Guid reminderId, NotificationType type, DateTime scheduled, NotificationStatus status, string? error = null)
+    {
+        await using var db = await _env.CreateContextAsync();
+        db.NotificationHistory.Add(new NotificationHistory
+        {
+            Id = Guid.NewGuid(),
+            PaymentReminderId = reminderId,
+            NotificationType = type,
+            ScheduledDate = scheduled,
+            Status = status,
+            ErrorMessage = error,
+            SentDate = status == NotificationStatus.Sent ? _clock.GetUtcNow().UtcDateTime : null,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task RecoverAtStartupAsync_FailedRow_IsRemovedSoTheDeliveryIsRetriedOncePerStart()
+    {
+        var reminder = await AddAsync(Today);
+        await AddHistoryAsync(reminder.Id, NotificationType.Reminder, new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), NotificationStatus.Failed, "boom");
+
+        Assert.Equal(1, await CreateEngine().RecoverAtStartupAsync(CancellationToken.None));
+        Assert.Equal(1, await CreateEngine().EvaluateAsync("startup", CancellationToken.None));
+        Assert.Equal(NotificationStatus.Sent, Assert.Single(await HistoryAsync()).Status);
+    }
+
+    [Fact]
+    public async Task RecoverAtStartupAsync_FailedAgainDuringTheRun_IsNotRetriedUntilTheNextStart()
+    {
+        await AddAsync(Today);
+        var failing = new ThrowingSink();
+
+        await CreateEngine(failing).EvaluateAsync("startup", CancellationToken.None);
+        await CreateEngine(failing).EvaluateAsync("timer", CancellationToken.None);
+        await CreateEngine(failing).EvaluateAsync("timer", CancellationToken.None);
+
+        Assert.Equal(1, failing.Calls);
+        Assert.Equal(NotificationStatus.Failed, Assert.Single(await HistoryAsync()).Status);
+    }
+
+    [Fact]
+    public async Task RecoverAtStartupAsync_RowsSkippedByTheStandIn_AreRemoved()
+    {
+        var reminder = await AddAsync(Today);
+        await AddHistoryAsync(reminder.Id, NotificationType.Reminder, new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), NotificationStatus.Skipped, LoggingNotificationSink.SkipReason);
+
+        Assert.Equal(1, await CreateEngine().RecoverAtStartupAsync(CancellationToken.None));
+        Assert.Equal(1, await CreateEngine().EvaluateAsync("startup", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task RecoverAtStartupAsync_SentRowsAndOtherSkippedRows_AreKept()
+    {
+        var reminder = await AddAsync(Today);
+        await AddHistoryAsync(reminder.Id, NotificationType.Reminder, new DateTime(2026, 12, 17, 0, 0, 0, DateTimeKind.Utc), NotificationStatus.Sent);
+        await AddHistoryAsync(reminder.Id, NotificationType.Overdue, new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), NotificationStatus.Skipped, "Turned off by the person.");
+
+        Assert.Equal(0, await CreateEngine().RecoverAtStartupAsync(CancellationToken.None));
+        Assert.Equal(2, (await HistoryAsync()).Count);
     }
 
     [Fact]

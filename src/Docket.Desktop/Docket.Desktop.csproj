@@ -4,13 +4,23 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (System.Windows.Forms.NotifyIcon); WPF has none. Its namespaces are not imported implicitly (they clash with WPF's). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Product>Docket</Product>
+    <AssemblyTitle>Docket</AssemblyTitle>
+    <Description>Docket</Description>
     <RootNamespace>Docket.Desktop</RootNamespace>
     <AssemblyName>Docket</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Application.ThemeMode (built-in Fluent theme) is marked experimental in .NET 10. -->
-    <NoWarn>$(NoWarn);WPF0001;MVVMTK0045</NoWarn>
+    <NoWarn>$(NoWarn);WPF0001;MVVMTK0045;WFO0003</NoWarn>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Docket.Core\Docket.Core.csproj" />
@@ -27,6 +37,7 @@
     <!-- MsgReader -> Microsoft.Maui.Graphics pulls Windows App SDK, Win2D and MSIX build tooling in for this Windows target
          framework. Docket uses none of it (plain WPF), so every one of those packages is excluded to keep it out of the build and the shipped app.
          (Excluding only the parent does not stop its dependencies, so each is listed. Re-check after updating MsgReader.) -->
+    <PackageReference Include="CommunityToolkit.WinUI.Notifications" Version="7.1.2" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260529003" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.AI" Version="1.8.76" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="1.8.251216001" ExcludeAssets="all" />

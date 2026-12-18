@@ -42,11 +42,11 @@ Docket/
 
 ## 5. Desktop
 - **M2:** plain `Microsoft.Extensions.DependencyInjection` + logging built in `App.xaml.cs` (the composition root). **M5:** the composition root now builds a generic host (`Host.CreateEmptyApplicationBuilder` with defaults disabled: no config files, no console/event-log logging; Serilog stays the only logger). The host is built first, the database is initialised, then `StartAsync` starts `ReminderBackgroundService`; on exit `StopAsync` runs on a pool thread with a 5 s limit (the one place `OnExit` waits, accepted because the process is ending) before the host is disposed.
-- Single-instance enforcement (named mutex + signal to existing instance), so toast clicks and second launches restore the first window.
+- Single-instance enforcement (M6, `SingleInstance`): a named mutex per data folder plus a named event. A second launch raises the event (the first instance shows its window) and exits; a launch from the sign-in task or from a toast does not raise it. A toast click while Docket is running goes straight to the running process through Windows' toast activation, so the mutex is not involved.
 - Navigation: sidebar → `INavigationService` → ViewModel-first `DataTemplate`s.
 - MVVM via CommunityToolkit.Mvvm (source generators).
 - Drop zone: a thin behaviour/control hands the raw `IDataObject` to an `IEmailImportService`; no import logic in code-behind.
-- Tray: `H.NotifyIcon.Wpf` (or WinForms `NotifyIcon` fallback).
+- Tray: the WinForms `NotifyIcon` (M6; `UseWindowsForms` is on only for this, and its namespaces are not imported implicitly because they clash with WPF's). No extra package.
 
 ## 6. Threading and async
 Import and file I/O run off the UI thread with progress reporting and cancellation. COM/OLE `IDataObject` access must occur on the thread that received the drop (STA); the **bytes are read and staged on the drop thread**, then processing continues asynchronously. EF Core uses a context per unit of work (`IDbContextFactory`).
@@ -77,14 +77,14 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 | MsgReader (Sicos1977) 6.2.1 | parse MSG, extract attachments (Infrastructure) | MIT | in use since M3; maintained, net10.0 build. **Caveat:** its dependency Microsoft.Maui.Graphics drags Windows App SDK, Win2D and MSIX tooling into a `windows10.0.19041.0` project (about 12 packages, 80 MB, and a failing PRI build step on Linux). Docket.Desktop.csproj excludes all of them with `ExcludeAssets="all"`; re-check the list after updating MsgReader (`dotnet build`, then look for `Microsoft.WindowsAppSDK*` in `bin`). |
 | MsgKit (Sicos1977) 3.1.0 | generate synthetic .msg fixtures (tests only) | MIT | in use since M3; brings MimeKit.Core and OpenMcdf into the test project only |
 | OpenMcdf | compound file read/write | MPL-2.0 | not used directly; arrives transitively with MsgReader |
-| Microsoft.Toolkit.Uwp.Notifications / CommunityToolkit.WinUI.Notifications | toasts for unpackaged app | MIT | verify current package name |
-| H.NotifyIcon.Wpf | tray icon | MIT | |
-| TaskScheduler (dahall) | create logon task | MIT | alternative: `schtasks.exe` |
+| CommunityToolkit.WinUI.Notifications 7.1.2 (Desktop) | toast builder and unpackaged-app activation (registers the AppUserModelID display name and the COM activator in HKCU, so no Start Menu shortcut is needed) | MIT | in use since M6; checked 2026-12-18: .NET Foundation, targets `net5.0-windows10.0.18362` (works with `net10.0-windows10.0.19041.0`), builds clean with warnings as errors. **Caveat:** the last release is from November 2021 (it is a thin wrapper over stable Windows APIs and still the library Microsoft's docs point to); if it ever breaks, the fallback is hand-written toast XML with `Windows.UI.Notifications` plus our own COM activator. |
+| System.Windows.Forms (framework, no package) | tray `NotifyIcon` | MIT (part of .NET) | in use since M6 (replaces the H.NotifyIcon.Wpf idea) |
+| `schtasks.exe` (Windows, no package) | per-user logon task for "Start with Windows" | n/a | in use since M6 (replaces the TaskScheduler package idea); see ADR-003 |
 | WPF-UI (lepoco) | Fluent styling | MIT | **not used** (decided M2, see ADR-004) |
 | xUnit, FluentAssertions or Shouldly, NSubstitute/Moq | tests | Apache-2.0 / varies | FluentAssertions v8+ is commercial for some uses: prefer Shouldly or plain xUnit asserts |
 
 ## 9. Packaging
-Unpackaged, self-contained, single-folder publish (win-x64) plus per-user installer later (MSIX is not planned: it changes toast, file-access and startup models). See NOTIFICATION_DESIGN.md for the AppUserModelID shortcut requirement.
+Unpackaged, self-contained, single-folder publish (win-x64) plus per-user installer later (MSIX is not planned: it changes toast, file-access and startup models). See NOTIFICATION_DESIGN.md for how toasts get their identity (explicit AppUserModelID `Docket.App`, registered by the notifications library; no shortcut).
 
 ## 10. Open decisions for the user
 1. **Target framework: DECIDED (user, 2026-12-16): .NET 10** (`net10.0-windows10.0.19041.0`), replacing the spec's .NET 8, which left support in Nov 2026.

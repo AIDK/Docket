@@ -1,0 +1,112 @@
+using Docket.Core.Entities;
+using Docket.Core.Notifications;
+using Docket.Core.Reminders;
+using Docket.Core.Settings;
+using Docket.Infrastructure.Notifications;
+using Docket.Infrastructure.Persistence;
+using Docket.Infrastructure.Reminders;
+using Docket.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Docket.IntegrationTests.Notifications;
+
+public sealed class NotificationActionHandlerTests : IAsyncLifetime
+{
+    private readonly FixedClock _clock = new(new DateTimeOffset(2026, 12, 18, 10, 0, 0, TimeSpan.Zero));
+    private readonly TestEnvironment _env = new();
+    private readonly CapturingLoggerProvider _logs = new();
+    private NotificationActionHandler _handler = null!;
+
+    public async Task InitializeAsync()
+    {
+        Docket.Infrastructure.Storage.DataDirectoryInitializer.EnsureCreated(_env.Paths);
+        await _env.InitializeDatabaseAsync();
+        var service = new ReminderService(
+            _env.Get<IDbContextFactory<DocketDbContext>>(), _env.Get<ISettingsService>(), _env.Paths, _clock, new ReminderChangeNotifier(),
+            NullLogger<ReminderService>.Instance);
+        _handler = new NotificationActionHandler(service, new CapturingLogger<NotificationActionHandler>(_logs));
+    }
+
+    public async Task DisposeAsync() => await _env.DisposeAsync();
+
+    private async Task<PaymentReminder> AddAsync(ReminderStatus status = ReminderStatus.Pending)
+    {
+        var reminder = ReminderFactory.Create();
+        reminder.DueDate = new DateOnly(2026, 12, 18);
+        reminder.ReminderDate = reminder.DueDate;
+        reminder.Status = status;
+        await using var db = await _env.CreateContextAsync();
+        db.PaymentReminders.Add(reminder);
+        await db.SaveChangesAsync();
+        return reminder;
+    }
+
+    private async Task<PaymentReminder> LoadAsync(Guid id)
+    {
+        await using var db = await _env.CreateContextAsync();
+        return await db.PaymentReminders.AsNoTracking().SingleAsync(r => r.Id == id);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MarkPaid_MarksThePendingReminderPaid()
+    {
+        var reminder = await AddAsync();
+
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.MarkPaid, reminder.Id), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.Done, result.Outcome);
+        Assert.Equal(ReminderStatus.Paid, (await LoadAsync(reminder.Id)).Status);
+    }
+
+    [Fact]
+    public async Task HandleAsync_Snooze_StoresTheChosenSnoozeEnd()
+    {
+        var reminder = await AddAsync();
+
+        var result = await _handler.HandleAsync(
+            new NotificationAction(NotificationActionKind.Snooze, reminder.Id, SnoozeOption.InOneWeek), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.Done, result.Outcome);
+        var snoozedUntil = (await LoadAsync(reminder.Id)).SnoozedUntil;
+        Assert.NotNull(snoozedUntil);
+        Assert.Equal(new DateTime(2026, 12, 25, 9, 0, 0, DateTimeKind.Utc), snoozedUntil!.Value.ToUniversalTime()); // a week on, at the 09:00 default (UTC clock)
+    }
+
+    [Fact]
+    public async Task HandleAsync_AlreadyPaid_IsNotAnError()
+    {
+        var reminder = await AddAsync(ReminderStatus.Paid);
+
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.MarkPaid, reminder.Id), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.NoLongerApplies, result.Outcome);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ReminderDeleted_IsNotAnError()
+    {
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.Snooze, Guid.NewGuid(), SnoozeOption.Tomorrow), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.NoLongerApplies, result.Outcome);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OpenOrNoReminder_IsAProgrammingError()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => _handler.HandleAsync(new NotificationAction(NotificationActionKind.Open, null), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => _handler.HandleAsync(new NotificationAction(NotificationActionKind.MarkPaid, null), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task HandleAsync_DatabaseFails_ReturnsFailedAndLogsTheException()
+    {
+        var reminder = await AddAsync();
+        await _env.DisposeAsync(); // the database is gone: any write throws
+
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.MarkPaid, reminder.Id), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.Failed, result.Outcome);
+        Assert.Contains(_logs.Lines, l => l.Contains(reminder.Id.ToString()));
+    }
+}
