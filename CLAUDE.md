@@ -26,6 +26,9 @@ Persistent instructions for every Claude Code session on this repo. Read this fi
 - Payment due dates are `DateOnly` (local, no time zone). Timestamps are UTC (`DateTime` UTC / `DateTimeOffset`). Notification time-of-day is a local setting.
 - The original `.msg` is the source of truth; never modify it.
 
+## Branding
+Logo, icon and wordmark rules are in `docs/BRANDING_GUIDELINES.md` (docket.ico = app icon, docket-icon.svg = sidebar, docket-wordmark.svg = docs/branding, colours consistent with the theme, never modify the original SVG masters). Assets are applied only in the final look-and-feel pass; do not add them or change the app for branding before then. Styling in general: `docs/UI_DESIGN_GUIDELINES.md`.
+
 ## Security rules
 - Everything stays local. No telemetry, no network calls in normal operation.
 - Logging is for debugging, so log generously: ids, Message-ID, subject, sender, sizes, counts, attachment names, and **full exceptions with stack traces**. Never log email body content (plain text, HTML, RTF), attachment contents, or full recipient lists (log the recipient count).
