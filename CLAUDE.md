@@ -56,7 +56,7 @@ dotnet ef migrations add <Name> -p src/Docket.Infrastructure -s src/Docket.Infra
 - Do not run the app elevated; OLE drag-and-drop from a non-elevated Outlook into an elevated app is blocked by Windows (UIPI).
 
 ## Visual verification (screenshots)
-Claude can build, launch and screenshot the WPF app (the script was last verified by hand on the dev PC before the isolation change; re-run it once after merging to confirm) on the dev PC (cloud/Linux sessions cannot run WPF; use a session on this machine):
+Claude can build, launch and screenshot the WPF app (the script has been used on the dev PC through a Remote Control session since PRs 7 and 8; `-SeedFrom` loads sample data) on the dev PC (cloud/Linux sessions cannot run WPF; use a session on this machine):
 ```
 powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 [-Width 1000 -Height 650] [-Out shots\name.png] [-NoBuild]
 ```

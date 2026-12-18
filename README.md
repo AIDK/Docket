@@ -11,8 +11,9 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M3 Email import and storage | Done; verified on Classic Outlook for normal email drags |
 | M4 Reminder management | Done; verified on Classic Outlook |
 | M5 Background engine | Done; sleep/wake, due-today and digest checks not run on Windows (automated tests only) |
-| M6 Notifications and startup | Built; awaiting the user's Windows checks (`docs/M6_TEST_CHECKLIST.md`) |
-| M7 Dashboard, M8 Release | Not started |
+| M6 Notifications and startup | Done; toasts, buttons, tray, Settings checkboxes and footer verified on Windows. A real sign-in start (reboot) is not yet tested |
+| M7 Dashboard | Next (starts only on the user's go) |
+| M8 Release | Not started |
 
 The app can currently:
 - Read emails dragged from Classic Outlook onto the **Import email** page (parse, attachments, duplicate check) and register each one as a reminder on a registration form (due date, reminder preference, notes).
@@ -20,7 +21,7 @@ The app can currently:
 - Open a reminder to edit it, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, and permanently delete it from the Archive. Several reminders can be archived at once, and a prompt offers to archive reminders that have been overdue for a long time (the number of days is a setting).
 - At startup, set aside stored email folders that no reminder owns (into an `Orphaned` folder) instead of deleting them.
 
-M5 and M6: the background engine decides what is due and Docket shows it as a Windows toast (reminder date, due date, then daily while overdue; four or more at once become one summary). A toast has Snooze, Mark as paid and Open Docket buttons, which work even when Docket is closed. Closing the window keeps Docket running in the tray (Exit is in the tray menu), a second launch brings the first window forward, and Settings can start Docket when you sign in to Windows (optionally straight to the tray). Not built yet: the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snooze ends are tracked by the engine (M5). Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+M5 and M6: the background engine decides what is due and Docket shows it as a Windows toast (reminder date, due date, then daily while overdue; more than three at once become one summary). A toast has Snooze, Mark as paid and Open Docket buttons, which work even when Docket is closed. Closing the window keeps Docket running in the tray (Exit is in the tray menu), a second launch brings the first window forward, and Settings can start Docket when you sign in to Windows (optionally straight to the tray). Not built yet: the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Native Windows toasts are kept (user decision); the Docket logo is added in the final branding pass. Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).
@@ -53,7 +54,7 @@ docs/                      specification, architecture, ADRs, design guidelines,
 - [CLAUDE.md](CLAUDE.md): working rules for Claude Code sessions
 - [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)
 - [docs/OUTLOOK_INTEGRATION.md](docs/OUTLOOK_INTEGRATION.md), [docs/M1_FINDINGS.md](docs/M1_FINDINGS.md), [docs/NOTIFICATION_DESIGN.md](docs/NOTIFICATION_DESIGN.md)
-- [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md)
+- [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md) (current "Mint" design), [docs/BRANDING_GUIDELINES.md](docs/BRANDING_GUIDELINES.md) (logo and icon rules, applied in the final pass)
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
 - [docs/DECISIONS/](docs/DECISIONS/): ADR-001 tech stack, ADR-002 email import, ADR-003 background processing, ADR-004 UI styling
-- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md)
+- Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md), [M5](docs/M5_TEST_CHECKLIST.md), [M6](docs/M6_TEST_CHECKLIST.md)

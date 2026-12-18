@@ -25,3 +25,6 @@ Tip for getting a toast quickly: register any email (or use sample data) with du
 | 17 | After the earlier checks, search the log for email body text, recipient addresses or attachment contents. | None. Subject and sender appear. |
 
 Not testable by me, and not part of this list: Focus Assist / Do Not Disturb hiding a toast (the notification is still recorded as Sent and the item shows in the app).
+
+## Status (2026-12-18)
+The user verified toasts, Snooze, Mark as paid, Open Docket, tray and Exit, the Settings checkboxes (task created and removed) and the footer. **Not tested:** row 14, a real sign-out or restart start through the scheduled task. A leftover test task was removed.

@@ -1,11 +1,11 @@
 # M5 manual test checklist (Windows)
 
-There are no toasts yet (M6), so M5 is checked through the log (`Logs\docket-<date>.log` in the data folder) and the history table. Use a throw-away data folder (set `DOCKET_ROOT`, or use `Run-Docket.cmd` with test data). Turn the log's "Would notify" lines into your pass/fail evidence.
+M5 was checked through the log (toasts arrived with M6, see `M6_TEST_CHECKLIST.md`) (`Logs\docket-<date>.log` in the data folder) and the history table. Use a throw-away data folder (set `DOCKET_ROOT`, or use `Run-Docket.cmd` with test data). Turn the log's "Would notify" lines into your pass/fail evidence.
 
 | # | Steps | Expected |
 |---|---|---|
 | 1 | Start Docket with no reminders. | Log: "Reminder background service started." No errors. |
-| 2 | Register a reminder (any email) with due date today and "On the due date". In Settings set the notification time to a minute from now, Save. | Within the check interval after that minute: log "Notification check (timer): 1 notification(s) due", "Would notify: reminder <id> Reminder, subject ..." and "Notification <id> ... -> Skipped". |
+| 2 | Register a reminder (any email) with due date today and "On the due date". In Settings set the notification time to a minute from now, Save. | Within the check interval after that minute: log "Notification check (timer): 1 notification(s) due", "Would notify: reminder <id> Reminder, subject ..." and "Notification <id> ... -> Skipped" (M5 stand-in sink; since M6 the outcome is Sent and a toast appears). |
 | 3 | Wait two more check intervals. | The same reminder is not notified again. |
 | 4 | Close Docket and start it again. | Log shows a startup check and no repeat for the same reminder. |
 | 5 | Register a reminder due 3 days ago. | One Overdue "Would notify" line at the next check (not three). |

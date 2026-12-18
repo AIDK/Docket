@@ -21,8 +21,8 @@ Per-reminder timers (lost on restart, DST bugs); Windows scheduled toasts (hard 
 - Core `NotificationPlanner` picks the latest due slot per reminder; Infrastructure `NotificationEngine` does one pass; `ReminderBackgroundService` loops. Delivery goes through `INotificationSink` (M6 adds the toast sink).
 - Duplicate key `(PaymentReminderId, NotificationType, ScheduledDate)`: for Reminder and Overdue `ScheduledDate` is the local date of the slot (midnight, Kind=Utc, unconverted); for Snoozed it is the snooze end instant. A notify-time change cannot resend a slot, and a time-zone change cannot either as long as the local date does not change; a zone change that moves "today" to another date can produce one extra daily overdue notice (accepted).
 - Wake signals (`IWakeSignal`): `SystemEvents.PowerModeChanged` (resume) and `SystemEvents.TimeChanged`; the latter clears `TimeZoneInfo` caches first. A Snoozed notification can be followed the same day by the regular slot (accepted).
-- A failed delivery stays Failed; it is not retried. A due slot is only ever sent once.
-- Rows left Pending by a crash are deleted at the next startup so the slot is planned and delivered again (a rare duplicate rather than a lost notice). Failed and Skipped rows still block their slot. **M6 must delete Skipped rows (written by the M5 stand-in) when the toast sink is installed, and decide a retry policy for Failed rows.**
+- (M5) A failed delivery stayed Failed and was not retried; **superseded in M6**: Failed rows are retried once per start of Docket (see M6 notes).
+- Rows left Pending by a crash are deleted at the next startup so the slot is planned and delivered again (a rare duplicate rather than a lost notice). Failed and Skipped rows blocked their slot in M5; both carry-overs were resolved in M6 (see below).
 - The loop runs on the thread pool, never on the UI thread. Shutdown waits up to 5 s on the UI thread in `OnExit` (process is ending).
 - `NotificationType.DueToday` (added 2026-12-18, user decision): one notification on the due date when it is not also the reminder date.
 

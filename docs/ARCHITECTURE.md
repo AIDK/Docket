@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proposed (Milestone 0), awaiting review.
+Status: accepted; kept up to date through M6 (2026-12-18).
 
 ## 1. Solution layout
 
@@ -37,8 +37,8 @@ Docket/
 | Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
 | Backup | SQLite online backup API (`VACUUM INTO` or `BackupDatabase`) + file copy of `Emails/` |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
-| Notifications | toast notifier + activation handler |
-| Startup | Task Scheduler registrar (per-user logon trigger) |
+| Notifications | `NotificationEngine`, `ToastNotificationSink`, `ToastActivationRouter`, `NotificationActionHandler` |
+| Startup | `TaskSchedulerStartupRegistration` (per-user logon task via `schtasks.exe`) |
 
 ## 5. Desktop
 - **M2:** plain `Microsoft.Extensions.DependencyInjection` + logging built in `App.xaml.cs` (the composition root). **M5:** the composition root now builds a generic host (`Host.CreateEmptyApplicationBuilder` with defaults disabled: no config files, no console/event-log logging; Serilog stays the only logger). The host is built first, the database is initialised, then `StartAsync` starts `ReminderBackgroundService`; on exit `StopAsync` runs on a pool thread with a 5 s limit (the one place `OnExit` waits, accepted because the process is ending) before the host is disposed.
