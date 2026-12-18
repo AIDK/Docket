@@ -60,7 +60,7 @@ public partial class ReminderListViewModel : PageViewModel
     private bool _sortDescending;
 
     public bool CanChooseDirection => SelectedSort.Key != ReminderSortKey.Default;
-    public string DirectionLabel => SortDescending ? "Z to A / newest first" : "A to Z / oldest first";
+    public string DirectionLabel => SortDescending ? "\u2193 Descending" : "\u2191 Ascending";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
     partial void OnSelectedSortChanged(SortOption value) => ApplyFilter();
