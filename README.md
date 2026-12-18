@@ -54,6 +54,8 @@ src/Docket.Infrastructure  SQLite/EF Core, Outlook drop reader, MSG parsing, fil
 src/Docket.Desktop         WPF app (MVVM), composition root
 tests/Docket.UnitTests     Core logic
 tests/Docket.IntegrationTests  real SQLite and temp folders; MSG fixtures are generated, never real emails
+assets/branding            logo and icon masters
+tools/                     screenshot script
 poc/                       the throwaway M1 Outlook proof of concept
 docs/                      specification, architecture, ADRs, design guidelines, test checklists
 ```

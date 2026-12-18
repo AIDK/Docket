@@ -26,7 +26,7 @@ Light, airy surfaces; white cards on a near-white canvas; teal is the action col
 | Overdue | `#C8282E` | Overdue text, nav count |
 | Due today | `#A85400` | Due-today text |
 | Paid | `#0B6E55` | Paid text |
-Tint backgrounds for status pills and stat tiles (teal, orange, red families) are added with the dashboard milestone. The teal is slightly darker than the reference render (`#0B9A87` gives only 3.5:1 with white text).
+Tint backgrounds for status pills and stat tiles are defined in the same file. The teal is slightly darker than the reference render (`#0B9A87` gives only 3.5:1 with white text).
 
 ## Typography (`Themes/Typography.xaml`)
 Segoe UI Variable (Display for titles, Text for body), no serif. Page title 34 bold navy; card heading 20 semibold; body 14; caption 12.5; small label 11 semibold caps. Dates are written `12 Dec 2026`; relative hints in words (`1 day before`, `Overdue, 5 days`).
@@ -37,13 +37,13 @@ Spacing scale 4 / 8 / 12 / 16 / 24 / 32 / 56. Buttons and inputs radius 10 to 12
 ## Controls (`Themes/Controls.xaml`)
 - **Primary button:** teal fill, white semibold text, soft teal shadow. **Secondary:** 1.5 px teal outline. Keyboard focus: 2 px navy outline.
 - **Text box:** white field, 1 px border, radius 10; focus = 2 px teal border. Read-only fields use the mint panel fill.
-- **Card:** white, hairline border, radius 16, soft shadow (the style is added with the dashboard milestone).
+- **Card:** white, hairline border, radius 16, soft shadow.
 - **Drop zone:** mint panel with a dashed mint outline (teal while dragging a valid item).
 
 ## Shell and navigation
 The native title bar is tinted with Paper (caption), Ink (text) and Rule (border) via DWM on Windows 11. Because the sidebar is a slightly different mint, a faint seam at the top of the navigation is expected.
 
-Left navigation 236 px on the mint gradient. Wordmark: teal mark (placeholder; official logo applied in the final pass, see `BRANDING_GUIDELINES.md`) above the word "Docket". Items have an outline icon (`Themes/Icons.xaml`) and a label, in the mockup order with no group labels: Dashboard, Due Today, Upcoming, Overdue, All Reminders, Paid, Archive, Import email (temporary, see Dashboard), and Settings pinned at the bottom. Items are 16 px text with 24 px icons. Selected item: mint pill (rounded on the right) with a 4 px teal bar on the left, semibold. Overdue count in the Overdue colour. The mockup's footer is below Settings (M6): quiet caption text (no card, no big button; changed 2026-12-18 after the user's feedback) with a teal dot and "Running in background", a second line read from Windows ("Notifications on", or in the Overdue red "Windows notifications are off" / "Notification status unavailable"), and a small teal "↓ Minimise to tray" text link that hides the window; the menu list scrolls when the window is short.
+Left navigation 236 px on the mint gradient. Wordmark: the Docket logo (`Themes/Logo.xaml`, see `BRANDING_GUIDELINES.md`) above the word "Docket". Items have an outline icon (`Themes/Icons.xaml`) and a label, in the mockup order with no group labels: Dashboard, Due Today, Upcoming, Overdue, All Reminders, Paid, Archive, and Settings pinned at the bottom. Items are 16 px text with 24 px icons. Selected item: mint pill (rounded on the right) with a 4 px teal bar on the left, semibold. Overdue count in the Overdue colour. The mockup's footer is below Settings (M6): quiet caption text (no card, no big button; changed 2026-12-18 after the user's feedback) with a teal dot and "Running in background", a second line read from Windows ("Notifications on", or in the Overdue red "Windows notifications are off" / "Notification status unavailable"), and a small teal "↓ Minimise to tray" text link that hides the window; the menu list scrolls when the window is short.
 
 Due Today, Upcoming and Overdue show a count pill in the matching status style, hidden at zero. The counts refresh on navigation and when reminders change (`ReminderChangeNotifier`).
 
@@ -66,7 +66,7 @@ Decisions and open points (user, 2026-12-17):
 - **Search, bell and badge** are not shown on Import email or Settings.
 
 ## Detail page and registration
-Built in M4 with the card, field and button styles above: the registration form on the Import page (due date, reminder preference, notes) and the reminder detail screen (edit, **Mark as paid**, Reopen, Snooze, Archive, long-overdue banner). The Settings page also carries the start-with-Windows checkboxes (M6).
+Built in M4 with the card, field and button styles above: the registration form on the Import page (due date, reminder preference, notes) and the reminder detail screen (edit, **Mark as paid**, Reopen, Snooze, Archive, long-overdue banner). The Settings page also carries the start-with-Windows checkboxes (M6) and the Backup section (M8). The date picker shows the Windows short date (for example 2026/11/03) while lists show "3 Nov 2026" (user decision, 2026-12-18: leave as is).
 
 ## Phase 2: accent colour
 Idea (user, 2026-12-17), not for v1: let Settings replace the teal accent with a colour from a predefined set of pastel colours. Requires one source for the accent in `Themes/Colors.xaml` and a contrast check per colour.

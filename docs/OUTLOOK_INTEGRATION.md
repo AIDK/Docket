@@ -2,6 +2,8 @@
 
 Scope: **Classic Outlook for Microsoft 365** (desktop, MAPI). "New Outlook" (WebView2) and Outlook on the web do not expose the same OLE formats and are out of scope; the drop zone must detect and explain this.
 
+> Status (2026-12-18): implemented in M3 and verified on Classic Outlook for normal email drags. This document is the pre-implementation design; where it differs, the M3 decisions in `DECISIONS/ADR-002-EMAIL-IMPORT.md` apply (notably duplicate detection).
+
 ## How Outlook exposes dragged mail
 Outlook does not put a real `.msg` on disk and usually does not offer `CF_HDROP`. It offers a virtual-file data object:
 

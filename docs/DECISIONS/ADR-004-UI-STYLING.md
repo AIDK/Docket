@@ -15,7 +15,7 @@ Use the built-in Fluent theme (`ThemeMode="Light"`) as the base, with Docket res
 
 ## Consequences
 - The experimental `ThemeMode` API could change in a future .NET release; the fallback is merging `PresentationFramework.Fluent` resources directly.
-- Not yet done: high-contrast fallback to system colours, DatePicker and calendar styles (M4/M7).
+- Not yet done: high-contrast fallback to system colours. The DatePicker keeps the Fluent default and shows the Windows short date (user decision, 2026-12-18); the dashboard calendar is a custom grid (M7).
 - Visual correctness can only be confirmed on Windows; see docs/M2_TEST_CHECKLIST.md.
 
 ## Revision 2026-12-17

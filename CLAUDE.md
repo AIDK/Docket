@@ -27,7 +27,7 @@ Persistent instructions for every Claude Code session on this repo. Read this fi
 - The original `.msg` is the source of truth; never modify it.
 
 ## Branding
-Logo, icon and wordmark rules are in `docs/BRANDING_GUIDELINES.md` (docket.ico = app icon, docket-icon.svg = sidebar, docket-wordmark.svg = docs/branding, colours consistent with the theme, never modify the original SVG masters). Assets are applied only in the final look-and-feel pass; do not add them or change the app for branding before then. Styling in general: `docs/UI_DESIGN_GUIDELINES.md`.
+Logo, icon and wordmark rules are in `docs/BRANDING_GUIDELINES.md` (docket.ico = app icon, docket-icon.svg = sidebar, docket-wordmark.svg = docs/branding, colours consistent with the theme, never modify the original SVG masters). Assets were applied in M8 (masters in `assets/branding/`; never modify them). Styling in general: `docs/UI_DESIGN_GUIDELINES.md`.
 
 ## Security rules
 - Everything stays local. No telemetry, no network calls in normal operation.
@@ -43,7 +43,7 @@ Logo, icon and wordmark rules are in `docs/BRANDING_GUIDELINES.md` (docket.ico =
 - Tests: xUnit; name `Method_Scenario_Expected`. Unit tests for all Core logic; integration tests use real SQLite (temp file or in-memory) and temp directories.
 - Prefer re-running only failing tests while fixing.
 
-## Commands (once solution exists)
+## Commands
 ```
 dotnet build Docket.sln
 dotnet test Docket.sln

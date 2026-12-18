@@ -1,5 +1,7 @@
 # M2 manual test checklist (Windows)
 
+**Historical (M2). The app has changed since: the menu has no Import email entry, counts and the Docket logo are shown.**
+
 Automated tests cover Core rules, the database, settings, bootstrap and encoding (`dotnet test Docket.sln`). WPF could not be run on the build machine, so the following need a person on Windows 11. Run the app **non-elevated**.
 
 Get the app: double-click `Run-Docket.cmd` (builds and starts it; needs the .NET 10 SDK on the dev machine), or `Publish-Docket.cmd` to create one self-contained file, `publish\Docket.exe` (no .NET needed; copy that single file to another PC).
