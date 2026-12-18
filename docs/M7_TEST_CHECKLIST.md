@@ -1,8 +1,8 @@
 # M7 manual test checklist (Windows, Classic Outlook)
 
-**Result (user, 2026-12-18, Classic Outlook machine):** verified: register, edit, open attachments and email, due dates, a past due date shows as overdue. **Notification pop-ups on that machine are still to be tested in the pilot starting the week of 2026-12-21.**
+**Result (user, 2026-12-18, Classic Outlook machine):** verified: register, edit, open attachments and email, due dates, a past due date shows as overdue. **Notification pop-ups on that machine are still to be tested in the pilot starting 2026-12-19.**
 
-Use Settings > Testing > "Delete all test data" between runs to start clean. Run the app from `Run-Docket.cmd` (not elevated).
+Since M8, Settings > Testing > "Delete all test data" exists in Debug builds only, and `Run-Docket.cmd` builds Release. To use it between runs, start the app with `dotnet run --project src\Docket.Desktop -c Debug` (not elevated).
 
 | # | Do this | Expected |
 |---|---|---|

@@ -1,5 +1,7 @@
 # M3 manual test checklist (needs Classic Outlook)
 
+**Historical (M3; reminders are saved since M4). Result (2026-12-18): normal email drags verified on Classic Outlook; attachment drag, Explorer file and 25 MB+ email rows not run.**
+
 Run `Run-Docket.cmd` (not elevated), open **Import email**, and drag emails from Classic Outlook onto the drop zone. Nothing is saved in M3; the page only shows what was read. Tick each line and note anything odd.
 
 | # | Test | Expected |

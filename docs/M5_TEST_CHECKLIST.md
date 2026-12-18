@@ -1,5 +1,7 @@
 # M5 manual test checklist (Windows)
 
+**Result (2026-12-18): log checks passed. Resume from sleep, due-today by clock change and the 4+ digest were not run.**
+
 M5 was checked through the log (toasts arrived with M6, see `M6_TEST_CHECKLIST.md`) (`Logs\docket-<date>.log` in the data folder) and the history table. Use a throw-away data folder (set `DOCKET_ROOT`, or use `Run-Docket.cmd` with test data). Turn the log's "Would notify" lines into your pass/fail evidence.
 
 | # | Steps | Expected |

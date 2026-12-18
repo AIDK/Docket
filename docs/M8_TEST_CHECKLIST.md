@@ -1,5 +1,7 @@
 # M8 manual test checklist (Windows)
 
+**Status (2026-12-18): not yet run. The pilot install is planned for 2026-12-19.**
+
 Build with `Publish-Docket.cmd` (Release). Run the exe from `publish\` or unzip `dist\Docket-win-x64.zip`. Not elevated.
 
 | # | Do this | Expected |

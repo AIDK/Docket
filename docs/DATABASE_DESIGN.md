@@ -39,11 +39,11 @@ Id, PaymentReminderId (FK, cascade delete), FileName (original), StoredFileName 
 Id, PaymentReminderId (FK, cascade), NotificationType (Reminder, Overdue, Snoozed...), ScheduledDate (UTC), SentDate (UTC, nullable), Status (Pending, Sent, Failed, Skipped), ErrorMessage. Unique index `(PaymentReminderId, NotificationType, ScheduledDate)` is the duplicate-notification guard.
 
 ### ApplicationSettings
-Single-row (or key/value) table: StartWithWindows, StartMinimised, NotifyTime (local TimeOnly), DefaultReminderPreference, CheckIntervalSeconds, Theme, DataDirectory, BackupDirectory/RetentionCount. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
+Single-row table: NotifyTime (local TimeOnly), LongOverdueDays, DefaultReminderPreference, CheckIntervalSeconds, StartWithWindows, StartMinimised, BackupRetentionCount. Backups always go to `Backups/` in the data directory. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
 
 ## Notes
 - Import (M3): `SenderEmail` is stored lower case and `EmailReceivedDate` is truncated to whole seconds, so the subject + sender + received-time duplicate check is an exact match. Duplicate detection runs in this order: identical `ContentHash`, same `MessageId`, same normalised subject (reply/forward prefixes stripped) + `SenderEmail` + `EmailReceivedDate`. `StoredFileName` is unique per reminder case-insensitively. Files live under `Emails/{yyyy}/{MM}/{ReminderId:N}/` (`original.msg`, `attachments/`), created from `Staging/{id:N}/` by a directory rename.
 - Paths stored relative to the data directory so the folder can be moved/restored.
 - EF Core 8+ maps `DateOnly` natively on SQLite (TEXT). `DateTimeOffset` ordering is poor on SQLite, so UTC `DateTime` is used with a value converter that enforces `Kind=Utc`.
 - Migrations applied at startup after a pre-migration backup; failure aborts startup with a clear message rather than running on a half-migrated schema.
-- Backups: SQLite online backup (`VACUUM INTO` / backup API), never a raw copy of a WAL database; plus mirror `Emails/`.
+- Backups: SQLite online backup (`VACUUM INTO` / backup API), never a raw copy of a WAL database; plus a copy of `Emails/` (M8, see ARCHITECTURE.md).

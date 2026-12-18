@@ -1,5 +1,7 @@
 # M6 manual test checklist (Windows)
 
+**Result (2026-12-18): toasts, buttons, tray and Settings checkboxes verified by the user. A real sign-in start was not tested.**
+
 Toasts, the tray and the scheduled task cannot be tested off Windows. None of these checks needs sleep or a clock change. Use a throw-away data folder if you like (`DOCKET_ROOT`), or your real one: the checks only add and then remove a few reminders. Run Docket **not elevated**.
 
 Tip for getting a toast quickly: register any email (or use sample data) with due date today and "On the due date", then in Settings set the reminder time to a minute from now and Save. The toast appears within a minute after that.

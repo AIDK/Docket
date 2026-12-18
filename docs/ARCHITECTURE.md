@@ -1,6 +1,6 @@
 # Architecture
 
-Status: accepted; kept up to date through M6 (2026-12-18).
+Status: accepted; kept up to date through M8 (2026-12-18). All milestones are built; the pilot starts 2026-12-19 (see DEVELOPMENT_ROADMAP.md).
 
 ## 1. Solution layout
 
@@ -16,6 +16,9 @@ Docket/
 ├── tests/
 │   ├── Docket.UnitTests/
 │   └── Docket.IntegrationTests/
+├── assets/branding/              logo and icon masters (see BRANDING_GUIDELINES.md)
+├── tools/                        Capture-Docket.ps1 (screenshots on an empty temp database)
+├── Run-Docket.cmd  Publish-Docket.cmd
 └── poc/                          Milestone 1 throwaway proof of concept (not part of Docket.sln release)
 ```
 `src/` and `tests/` folders are a small addition to the spec's flat layout; the project names are unchanged. Flat layout is a one-line change if preferred.
@@ -25,8 +28,8 @@ Docket/
 
 ## 3. Core (no WPF/EF/Outlook)
 - **Entities:** `PaymentReminder`, `Attachment`, `NotificationHistory`, `AppSettings` (value model).
-- **Rules:** `ReminderStatusCalculator` (stored status + `DueDate` + today → effective status), `ReminderScheduleCalculator` (preference/offset + notify time → due-for-notification instants), snooze rules, state transitions (Pending→Paid→reopen, Cancelled).
-- **Abstractions:** `IReminderRepository`, `IEmailImportService`, `IMsgParser`, `IAttachmentStore`, `IBackupService`, `INotificationService`, `IStartupRegistrar`, `ISettingsService`, `TimeProvider` (BCL).
+- **Rules:** `ReminderRules`, `ReminderTransitions` (Pending→Paid→reopen, Cancelled), `ReminderValidator`, `SnoozeCalculator`, `NotificationPlanner` (which notification slot is due); search, sort, month grid and initials for the lists and dashboard.
+- **Abstractions:** `IReminderService`, `IEmailImportService`, `IBackupService`, `IDataResetService`, `INotificationSink`, `IWakeSignal`, `IStartupRegistration`, `ISettingsService`, `IBootstrapStore`, `TimeProvider` (BCL).
 - Entity name `PaymentReminder` (not `Docket`/`InvoiceReminder`) to avoid colliding with the app namespace.
 
 ## 4. Infrastructure
@@ -35,10 +38,10 @@ Docket/
 | Persistence | `DocketDbContext`, configurations, migrations, repositories, SQLite pragmas (WAL, foreign keys) |
 | Import | OLE data-object reader (`FileGroupDescriptorW`/`FileContents`, IStorage/IStream), MSG writer, MSG parser (MsgReader), attachment extraction, duplicate detection, staging + atomic move |
 | Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
-| Backup | SQLite online backup API (`VACUUM INTO` or `BackupDatabase`) + file copy of `Emails/` |
+| Backup | `BackupService`: SQLite `VACUUM INTO` + file copy of `Emails/` into `Backups/backup-<time>` (ten newest kept); `RestoreApplier` applies a staged restore at the next start, before the database is opened |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
-| Notifications | `NotificationEngine`, `ToastNotificationSink`, `ToastActivationRouter`, `NotificationActionHandler` |
-| Maintenance | `DataResetService` (M7 testing aid: empties reminders and stored email folders; Core contract `IDataResetService`; to be hidden in release builds, see roadmap M8) |
+| Notifications | `NotificationEngine`, `NotificationActionHandler` (`ToastNotificationSink` and `ToastActivationRouter` are in `Docket.Desktop/Notifications`) |
+| Maintenance | `DataResetService` (M7 testing aid: empties reminders and stored email folders; Core contract `IDataResetService`; registered in Debug builds only, so it does not exist in the released exe) |
 | Startup | `TaskSchedulerStartupRegistration` (per-user logon task via `schtasks.exe`) |
 
 ## 5. Desktop
@@ -86,11 +89,11 @@ Import and file I/O run off the UI thread with progress reporting and cancellati
 | xUnit, FluentAssertions or Shouldly, NSubstitute/Moq | tests | Apache-2.0 / varies | FluentAssertions v8+ is commercial for some uses: prefer Shouldly or plain xUnit asserts |
 
 ## 9. Packaging
-Unpackaged, self-contained, single-folder publish (win-x64) plus per-user installer later (MSIX is not planned: it changes toast, file-access and startup models). See NOTIFICATION_DESIGN.md for how toasts get their identity (explicit AppUserModelID `Docket.App`, registered by the notifications library; no shortcut).
+Unpackaged, self-contained, single-file publish (win-x64), handed out as `dist\Docket-win-x64.zip` (exe plus `INSTALL.md`), built by `Publish-Docket.cmd`. No installer; the exe is not code-signed (MSIX is not planned: it changes toast, file-access and startup models). See NOTIFICATION_DESIGN.md for how toasts get their identity (explicit AppUserModelID `Docket.App`, registered by the notifications library; no shortcut).
 
 ## 10. Open decisions for the user
 1. **Target framework: DECIDED (user, 2026-12-16): .NET 10** (`net10.0-windows10.0.19041.0`), replacing the spec's .NET 8, which left support in Nov 2026.
-2. Folder layout with `src/` + `tests/` vs flat.
-3. Entity rename `InvoiceReminder` → `PaymentReminder`.
+2. Folder layout with `src/` + `tests/` vs flat. **Decided: `src/` + `tests/`** (ADR-001).
+3. Entity rename to `PaymentReminder`. **Decided: yes** (ADR-001).
 4. Serilog file sink vs minimal custom file logger. **Decided: Serilog.**
 5. Fluent styling. **Decided (M2): built-in WPF Fluent theme as base plus custom Docket dictionaries (Mint style, restyled 2026-12-17); WPF-UI not used. See ADR-004.**

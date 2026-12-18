@@ -1,5 +1,7 @@
 # M4 manual test checklist (Windows, Classic Outlook)
 
+**Result (2026-12-18): verified by the user on Classic Outlook. The Import email menu entry was removed in M7.**
+
 Run on a machine with Classic Outlook, non-elevated. Use test emails only. Tick each row or note what happened.
 
 | # | Steps | Expected |
