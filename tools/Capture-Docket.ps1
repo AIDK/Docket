@@ -5,7 +5,7 @@
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1
-  powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 -Width 1280 -Height 680 -Out shots\small.png
+  powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 -Width 1280 -Height 660 -Out shots\small.png
   powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 -AllPages -Width 1280 -Height 800
 
 .NOTES

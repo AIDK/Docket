@@ -20,6 +20,6 @@ Use Settings > Testing > "Delete all test data" between runs to start clean. Run
 | 14 | Open a reminder with an attachment, click Open on it | Opens in its program; an .exe/.html/.docm attachment asks first |
 | 15 | Menu | No "Import email" entry; counts beside Due Today / Upcoming / Overdue still right |
 | 16 | Settings > Delete all test data > Yes | Everything is gone (dashboard empty, lists empty, Emails folder empty); settings kept |
-| 17 | Window at the minimum size (1280 x 680) and at 150% scaling | Nothing is cut off; the dashboard scrolls |
+| 17 | Window at the minimum size (1280 x 660) and at 150% scaling | Nothing is cut off; the dashboard scrolls |
 
 Not covered by automated tests: items 2-5, 7-9, 13-14 (need Windows, Outlook or a display).
