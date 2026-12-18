@@ -41,7 +41,7 @@ public sealed class ReminderBackgroundService : BackgroundService
 
             try
             {
-                await _engine.RecoverInterruptedAsync(stoppingToken).ConfigureAwait(false);
+                await _engine.RecoverAtStartupAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

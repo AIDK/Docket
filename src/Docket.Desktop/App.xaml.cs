@@ -4,17 +4,22 @@ using System.Windows.Threading;
 using Docket.Core.Import;
 using Docket.Core.Notifications;
 using Docket.Core.Reminders;
+using Docket.Core.Startup;
 using Docket.Core.Storage;
 using Docket.Desktop.Interop;
 using Docket.Desktop.Navigation;
+using Docket.Desktop.Notifications;
 using Docket.Desktop.Presentation;
 using Docket.Desktop.ViewModels;
 using Docket.Infrastructure;
 using Docket.Infrastructure.Bootstrap;
+using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
+using Docket.Infrastructure.Startup;
 using Docket.Infrastructure.Storage;
 using Docket.Infrastructure.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -30,20 +35,44 @@ public partial class App : Application
     private bool _hostStarted;
     private Serilog.Core.Logger? _serilog;
     private Microsoft.Extensions.Logging.ILogger? _log;
+    private SingleInstance? _singleInstance;
+    private TrayIcon? _tray;
+    private ToastActivationRouter? _toastRouter;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        // Closing the window hides it to the tray; the program ends only through AppLifecycle.Exit (or a failed start).
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         DispatcherUnhandledException += OnDispatcherUnhandledException;
+        SessionEnding += (_, _) => _services?.GetService<AppLifecycle>()?.Exit("Windows is signing out or shutting down");
+
+        // Started from the sign-in task (--minimised) or by a click on a toast while Docket was closed: stay in the tray.
+        var startHidden = e.Args.Contains(StartupTaskXml.MinimisedArgument, StringComparer.OrdinalIgnoreCase)
+            || e.Args.Contains("-ToastActivated", StringComparer.OrdinalIgnoreCase);
 
         try
         {
+            var identityApplied = AppIdentity.Apply(out var identityResult);
+
             // Legacy code pages (e.g. 1252) are needed to parse MSG files; found missing in M1.
             EncodingRegistration.Register();
 
             var paths = new DataPaths(BootstrapStore.CreateDefault().GetDataDirectory());
             DataDirectoryInitializer.EnsureCreated(paths);
+
+            // Only one Docket per data folder. A second launch asks the first to show its window, then leaves.
+            _singleInstance = SingleInstance.Acquire(paths.Root);
+            if (!_singleInstance.IsFirst)
+            {
+                // A hidden start (sign-in task) stays silent. A toast click that started a second process (normally Windows hands
+                // it to the running one) at least brings the window forward, so the click is not lost without a trace.
+                if (!e.Args.Contains(StartupTaskXml.MinimisedArgument, StringComparer.OrdinalIgnoreCase))
+                    _singleInstance.SignalFirstInstance();
+                Shutdown(0);
+                return;
+            }
 
             _serilog = new LoggerConfiguration()
                 .MinimumLevel.Information()
@@ -61,6 +90,18 @@ public partial class App : Application
             builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(5));
             var services = builder.Services;
             services.AddDocketInfrastructure(paths);
+            services.AddSingleton<ToastNotificationSink>();
+            services.Replace(ServiceDescriptor.Singleton<INotificationSink>(sp => sp.GetRequiredService<ToastNotificationSink>())); // replaces the M5 logging stand-in
+            services.AddSingleton<NotificationChannelStatus>();
+            services.AddSingleton<ToastActivationRouter>();
+            services.AddSingleton<AppLifecycle>();
+            services.AddSingleton<IAppLifecycle>(sp => sp.GetRequiredService<AppLifecycle>());
+            services.AddSingleton<IProcessRunner, ProcessRunner>();
+            services.AddSingleton<IStartupRegistration>(sp => new TaskSchedulerStartupRegistration(
+                Environment.ProcessPath ?? string.Empty,
+                $@"{Environment.UserDomainName}\{Environment.UserName}",
+                sp.GetRequiredService<IProcessRunner>(),
+                sp.GetRequiredService<ILogger<TaskSchedulerStartupRegistration>>()));
             services.AddSingleton<Func<PageId, PageViewModel>>(sp => id => id switch
             {
                 PageId.Settings => sp.GetRequiredService<SettingsViewModel>(),
@@ -82,6 +123,13 @@ public partial class App : Application
             _host = builder.Build();
             _services = _host.Services;
             _log = _services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
+            if (!identityApplied)
+                _log.LogWarning("Setting the Windows app identity failed (HRESULT 0x{Result:X8}); toasts may show under another name.", identityResult);
+
+            // Early on purpose: this also registers Docket with Windows so a toast can start it while it is closed. Anything
+            // pressed before startup finishes waits for MarkReady below.
+            _toastRouter = _services.GetRequiredService<ToastActivationRouter>();
+            _toastRouter.Start();
 
             await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
             await _services.GetRequiredService<IEmailImportService>().CleanStagingAsync(); // leftovers from a crash or exit mid-import
@@ -106,8 +154,22 @@ public partial class App : Application
             var window = _services.GetRequiredService<MainWindow>();
             window.DataContext = main;
             MainWindow = window;
-            window.Show();
-            _log.LogInformation("Docket started.");
+
+            var lifecycle = _services.GetRequiredService<AppLifecycle>();
+            lifecycle.Attach(window);
+            var channel = _services.GetRequiredService<NotificationChannelStatus>();
+            channel.Refresh();
+            window.Activated += (_, _) => channel.Refresh(); // the person may turn notifications on or off in Windows Settings
+            _tray = new TrayIcon(lifecycle.ShowMainWindow, () => lifecycle.Exit("Exit chosen in the tray menu"));
+            _singleInstance.ListenForShowRequests(lifecycle.ShowMainWindow);
+
+            if (startHidden)
+                _log.LogInformation("Docket started in the tray (no window).");
+            else
+                window.Show();
+
+            _toastRouter.MarkReady();
+            _log.LogInformation("Docket started. Notifications enabled in Windows: {Enabled}.", channel.Enabled);
         }
         catch (Exception ex)
         {
@@ -127,7 +189,10 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _services?.GetService<AppShutdown>()?.Cancel(); // stop work still running before the database closes
+        _toastRouter?.Stop();
+        _tray?.Dispose();
         StopHost();
+        _singleInstance?.Dispose();
         _serilog?.Dispose();
         base.OnExit(e);
     }

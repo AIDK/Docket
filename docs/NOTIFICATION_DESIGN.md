@@ -1,20 +1,19 @@
 # Notification design
 
 ## Toasts for an unpackaged WPF app
-Windows toasts require an **AppUserModelID (AUMID)** identity. An unpackaged desktop app gets one by:
-1. Setting an explicit AUMID in the process (`SetCurrentProcessExplicitAppUserModelID`), e.g. `Docket.App`.
-2. Having a **Start Menu shortcut** with the same AUMID (and, for activation, a registered COM activator CLSID). The installer (or first run) creates `%AppData%\Microsoft\Windows\Start Menu\Programs\Docket.lnk`.
-3. Using the Windows notifications library (`Microsoft.Toolkit.Uwp.Notifications` / `CommunityToolkit.WinUI.Notifications`; verify current package) which wires the COM activator for unpackaged apps.
-
-Without the shortcut, toasts silently fail or show under the wrong name. **Dev runs from `dotnet run` need the shortcut created first**; M6 includes a helper for this. MSIX would simplify identity but is not planned (ADR-001).
+Windows toasts need an **AppUserModelID (AUMID)**. Docket (M6):
+1. Sets an explicit AUMID in the process (`SetCurrentProcessExplicitAppUserModelID("Docket.App")`) before any window or toast exists.
+2. Uses `CommunityToolkit.WinUI.Notifications` (`ToastNotificationManagerCompat`), which for an unpackaged app writes `HKCU\Software\Classes\AppUserModelId\Docket.App` (display name and icon) and registers a COM activator (`HKCU\Software\Classes\CLSID\{...}\LocalServer32` = `Docket.exe -ToastActivated`) the first time it is used. **No Start Menu shortcut is created**; the earlier design called for one, but the library's registration makes it unnecessary (decided M6; if a Windows version proves otherwise, a shortcut helper is the fallback).
+3. Subscribes to `OnActivated` as early as possible in startup, because that is what registers the activator.
+The display name comes from the assembly's product name (`Docket`); the icon is the program's own icon (a placeholder until the branding pass).
 
 ## Content
-Title: supplier (fallback sender). Body: email subject, due date, reminder type ("Due today", "Due in 3 days", "Overdue by 2 days"). Actions: **Open Docket** (foreground activation), **Mark as paid**, **Snooze** (selection: 1 hour / tomorrow / next business day). Attributes limited, no body text or amounts in toasts (privacy on lock screen).
+Title: supplier (fallback sender). Body: email subject, due date, reminder type ("Due today", "Due in 3 days", "Overdue by 2 days"). Actions: **Open Docket** (foreground activation; clicking the toast itself does the same), **Mark as paid**, **Snooze** with a drop-down (tomorrow / 3 days / 1 week, the same choices as in the app; the design's 1 hour and next business day were dropped to match the app). A summary toast (4 or more at once) has only Open Docket. A toast for a reminder replaces an earlier toast for the same reminder (same tag) instead of stacking one per day. Attributes limited, no body text or amounts in toasts (privacy on lock screen).
 
 ## Activation when the app is not in the foreground or not running
 - Running (tray): activation callback → handled in-process (command to repository) without showing the window for Paid/Snooze.
 - Not running: the COM activator launches Docket with an activation argument; single-instance logic handles it, performs the action, and exits to tray.
-- Failure handling: action errors write `NotificationHistory.Status=Failed` and surface on next window open.
+- Failure handling (changed in M6): a failed Mark as paid / Snooze is logged in full and shown as a small "Docket could not do that. Open Docket to try again." toast (the history row records the delivery of the notification, not what the person did with it). A reminder that is already paid or archived is ignored silently.
 
 ## When to notify
 `ReminderBackgroundService` (see ADR-003) evaluates every N seconds (default 60 s):

@@ -27,27 +27,40 @@ public sealed class NotificationEngine(
     private const int SqliteUniqueViolation = 2067; // SQLITE_CONSTRAINT_UNIQUE
 
     /// <summary>
-    /// Deletes history rows left in Pending by a crash or exit between recording and delivering, so their slots are planned again
-    /// and the notification is delivered rather than lost (a rare duplicate is better than a missed payment notice). Call once at
+    /// Clears history rows that must not block their slot, so those slots are planned again at the next pass. Call once at
     /// startup, before the first pass, while nothing else can be delivering. Returns how many rows were removed.
+    /// <list type="bullet">
+    /// <item><description><b>Pending</b>: left by a crash or exit between recording and delivering. Delivering again risks a rare
+    /// duplicate; not delivering risks a missed payment notice, which is worse.</description></item>
+    /// <item><description><b>Failed</b>: retried once per start of Docket, never within a run, so a notification channel that
+    /// keeps failing cannot repeat every minute. The planner only ever offers the latest due slot, so an old failure is not
+    /// resent late.</description></item>
+    /// <item><description><b>Skipped by the stand-in sink</b> (M5, before toasts existed): nothing was shown, so the slot is
+    /// owed. Only that sink's own rows are removed, identified by its reason text.</description></item>
+    /// </list>
     /// </summary>
-    public async Task<int> RecoverInterruptedAsync(CancellationToken cancellationToken)
+    public async Task<int> RecoverAtStartupAsync(CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-        var stuck = await db.NotificationHistory.Where(h => h.Status == NotificationStatus.Pending).ToListAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var row in stuck)
+        var rows = await db.NotificationHistory
+            .Where(h => h.Status == NotificationStatus.Pending
+                || h.Status == NotificationStatus.Failed
+                || (h.Status == NotificationStatus.Skipped && h.ErrorMessage == LoggingNotificationSink.SkipReason))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var row in rows)
         {
-            logger.LogWarning("Notification {HistoryId} for reminder {ReminderId} ({Type}) was interrupted before delivery; it will be planned again.",
-                row.Id, row.PaymentReminderId, row.NotificationType);
+            logger.LogWarning(
+                "Notification {HistoryId} for reminder {ReminderId} ({Type}) was left {Status} ({Error}); it will be planned again.",
+                row.Id, row.PaymentReminderId, row.NotificationType, row.Status, row.ErrorMessage);
         }
 
-        if (stuck.Count > 0)
+        if (rows.Count > 0)
         {
-            db.NotificationHistory.RemoveRange(stuck);
+            db.NotificationHistory.RemoveRange(rows);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        return stuck.Count;
+        return rows.Count;
     }
 
     /// <summary>Runs one pass. Returns how many notifications were recorded and handed to the sink.</summary>

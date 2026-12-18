@@ -39,8 +39,9 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ReminderChangeNotifier>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
-        services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // replaced by the toast channel in M6
+        services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // the desktop app replaces it with the toast channel
         services.AddSingleton<NotificationEngine>();
+        services.AddSingleton<NotificationActionHandler>();
         services.AddHostedService<ReminderBackgroundService>(); // needs an IWakeSignal from the host application
         return services;
     }

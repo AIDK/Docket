@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Docket.Core.Reminders;
 using Docket.Desktop.Navigation;
+using Docket.Desktop.Notifications;
 using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
@@ -13,6 +14,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private readonly List<NavigationItemViewModel> _all;
     private readonly IReminderService _reminders;
     private readonly AppShutdown _shutdown;
+    private readonly IAppLifecycle _lifecycle;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current; // created on the UI thread
     private readonly TimeProvider _clock;
@@ -21,8 +23,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private int _countRequest; // only the newest count query may update the menu
 
     public MainViewModel(
-        INavigationService navigation, IReminderService reminders, ReminderChangeNotifier changes, AppShutdown shutdown, TimeProvider clock, ILogger<MainViewModel> logger)
+        INavigationService navigation, IReminderService reminders, ReminderChangeNotifier changes, AppShutdown shutdown, TimeProvider clock,
+        NotificationChannelStatus notifications, IAppLifecycle lifecycle, ILogger<MainViewModel> logger)
     {
+        Notifications = notifications;
+        _lifecycle = lifecycle;
         _navigation = navigation;
         _reminders = reminders;
         _shutdown = shutdown;
@@ -46,6 +51,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
             RunOnUiThread(() => _ = RefreshCountsAsync());
         };
     }
+
+    /// <summary>Whether Windows will show Docket's notifications, for the line at the bottom of the menu.</summary>
+    public NotificationChannelStatus Notifications { get; }
 
     public IReadOnlyList<NavigationItemViewModel> MainItems { get; }
     public IReadOnlyList<NavigationItemViewModel> SettingsItems { get; }
@@ -120,6 +128,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
             _logger.LogError(ex, "Refreshing the menu counts failed.");
         }
     }
+
+    [RelayCommand]
+    private void MinimiseToTray() => _lifecycle.MinimiseToTray();
 
     [RelayCommand]
     private Task NavigateAsync(NavigationItemViewModel? item)

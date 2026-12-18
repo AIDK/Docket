@@ -1,6 +1,6 @@
 # ADR-003: Background processing, notifications and startup
 
-Status: **Accepted** (M5 implemented the processing; Task Scheduler startup, tray and toasts follow in M6)
+Status: **Accepted** (M5 implemented the processing; M6 implemented toasts, tray, single instance and Task Scheduler startup)
 
 ## Decision
 - `ReminderBackgroundService : BackgroundService` hosted inside the desktop app via the generic host. No Windows Service (cannot show interactive toasts in the user session).
@@ -25,3 +25,13 @@ Per-reminder timers (lost on restart, DST bugs); Windows scheduled toasts (hard 
 - Rows left Pending by a crash are deleted at the next startup so the slot is planned and delivered again (a rare duplicate rather than a lost notice). Failed and Skipped rows still block their slot. **M6 must delete Skipped rows (written by the M5 stand-in) when the toast sink is installed, and decide a retry policy for Failed rows.**
 - The loop runs on the thread pool, never on the UI thread. Shutdown waits up to 5 s on the UI thread in `OnExit` (process is ending).
 - `NotificationType.DueToday` (added 2026-12-18, user decision): one notification on the due date when it is not also the reminder date.
+
+## Implementation notes (M6)
+- **Startup task:** `TaskSchedulerStartupRegistration` drives the built-in `schtasks.exe` (`/Create /XML /F`, `/Delete /F`, `/Query`) with a generated definition: logon trigger for this user only with a 10 s delay (the taskbar must exist before the tray icon is added), principal = this user, `InteractiveToken`, `LeastPrivilege` (never elevated), no execution time limit, runs on battery, `IgnoreNew`. Task name `Docket`. `--minimised` is passed only when "Start in the tray" is ticked. Chosen over the TaskScheduler NuGet package to avoid a dependency; the HKCU `Run` key stays the fallback if a policy forbids the task (not built).
+- **Only the Save button changes the task.** Nothing at startup creates, rewrites or deletes it (found in review: a screenshot run or a debug build would otherwise overwrite the real task, which is global to the user). The Settings page reads the task's existence from Windows each time it opens.
+- **Tray:** closing the window hides it; the process ends only through tray Exit, Windows sign-out/shutdown (`SessionEnding`), or a failed start (`ShutdownMode.OnExplicitShutdown`). `OnExit` stops the host as in M5.
+- **Single instance:** per data folder (hash of the full path): a named mutex (`Local\`) plus a named auto-reset event. A hidden start (`--minimised`, or started by a toast click) never signals the first instance.
+- **Toast activation:** see NOTIFICATION_DESIGN.md. A button pressed while Docket is still starting waits for startup to finish (`MarkReady`).
+- **Retry policy for Failed deliveries (decided in M6):** retried once per start of Docket, never within a run. At startup `RecoverAtStartupAsync` deletes `Pending` rows (interrupted), `Failed` rows, and the M5 stand-in's `Skipped` rows (identified by their reason text), so those slots are planned and delivered again. Rationale: a transient failure (for example notifications turned off for a while) is recovered at the next start, while a channel that always fails cannot repeat every minute. A toast that actually showed but whose outcome could not be saved can repeat once after a restart (accepted). **Known limitation:** because Docket is a long-running tray app, a slot that failed (for example Windows notifications were turned off at the notification time) is not retried until the next start of Docket, even if notifications are turned back on an hour later. Accepted for v1 (no attempt counter or timestamp exists on the history row to rate-limit a within-run retry); revisit if it bites.
+- **"Start with Windows" on the Settings page** means "a task named Docket exists". It does not check that the task points at this copy of Docket.exe; after moving or reinstalling Docket, untick it and Save, then tick it and Save again (enabling always replaces the task).
+

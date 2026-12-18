@@ -19,6 +19,15 @@
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0"
                    Text="After this many days overdue, Docket asks whether you still need to pay the reminder." />
 
+        <TextBlock Text="STARTING DOCKET" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
+        <CheckBox Content="Start Docket when I sign in to Windows" IsChecked="{Binding StartWithWindows}"
+                  AutomationProperties.Name="Start Docket when I sign in to Windows" />
+        <CheckBox Content="Start in the tray, without opening the window" IsChecked="{Binding StartMinimised}"
+                  IsEnabled="{Binding StartWithWindows}" Margin="0,8,0,0"
+                  AutomationProperties.Name="Start in the tray, without opening the window" />
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0"
+                   Text="Reminders only appear while Docket is running. Closing the window keeps it running in the tray; use Exit in the tray menu to stop it." />
+
         <TextBlock Text="DATA FOLDER" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
         <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource FieldTextBox}"
                  AutomationProperties.Name="Data folder" />

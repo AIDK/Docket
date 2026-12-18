@@ -67,8 +67,48 @@
                 <TextBlock Text="Docket" Style="{StaticResource WordmarkText}" Margin="0,6,0,0" />
             </StackPanel>
 
-            <ItemsControl DockPanel.Dock="Bottom" Margin="0,0,0,16" Focusable="False"
-                          ItemsSource="{Binding SettingsItems}" ItemTemplate="{StaticResource NavEntryTemplate}" />
+            <!-- Bottom of the menu: Settings, then the background status. The text comes from Windows (notifications on or off). -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,16">
+                <ItemsControl Focusable="False" ItemsSource="{Binding SettingsItems}" ItemTemplate="{StaticResource NavEntryTemplate}" />
+                <!-- Quiet status: small grey text with a teal dot, and a text link to minimise. -->
+                <StackPanel Margin="38,18,16,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource TealBrush}" />
+                        <TextBlock Text="Running in background" Style="{StaticResource CaptionText}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Notifications.Text}" Margin="16,1,0,0" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Notifications.IsWarning}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource OverdueBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Command="{Binding MinimiseToTrayCommand}" Margin="16,6,0,0" HorizontalAlignment="Left" Cursor="Hand"
+                            AutomationProperties.Name="Minimise to tray">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <StackPanel Orientation="Horizontal" Background="Transparent">
+                                    <TextBlock Text="&#x2193;" Margin="0,0,6,0" Foreground="{DynamicResource TealBrush}" FontSize="12.5" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="Label" Text="Minimise to tray" Foreground="{DynamicResource TealBrush}" FontSize="12.5" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Label" Property="TextDecorations" Value="Underline" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Label" Property="TextDecorations" Value="Underline" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>

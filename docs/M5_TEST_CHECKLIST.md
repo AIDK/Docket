@@ -16,3 +16,6 @@ There are no toasts yet (M6), so M5 is checked through the log (`Logs\docket-<da
 | 10 | Mark a reminder paid or archive it before its notification time. | It is never notified. |
 | 11 | Close Docket from the window with the check running (hard to time) and look at the log. | "Reminder background service stopped." The window closes within a few seconds. |
 | 12 | Search the log for text from an email body, recipient addresses or attachment contents. | None present. Subject and sender appear. |
+
+## Status (2026-12-18)
+The user ran rows 1-4, 5, 10, 11 and 12 as log checks, plus a clock-change wake, and they passed. **Skipped by the user, so not run on Windows:** row 7 (sleep and wake; their PC cannot sleep), row 8's time-zone half, the due-today notification (needs a clock change) and row 9 (digest of 4 or more). These rules are covered by the automated tests only. Toasts now exist (M6); see `M6_TEST_CHECKLIST.md`.
