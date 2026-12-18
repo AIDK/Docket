@@ -1,0 +1,38 @@
+<UserControl x:Class="Docket.Desktop.Views.RegistrationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}" IsEnabled="{Binding CanEdit}">
+        <StackPanel>
+            <TextBlock Text="Register this email" Style="{StaticResource HeadingText}" />
+
+            <TextBlock Text="FROM THE EMAIL" Style="{StaticResource LabelText}" Margin="0,16,0,6" />
+            <Border Style="{StaticResource EmailInfoBlock}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Subject}" Style="{StaticResource HeadingText}" FontSize="17" />
+                    <TextBlock Style="{StaticResource BodyText}" Margin="0,4,0,0">
+                        <Run Text="From" /> <Run Text="{Binding Sender, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource BodyText}" Margin="0,2,0,0">
+                        <Run Text="Received" /> <Run Text="{Binding Received, Mode=OneWay}" />
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Attachments}" Margin="0,8,0,0" Focusable="False"
+                                  Visibility="{Binding HasAttachments, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="YOUR REMINDER" Style="{StaticResource LabelText}" Margin="0,24,0,10" />
+            <ContentControl Content="{Binding Form}" IsTabStop="False" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button Content="Save reminder" IsDefault="True" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button Content="Skip this email" Command="{Binding SkipCommand}" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

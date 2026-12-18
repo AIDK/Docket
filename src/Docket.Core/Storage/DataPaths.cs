@@ -19,6 +19,8 @@ public sealed class DataPaths
     public string EmailsDirectory => Path.Combine(Root, "Emails");
     /// <summary>Emails being imported. Same volume as <see cref="EmailsDirectory"/> so the final move is a rename.</summary>
     public string StagingDirectory => Path.Combine(Root, "Staging");
+    /// <summary>Where stored email folders that no reminder owns are moved to at startup (never deleted automatically). Created on demand.</summary>
+    public string OrphanedDirectory => Path.Combine(Root, "Orphaned");
     public string BackupsDirectory => Path.Combine(Root, "Backups");
     public string LogsDirectory => Path.Combine(Root, "Logs");
 

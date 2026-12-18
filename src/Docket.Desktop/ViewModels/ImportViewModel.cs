@@ -1,60 +1,109 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Entities;
 using Docket.Core.Import;
+using Docket.Core.Settings;
+using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
 namespace Docket.Desktop.ViewModels;
 
 /// <summary>
-/// M3 preview of the import: drop emails, see what was read. Registering (due date, reminder) arrives with the
-/// registration screen in M4, which will call <see cref="IEmailImportService.CommitAsync"/>.
+/// Drop emails, then register them one at a time: each ready email gets a registration form (due date, reminder), and
+/// saving it calls <see cref="IEmailImportService.CommitAsync"/>. Duplicates and failures are listed with their reason.
 /// </summary>
 public partial class ImportViewModel : PageViewModel
 {
     private readonly IEmailImportService _import;
+    private readonly ISettingsService _settings;
+    private readonly TimeProvider _clock;
     private readonly ILogger<ImportViewModel> _logger;
+    private readonly CancellationToken _shutdown;
 
-    public ImportViewModel(IEmailImportService import, ILogger<ImportViewModel> logger)
+    public ImportViewModel(IEmailImportService import, ISettingsService settings, TimeProvider clock, AppShutdown shutdown, ILogger<ImportViewModel> logger)
     {
         _import = import;
+        _settings = settings;
+        _clock = clock;
         _logger = logger;
+        _shutdown = shutdown.Token;
     }
 
     public override string Title => "Import email";
 
     public ObservableCollection<ImportResultViewModel> Results { get; } = [];
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasResults))]
-    [NotifyPropertyChangedFor(nameof(ShowEmptyHint))]
-    [NotifyPropertyChangedFor(nameof(CanAcceptDrop))]
-    private bool _isBusy;
+    // Several operations can overlap (reading a drop while the person clicks Skip), so "busy" is a count, not a flag:
+    // one operation finishing must not clear the busy state of another that is still running.
+    private int _operations;
+
+    public bool IsBusy => _operations > 0;
+
+    private void BeginOperation()
+    {
+        _operations++;
+        NotifyBusyChanged();
+    }
+
+    private void EndOperation()
+    {
+        _operations--;
+        NotifyBusyChanged();
+    }
+
+    private void NotifyBusyChanged()
+    {
+        OnPropertyChanged(nameof(IsBusy));
+        OnPropertyChanged(nameof(HasResults));
+        OnPropertyChanged(nameof(ShowEmptyHint));
+        OnPropertyChanged(nameof(CanAcceptDrop));
+    }
 
     [ObservableProperty]
     private string _summary = string.Empty;
 
+    /// <summary>The form for the email being registered now, or null when none is waiting.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAcceptDrop))]
+    private RegistrationViewModel? _registration;
+
     public bool HasResults => Results.Count > 0;
     public bool ShowEmptyHint => !IsBusy && Results.Count == 0;
 
-    /// <summary>True while a drop is being read; the view refuses further drops until it is done.</summary>
-    public bool CanAcceptDrop => !IsBusy;
+    /// <summary>False while a drop is being read or a registration is being saved; the view refuses further drops until it is done.</summary>
+    public bool CanAcceptDrop => !IsBusy && Registration is not { IsSaving: true };
+
+    partial void OnRegistrationChanged(RegistrationViewModel? oldValue, RegistrationViewModel? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.PropertyChanged -= OnRegistrationPropertyChanged;
+        if (newValue is not null)
+            newValue.PropertyChanged += OnRegistrationPropertyChanged;
+    }
+
+    private void OnRegistrationPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RegistrationViewModel.IsSaving))
+            OnPropertyChanged(nameof(CanAcceptDrop));
+    }
 
     /// <summary>
     /// Called from the Drop event. The first thing it does is start <see cref="IEmailImportService.PrepareAsync"/>, which
     /// copies the bytes before its first await: the data object belongs to Outlook and is only valid during the drop.
-    /// A drop that arrives while another is being read is ignored.
+    /// A drop that arrives while another is being read or saved is ignored. Emails still waiting for registration stay in
+    /// the queue; the new ones are added behind them.
     /// </summary>
     public async Task HandleDropAsync(DroppedData dropData)
     {
-        if (IsBusy)
+        if (!CanAcceptDrop)
             return;
 
-        IsBusy = true;
-        var previous = StagedItems();
+        BeginOperation();
         try
         {
-            var prepare = _import.PrepareAsync(dropData); // synchronous part runs here, on the UI thread
+            var prepare = _import.PrepareAsync(dropData, _shutdown); // synchronous part runs here, on the UI thread
             Summary = "Reading email…";
 
             IReadOnlyList<ImportItemResult> results;
@@ -64,42 +113,149 @@ public partial class ImportViewModel : PageViewModel
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Import failed; {Staged} email(s) from the previous drop were on screen.", previous.Count);
+                _logger.LogError(ex, "Import failed; {Waiting} email(s) were waiting for registration.", StagedItems().Count);
                 results = [ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
                     "Something unexpected went wrong while importing. Details were written to the log."))];
             }
 
-            // Whatever was staged by the previous drop leaves the list now, so its folders must go too.
-            await DiscardAsync(previous);
-            ShowResults(results);
+            AddResults(results);
+            await StartNextRegistrationAsync();
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException)
         {
-            _logger.LogError(ex, "Reading the drop failed; {Staged} email(s) from the previous drop were on screen.", previous.Count);
-            await DiscardAsync(previous);
-            ShowResults([ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
+            // The application is closing.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Reading the drop failed; {Waiting} email(s) were waiting for registration.", StagedItems().Count);
+            AddResults([ImportItemResult.Failed("(dropped item)", new ImportFailure(ImportErrorKind.Unexpected,
                 "Something unexpected went wrong while reading the dropped email. Details were written to the log."))]);
         }
         finally
         {
-            IsBusy = false;
+            EndOperation();
         }
     }
 
     [RelayCommand]
     private async Task ClearAsync()
     {
-        if (IsBusy)
+        if (IsBusy || Registration is { IsSaving: true })
             return;
 
-        await DiscardAsync(StagedItems());
+        // Everything still waiting is abandoned, so its staged copies go too.
+        var waiting = StagedItems();
+        Registration = null;
         Results.Clear();
         Summary = string.Empty;
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(ShowEmptyHint));
+        await DiscardAsync(waiting);
     }
 
-    private List<StagedEmail> StagedItems() => Results.Select(r => r.Result.Staged).OfType<StagedEmail>().ToList();
+    /// <summary>Shows the form for the first email that is ready and not yet dealt with, unless one is already showing.</summary>
+    private async Task StartNextRegistrationAsync()
+    {
+        if (Registration is not null)
+        {
+            UpdateSummary();
+            return;
+        }
+
+        var next = Results.FirstOrDefault(r => r.Outcome == ImportOutcome.Ready);
+        if (next?.Result.Staged is not { } staged)
+        {
+            UpdateSummary();
+            return;
+        }
+
+        var preference = ReminderPreference.OnDueDate;
+        try
+        {
+            preference = (await _settings.GetAsync(_shutdown)).DefaultReminderPreference;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The form still works with the built-in default; do not strand the staged email over a settings read.
+            _logger.LogWarning(ex, "Reading the default reminder preference failed; using \"on the due date\".");
+        }
+
+        // Another operation may have shown a form while the settings were being read.
+        if (Registration is not null)
+        {
+            UpdateSummary();
+            return;
+        }
+
+        var form = new RegistrationViewModel(staged, staged.Email.SenderName, preference, _import, _clock, _logger, _shutdown);
+        form.Finished += OnRegistrationFinished;
+        Registration = form;
+        UpdateSummary();
+    }
+
+    // async void is the event-handler shape; everything inside is guarded so nothing can escape unobserved.
+    private async void OnRegistrationFinished(object? sender, RegistrationOutcome outcome)
+    {
+        if (sender is not RegistrationViewModel form)
+            return;
+
+        BeginOperation(); // no drop may start while this moves on
+        try
+        {
+            form.Finished -= OnRegistrationFinished;
+            Registration = null;
+
+            var item = Results.FirstOrDefault(r => ReferenceEquals(r.Result.Staged, form.Staged));
+            switch (outcome)
+            {
+                case RegistrationOutcome.Saved:
+                    item?.MarkRegistered();
+                    break;
+                case RegistrationOutcome.Duplicate:
+                    item?.MarkDuplicate(form.DuplicateMessage ?? "Already registered.");
+                    await DiscardAsync([form.Staged]);
+                    break;
+                default:
+                    item?.MarkSkipped(); // before the discard, so nothing can pick the email up again
+                    await DiscardAsync([form.Staged]);
+                    break;
+            }
+
+            await StartNextRegistrationAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // The application is closing.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Moving on after registration of import {ImportId} failed.", form.Staged.Id);
+            UpdateSummary();
+        }
+        finally
+        {
+            EndOperation();
+        }
+    }
+
+    private void UpdateSummary()
+    {
+        var waiting = Results.Count(r => r.Outcome == ImportOutcome.Ready);
+        var registered = Results.Count(r => r.Outcome == ImportOutcome.Registered);
+        Summary = (waiting, registered) switch
+        {
+            (0, 0) when Results.Count == 0 => string.Empty,
+            (0, 0) => "Nothing to register.",
+            (0, 1) => "1 reminder registered.",
+            (0, _) => $"{registered} reminders registered.",
+            (1, _) => "Register this email below.",
+            _ => $"{waiting} emails to register. Register them one at a time below.",
+        };
+    }
+
+    /// <summary>Emails that are still waiting in the staging folder: ready, and not yet registered or skipped.</summary>
+    private List<StagedEmail> StagedItems()
+        => Results.Where(r => r.Outcome == ImportOutcome.Ready).Select(r => r.Result.Staged).OfType<StagedEmail>().ToList();
 
     private async Task DiscardAsync(IEnumerable<StagedEmail> staged)
     {
@@ -107,7 +263,7 @@ public partial class ImportViewModel : PageViewModel
         {
             try
             {
-                await _import.DiscardAsync(item);
+                await _import.DiscardAsync(item, _shutdown);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -116,18 +272,16 @@ public partial class ImportViewModel : PageViewModel
         }
     }
 
-    private void ShowResults(IReadOnlyList<ImportItemResult> results)
+    /// <summary>Drops the entries that are finished (registered, skipped, duplicate, failed), keeps the ones still waiting, and adds the new ones behind them.</summary>
+    private void AddResults(IReadOnlyList<ImportItemResult> results)
     {
-        Results.Clear();
+        foreach (var finished in Results.Where(r => r.Outcome != ImportOutcome.Ready).ToList())
+            Results.Remove(finished);
+
         foreach (var result in results)
             Results.Add(new ImportResultViewModel(result));
 
-        var ready = results.Count(r => r.IsReady);
-        Summary = results.Count switch
-        {
-            1 when ready == 1 => "1 email read.",
-            _ => $"{ready} of {results.Count} emails read.",
-        };
+        UpdateSummary();
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(ShowEmptyHint));
     }

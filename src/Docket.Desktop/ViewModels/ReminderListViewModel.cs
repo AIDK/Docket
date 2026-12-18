@@ -1,0 +1,203 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Reminders;
+using Microsoft.Extensions.Logging;
+
+namespace Docket.Desktop.ViewModels;
+
+/// <summary>A list of reminders (Due Today, Upcoming, Overdue, All, Paid or Archive). Opening a row shows its detail in place of the list.</summary>
+public partial class ReminderListViewModel : PageViewModel
+{
+    private readonly ReminderView _view;
+    private readonly ReminderPageServices _services;
+    private readonly ILogger<ReminderListViewModel> _logger;
+    private IReadOnlyList<ReminderRowViewModel> _selection = [];
+    private int _loadCounter; // only the newest load may fill the list
+    private bool _isWorking; // a double-click must not run the same action twice
+
+    public ReminderListViewModel(ReminderView view, string title, string subtitle, string emptyText, ReminderPageServices services)
+    {
+        _view = view;
+        Title = title;
+        Subtitle = subtitle;
+        EmptyText = emptyText;
+        _services = services;
+        _logger = services.LoggerFactory.CreateLogger<ReminderListViewModel>();
+    }
+
+    public override string Title { get; }
+    public string Subtitle { get; }
+    public string EmptyText { get; }
+
+    public ObservableCollection<ReminderRowViewModel> Items { get; } = [];
+
+    /// <summary>Archived reminders cannot be archived again.</summary>
+    public bool CanArchive => _view != ReminderView.Archive;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(CountText))]
+    private bool _isLoaded;
+
+    [ObservableProperty]
+    private ReminderDetailViewModel? _detail;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    private string _message = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private string _errorMessage = string.Empty;
+
+    public bool HasMessage => Message.Length > 0;
+    public bool HasError => ErrorMessage.Length > 0;
+    public bool IsEmpty => IsLoaded && !HasError && Items.Count == 0;
+
+    public string CountText => Items.Count switch
+    {
+        0 => string.Empty,
+        1 => "1 reminder · Double-click a row to open it",
+        _ => $"{Items.Count} reminders · Double-click a row to open it",
+    };
+
+    public override Task OnNavigatedToAsync(CancellationToken cancellationToken) => LoadAsync(cancellationToken);
+
+    /// <summary>Called by the view when the selection in the table changes (a view-only concern: DataGrid.SelectedItems cannot be bound).</summary>
+    public void SetSelection(IReadOnlyList<ReminderRowViewModel> rows)
+    {
+        _selection = rows;
+        ArchiveSelectedCommand.NotifyCanExecuteChanged();
+        OpenSelectedCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task LoadAsync(CancellationToken navigation = default)
+    {
+        // Stops with the application, or earlier when a newer navigation supersedes this one.
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(navigation, _services.Shutdown.Token);
+        var cancellationToken = linked.Token;
+        var request = ++_loadCounter;
+        try
+        {
+            var reminders = await _services.Reminders.ListAsync(_view, cancellationToken);
+            if (request != _loadCounter)
+                return; // a newer load started meanwhile; its result is the current one
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone).DateTime);
+            Items.Clear();
+            foreach (var reminder in reminders)
+                Items.Add(new ReminderRowViewModel(reminder, today));
+            ErrorMessage = string.Empty;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Loading the {View} list failed.", _view);
+            if (request != _loadCounter)
+                return; // a newer load owns the screen now
+            ErrorMessage = "The reminders could not be loaded. Details were written to the log.";
+        }
+        finally
+        {
+            // A cancelled load has shown nothing, so it must not make the page claim the list is empty.
+            if (request == _loadCounter && !cancellationToken.IsCancellationRequested)
+            {
+                IsLoaded = true;
+                OnPropertyChanged(nameof(CountText));
+                OnPropertyChanged(nameof(IsEmpty));
+            }
+        }
+    }
+
+    [RelayCommand]
+    private Task OpenAsync(ReminderRowViewModel? row) => row is null ? Task.CompletedTask : OpenDetailAsync(row.Id);
+
+    [RelayCommand(CanExecute = nameof(CanOpenSelected))]
+    private Task OpenSelectedAsync() => OpenDetailAsync(_selection[0].Id);
+
+    private bool CanOpenSelected() => _selection.Count == 1;
+
+    [RelayCommand(CanExecute = nameof(CanArchiveSelected))]
+    private async Task ArchiveSelectedAsync()
+    {
+        if (_isWorking)
+            return;
+
+        _isWorking = true;
+        Message = string.Empty;
+        var ids = _selection.Select(r => r.Id).ToList();
+        try
+        {
+            var count = await _services.Reminders.ArchiveAsync(ids, _services.Shutdown.Token);
+            Message = count == 1 ? "1 reminder archived." : $"{count} reminders archived.";
+            ErrorMessage = string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            // The application is closing.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Archiving {Count} reminder(s) failed.", ids.Count);
+            ErrorMessage = "The reminders could not be archived. Details were written to the log.";
+        }
+        finally
+        {
+            _isWorking = false;
+        }
+
+        await LoadAsync();
+    }
+
+    private bool CanArchiveSelected() => CanArchive && _selection.Count > 0;
+
+    private async Task OpenDetailAsync(Guid id)
+    {
+        if (_isWorking || Detail is not null)
+            return;
+
+        _isWorking = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            var detail = new ReminderDetailViewModel(id, _services);
+            if (!await detail.LoadAsync())
+            {
+                Message = "That reminder no longer exists.";
+                await LoadAsync();
+                return;
+            }
+
+            detail.Closed += OnDetailClosed;
+            Message = string.Empty;
+            Detail = detail;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening reminder {ReminderId} failed.", id);
+            ErrorMessage = "The reminder could not be opened. Details were written to the log.";
+        }
+        finally
+        {
+            _isWorking = false;
+        }
+    }
+
+    // async void is the event-handler shape; LoadAsync catches its own errors.
+    private async void OnDetailClosed(object? sender, string? message)
+    {
+        if (sender is ReminderDetailViewModel detail)
+            detail.Closed -= OnDetailClosed;
+
+        Detail = null;
+        Message = message ?? string.Empty;
+        try
+        {
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // The application is closing.
+        }
+    }
+}

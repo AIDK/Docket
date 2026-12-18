@@ -19,6 +19,11 @@
     <Color x:Key="OverdueColor">#C8282E</Color>
     <Color x:Key="DueTodayColor">#A85400</Color>
     <Color x:Key="PaidColor">#0B6E55</Color>
+    <!-- Pale backgrounds for status pills; the matching status colour is the text on them. -->
+    <Color x:Key="OverdueTintColor">#FBE4E5</Color>
+    <Color x:Key="DueTodayTintColor">#FCEBD6</Color>
+    <Color x:Key="PaidTintColor">#DDF3EA</Color>
+    <Color x:Key="ArchivedTintColor">#EDF0F2</Color>
 
     <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
@@ -36,6 +41,10 @@
     <SolidColorBrush x:Key="DueTodayBrush" Color="{StaticResource DueTodayColor}" />
     <SolidColorBrush x:Key="PaidBrush" Color="{StaticResource PaidColor}" />
     <SolidColorBrush x:Key="ArchivedBrush" Color="{StaticResource LabelColor}" />
+    <SolidColorBrush x:Key="OverdueTintBrush" Color="{StaticResource OverdueTintColor}" />
+    <SolidColorBrush x:Key="DueTodayTintBrush" Color="{StaticResource DueTodayTintColor}" />
+    <SolidColorBrush x:Key="PaidTintBrush" Color="{StaticResource PaidTintColor}" />
+    <SolidColorBrush x:Key="ArchivedTintBrush" Color="{StaticResource ArchivedTintColor}" />
 
     <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource SidebarTopColor}" Offset="0" />

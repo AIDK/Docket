@@ -15,12 +15,26 @@
                 <ResourceDictionary Source="Themes/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
             <!-- View-model-first navigation: each page view model gets its view here. -->
             <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}">
                 <views:PlaceholderPageView />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:ImportViewModel}">
                 <views:ImportView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReminderListViewModel}">
+                <views:ReminderListView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReminderDetailViewModel}">
+                <views:ReminderDetailView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RegistrationViewModel}">
+                <views:RegistrationView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReminderFormViewModel}">
+                <views:ReminderFormView />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
                 <views:SettingsView />

@@ -18,6 +18,7 @@
   - -AllPages clicks each navigation entry (found by its accessible name) and saves shots\page-NN-<name>.png
     (or into -Out when it is a folder name without extension). Nothing is typed or saved in the app. The Settings
     capture shows the temp Data folder, which proves the isolation.
+  - -SeedFrom <folder> copies a prepared data root (Data\Database\reminders.db) into the temp folder first, so the screens show sample reminders instead of empty lists. Fake data only.
   - DPI is the system DPI (reported in the output). To test other DPI, change Windows display scaling.
 #>
 param(
@@ -28,6 +29,7 @@ param(
   [int]$SettleMs = 1500,
   [switch]$NoBuild,
   [switch]$AllPages,
+  [string]$SeedFrom = '',
   [string]$Configuration = 'Debug'
 )
 $ErrorActionPreference = 'Stop'
@@ -92,6 +94,11 @@ $psi.UseShellExecute = $false
 if (Get-Process -Name Docket -ErrorAction SilentlyContinue) { throw "Docket is already running; close it first so the capture cannot touch its data." }
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("docket-shot-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $tmp | Out-Null
+if ($SeedFrom) {
+  # Sample data: copy a prepared folder (it holds Data\Database\reminders.db) into the temp root before the app starts.
+  if (-not (Test-Path $SeedFrom)) { throw "SeedFrom folder not found: $SeedFrom" }
+  Copy-Item (Join-Path (Resolve-Path $SeedFrom) '*') $tmp -Recurse -Force
+}
 $psi.EnvironmentVariables['DOCKET_ROOT'] = $tmp
 $p = [Diagnostics.Process]::Start($psi)
 try {
