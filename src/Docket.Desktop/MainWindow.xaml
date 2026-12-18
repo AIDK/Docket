@@ -12,6 +12,13 @@
         <conv:ResourceKeyToGeometryConverter x:Key="IconConverter" />
 
         <!-- One navigation entry: icon, title and an optional count in the pill. -->
+        <!-- The default pill fill is the same mint as the selected/hovered menu entry, so here it is white with a mint outline. Overdue and Due Today keep their tints. -->
+        <Style x:Key="NavCountPill" TargetType="Border" BasedOn="{StaticResource StatusPill}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MintStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
         <DataTemplate x:Key="NavItemTemplate">
             <DockPanel>
                 <Path DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center"
@@ -19,7 +26,7 @@
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                       StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       Stretch="None" />
-                <Border DockPanel.Dock="Right" Style="{StaticResource StatusPill}" Tag="{Binding CountKind}"
+                <Border DockPanel.Dock="Right" Style="{StaticResource NavCountPill}" Tag="{Binding CountKind}"
                         Padding="9,1" Margin="8,0,0,0" VerticalAlignment="Center"
                         Visibility="{Binding HasCount, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="{Binding Count}" />

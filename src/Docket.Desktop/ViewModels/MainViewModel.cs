@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Docket.Desktop.ViewModels;
 
-public partial class MainViewModel : ObservableObject
+public partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly INavigationService _navigation;
     private readonly List<NavigationItemViewModel> _all;
@@ -15,14 +15,18 @@ public partial class MainViewModel : ObservableObject
     private readonly AppShutdown _shutdown;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current; // created on the UI thread
+    private readonly TimeProvider _clock;
+    private ITimer? _midnightTimer;
+    private bool _disposed;
     private int _countRequest; // only the newest count query may update the menu
 
     public MainViewModel(
-        INavigationService navigation, IReminderService reminders, ReminderChangeNotifier changes, AppShutdown shutdown, ILogger<MainViewModel> logger)
+        INavigationService navigation, IReminderService reminders, ReminderChangeNotifier changes, AppShutdown shutdown, TimeProvider clock, ILogger<MainViewModel> logger)
     {
         _navigation = navigation;
         _reminders = reminders;
         _shutdown = shutdown;
+        _clock = clock;
         _logger = logger;
 
         // Order follows the approved mockup. Import email stays as a menu entry until the dashboard has its own drop zone.
@@ -39,10 +43,7 @@ public partial class MainViewModel : ObservableObject
         // Changes can come from any thread (an import runs off the UI thread); the update itself happens on the UI thread.
         changes.Changed += (_, _) =>
         {
-            if (_uiContext is null || SynchronizationContext.Current == _uiContext)
-                _ = RefreshCountsAsync();
-            else
-                _uiContext.Post(_ => _ = RefreshCountsAsync(), null);
+            RunOnUiThread(() => _ = RefreshCountsAsync());
         };
     }
 
@@ -55,7 +56,42 @@ public partial class MainViewModel : ObservableObject
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         _ = RefreshCountsAsync(); // the numbers fill in when ready; the first page does not wait for them
+        ScheduleMidnightRefresh();
         await _navigation.NavigateToAsync(PageId.Dashboard, cancellationToken);
+    }
+
+    // Due Today and Overdue depend on the date, so the numbers are re-read just after local midnight even if nothing was clicked.
+    private void ScheduleMidnightRefresh()
+    {
+        if (_disposed)
+            return;
+
+        var now = TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), _clock.LocalTimeZone);
+        var nextMidnight = new DateTimeOffset(now.Date.AddDays(1), _clock.LocalTimeZone.GetUtcOffset(now.Date.AddDays(1)));
+        var wait = nextMidnight - now + TimeSpan.FromSeconds(1);
+        _midnightTimer?.Dispose();
+        _midnightTimer = _clock.CreateTimer(_ => RunOnUiThread(() =>
+        {
+            if (_disposed)
+                return;
+
+            _ = RefreshCountsAsync();
+            ScheduleMidnightRefresh();
+        }), null, wait, Timeout.InfiniteTimeSpan);
+    }
+
+    private void RunOnUiThread(Action action)
+    {
+        if (_uiContext is null)
+            action();
+        else
+            _uiContext.Post(_ => action(), null);
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _midnightTimer?.Dispose();
     }
 
     /// <summary>Re-reads the numbers beside Due Today, Upcoming and Overdue. A failure only leaves the old numbers; it never stops the app.</summary>
