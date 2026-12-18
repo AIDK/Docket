@@ -16,7 +16,7 @@ Docket is a Windows desktop app that turns Outlook emails into payment reminders
 There is no installer and nothing is written outside your own profile. To remove Docket: untick the start-with-Windows setting and save, choose Exit in the tray menu, then delete the exe and (if you want to) the data folder.
 
 ## Where your data is
-By default `%LOCALAPPDATA%\Docket` unless a different folder was configured (Settings shows the exact path):
+By default `%LOCALAPPDATA%\Docket\Data` unless a different folder was configured (Settings shows the exact path):
 - `Database\reminders.db` the reminders
 - `Emails\` the stored emails (`original.msg`) and attachments
 - `Backups\` backups and the pre-update safety copies
