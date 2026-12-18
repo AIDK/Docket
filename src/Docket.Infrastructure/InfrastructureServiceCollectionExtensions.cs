@@ -1,8 +1,10 @@
 using Docket.Core.Import;
+using Docket.Core.Reminders;
 using Docket.Core.Settings;
 using Docket.Core.Storage;
 using Docket.Infrastructure.Import;
 using Docket.Infrastructure.Persistence;
+using Docket.Infrastructure.Reminders;
 using Docket.Infrastructure.Settings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +34,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
+        services.AddSingleton<IReminderService, ReminderService>();
         return services;
     }
 }

@@ -9,7 +9,7 @@ Rule: no milestone starts without the user's approval of the previous one.
 | 1 | Outlook drag-and-drop proof of concept | Completed (2026-12-17, approved by user; GO, see M1_FINDINGS.md. Open items carried to M3: large-email test, fixed-build re-run skipped by user) | all 7 PoC tests pass on user's Classic Outlook; findings documented |
 | 2 | Application foundation | Completed (approved by user 2026-12-17) | solution builds; DI, MVVM, SQLite, migrations, logging, settings, shell + navigation |
 | 3 | Email import and storage | In progress (built and tested on Linux; awaiting manual Outlook test, see M3_TEST_CHECKLIST.md) | validated import; MSG + attachments stored; duplicates detected; errors reported |
-| 4 | Reminder management | Not started | register/edit/paid/reopen/snooze/cancel with Core unit tests |
+| 4 | Reminder management | In progress (built and tested on Linux; awaiting manual Windows/Outlook test, see M4_TEST_CHECKLIST.md) | register/edit/paid/reopen/snooze/archive with Core unit tests |
 | 5 | Background reminder engine | Not started | scheduling, overdue, missed recovery, history, no duplicate notifications (clock-driven tests) |
 | 6 | Toasts, tray and startup | Not started | toast actions, tray, Task Scheduler startup, graceful exit |
 | 7 | Dashboard and refinement | Not started | all views, search/filter/sort, open email/attachments; dashboard per `mockups/mint-dashboard.png` (stat tiles, drop zone, upcoming table, calendar, recent activity, initials badge from the Windows profile); remove the temporary Import email menu entry |
@@ -37,6 +37,13 @@ Built: Core import contracts (`IEmailImportService`, results, errors, duplicate 
 
 ### M4 — Reminder management
 Registration screen, preferences → `ReminderDate`, edit, status transitions, snooze, cancel. Core rules fully unit tested.
+
+### M4 — status
+Built: Core rules (`Docket.Core/Reminders`: computed `EffectiveStatus`, reminder-date resolution, validation, the status transitions, snooze calculator), `ReminderService` (queries per view, edit, mark paid, reopen, snooze, keep, archive/restore, permanent delete of record and stored files), the registration form on the Import page (one email at a time; Save calls `CommitAsync`, Skip discards the staged copy; a new drop queues behind emails still waiting instead of replacing them), and real Due Today / Upcoming / Overdue / All Reminders / Paid / Archive lists with a detail screen (edit, actions, long-overdue banner), multi-select bulk archive and a confirmed delete from the Archive.
+Decisions: offsets that would fall before today become today; a custom date must be on or before the due date; All Reminders = pending + paid; restoring an archived reminder returns it to paid if it had a completion date, otherwise pending (no new column); changing the due date clears the snooze and the "Keep" postponement; snooze choices are tomorrow / 3 days / 1 week at the notification time (stored only; M5 acts on it).
+Not in M4 (M7): search, filter, sort, dashboard tiles/calendar, opening the email or attachments, the "paid older than 90 days" archive view.
+Startup also moves stored email folders that no reminder owns (older than 1 hour) into an `Orphaned` folder in the data directory instead of deleting them (`QuarantineOrphanedFoldersAsync`); a failure there never blocks startup. View models pass an application-shutdown cancellation token. Registering an email that turns out to be a duplicate (the same email queued twice) marks it as a duplicate and moves on.
+Tests: 148 unit, 97 integration. Not verified: the WPF screens on a Windows display (compile-checked only) and anything that needs Classic Outlook.
 
 ### M5 — Background engine
 `ReminderBackgroundService` with injected clock; history; missed-reminder recovery; resume-from-sleep handling.

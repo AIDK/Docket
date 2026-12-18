@@ -2,8 +2,10 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Docket.Core.Import;
+using Docket.Core.Reminders;
 using Docket.Core.Storage;
 using Docket.Desktop.Navigation;
+using Docket.Desktop.Presentation;
 using Docket.Desktop.ViewModels;
 using Docket.Infrastructure;
 using Docket.Infrastructure.Bootstrap;
@@ -55,8 +57,14 @@ public partial class App : Application
             {
                 PageId.Settings => sp.GetRequiredService<SettingsViewModel>(),
                 PageId.Import => sp.GetRequiredService<ImportViewModel>(),
+                _ when PageCatalog.ViewOf(id) is { } view => new ReminderListViewModel(
+                    view, PageCatalog.TitleOf(id), PageCatalog.SubtitleOf(id), PageCatalog.EmptyTextOf(id),
+                    sp.GetRequiredService<ReminderPageServices>()),
                 _ => new PlaceholderPageViewModel(PageCatalog.TitleOf(id), PageCatalog.PlaceholderTextOf(id)),
             });
+            services.AddSingleton<AppShutdown>();
+            services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+            services.AddSingleton<ReminderPageServices>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>();
             services.AddTransient<SettingsViewModel>();
@@ -67,6 +75,16 @@ public partial class App : Application
 
             await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
             await _services.GetRequiredService<IEmailImportService>().CleanStagingAsync(); // leftovers from a crash or exit mid-import
+
+            // Email folders no reminder owns are moved aside. A failure here must never stop Docket from starting.
+            try
+            {
+                await _services.GetRequiredService<IReminderService>().QuarantineOrphanedFoldersAsync();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log.LogWarning(ex, "Checking for orphaned email folders failed; continuing.");
+            }
 
             var main = _services.GetRequiredService<MainViewModel>();
             await main.InitializeAsync();
@@ -94,6 +112,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _services?.GetService<AppShutdown>()?.Cancel(); // stop work still running before the database closes
         _services?.Dispose();
         _serilog?.Dispose();
         base.OnExit(e);

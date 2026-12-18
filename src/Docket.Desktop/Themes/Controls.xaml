@@ -155,4 +155,50 @@
         <Setter Property="Fill" Value="{DynamicResource RuleBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
+
+    <!-- Status pill: set Tag to the EffectiveStatus. The text colour is inherited by the TextBlock inside. -->
+    <Style x:Key="StatusPill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="11,4" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource TealDarkBrush}" />
+        <Setter Property="TextBlock.FontSize" Value="12.5" />
+        <Setter Property="TextBlock.FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Overdue">
+                <Setter Property="Background" Value="{DynamicResource OverdueTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource OverdueBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="DueToday">
+                <Setter Property="Background" Value="{DynamicResource DueTodayTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource DueTodayBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Paid">
+                <Setter Property="Background" Value="{DynamicResource PaidTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource PaidBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Archived">
+                <Setter Property="Background" Value="{DynamicResource ArchivedTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource Ink2Brush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- White card with a hairline border. -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource RuleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="24" />
+    </Style>
+
+    <!-- Mint block for read-only information that came from the email, so it reads differently from the fields the person fills in. -->
+    <Style x:Key="EmailInfoBlock" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="18,14" />
+    </Style>
 </ResourceDictionary>

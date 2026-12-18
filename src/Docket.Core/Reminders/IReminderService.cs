@@ -1,0 +1,43 @@
+using Docket.Core.Entities;
+
+namespace Docket.Core.Reminders;
+
+/// <summary>Reads and changes registered reminders. Every method uses the service's own clock for "today" and "now".</summary>
+public interface IReminderService
+{
+    /// <summary>Reminders on a list, soonest due date first. Only the columns the lists show are loaded: no body, recipients or attachments.</summary>
+    Task<IReadOnlyList<PaymentReminder>> ListAsync(ReminderView view, CancellationToken cancellationToken = default);
+
+    /// <summary>One reminder with its attachments, or null if it no longer exists.</summary>
+    Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<PaymentReminder> EditAsync(Guid id, ReminderInput input, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> MarkPaidAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> ReopenAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> SnoozeAsync(Guid id, SnoozeOption option, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> ClearSnoozeAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> KeepOverdueAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PaymentReminder> RestoreAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Archives several reminders at once. Ones that are missing or already archived are skipped; returns how many were archived.</summary>
+    Task<int> ArchiveAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Permanently deletes an archived reminder: the database record and the stored copy of the email and attachments.
+    /// The original email in Outlook is never touched. Throws <see cref="InvalidReminderOperationException"/> unless it is archived.
+    /// Returns false when the record was deleted but the stored files could not be removed (for example, one is open in another program).
+    /// </summary>
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves stored email folders (Emails/yyyy/MM/id) that no reminder owns, such as one left behind when a delete could not
+    /// remove its files, into the Orphaned folder. They are moved, not deleted: the .msg files are the source of truth, and a
+    /// replaced or restored database would otherwise make every email look orphaned. Folders changed in the last
+    /// <see cref="OrphanGracePeriod"/> are left alone, so an import running in another process is never touched.
+    /// Returns how many folders were moved.
+    /// </summary>
+    Task<int> QuarantineOrphanedFoldersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>How recently a folder must have changed to be left alone by the orphan sweep.</summary>
+    static readonly TimeSpan OrphanGracePeriod = TimeSpan.FromHours(1);
+}

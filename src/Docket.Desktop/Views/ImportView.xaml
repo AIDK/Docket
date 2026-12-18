@@ -35,6 +35,8 @@
             <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" Margin="0,20,0,0"
                        AutomationProperties.LiveSetting="Polite" />
 
+            <ContentControl Content="{Binding Registration}" Margin="0,16,0,0" IsTabStop="False" />
+
             <ItemsControl ItemsSource="{Binding Results}" Margin="0,8,0,0" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -54,6 +56,12 @@
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding Outcome}" Value="Ready">
                                                 <Setter Property="Foreground" Value="{DynamicResource PaidBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Outcome}" Value="Registered">
+                                                <Setter Property="Foreground" Value="{DynamicResource PaidBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Outcome}" Value="Skipped">
+                                                <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -82,9 +90,7 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,10"
-                           Text="Nothing is saved yet. Registering an email with a due date arrives in the next milestone." />
-                <Button Content="Clear" Command="{Binding ClearCommand}" Style="{StaticResource SecondaryButton}"
+                <Button Content="Clear list" Command="{Binding ClearCommand}" Style="{StaticResource SecondaryButton}"
                         HorizontalAlignment="Left" />
             </StackPanel>
         </StackPanel>
