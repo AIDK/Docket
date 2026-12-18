@@ -10,7 +10,9 @@ Docket is a local Windows desktop app that turns emails in Classic Outlook into 
 | M2 Application foundation (shell, settings, database, logging) | Done |
 | M3 Email import and storage | Done; verified on Classic Outlook for normal email drags |
 | M4 Reminder management | Done; verified on Classic Outlook |
-| M5 Background engine, M6 Notifications and startup, M7 Dashboard, M8 Release | M5 built (awaiting review); M6-M8 not started |
+| M5 Background engine | Done; sleep/wake, due-today and digest checks not run on Windows (automated tests only) |
+| M6 Notifications and startup | Built; awaiting the user's Windows checks (`docs/M6_TEST_CHECKLIST.md`) |
+| M7 Dashboard, M8 Release | Not started |
 
 The app can currently:
 - Read emails dragged from Classic Outlook onto the **Import email** page (parse, attachments, duplicate check) and register each one as a reminder on a registration form (due date, reminder preference, notes).
@@ -18,7 +20,7 @@ The app can currently:
 - Open a reminder to edit it, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, and permanently delete it from the Archive. Several reminders can be archived at once, and a prompt offers to archive reminders that have been overdue for a long time (the number of days is a setting).
 - At startup, set aside stored email folders that no reminder owns (into an `Orphaned` folder) instead of deleting them.
 
-Built in M5 but not visible yet: the background engine decides what is due and records it in the notification history; with no toasts yet it only writes to the log. Not built yet: toasts, tray and start with Windows (M6), the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snooze ends are tracked by the engine (M5). Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+M5 and M6: the background engine decides what is due and Docket shows it as a Windows toast (reminder date, due date, then daily while overdue; four or more at once become one summary). A toast has Snooze, Mark as paid and Open Docket buttons, which work even when Docket is closed. Closing the window keeps Docket running in the tray (Exit is in the tray menu), a second launch brings the first window forward, and Settings can start Docket when you sign in to Windows (optionally straight to the tray). Not built yet: the dashboard, search and opening emails or attachments from a reminder (M7), and the release build (M8). Snooze ends are tracked by the engine (M5). Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Requirements
 - Windows 10 or 11 (64-bit).
