@@ -21,5 +21,9 @@ public sealed partial class AccentItem : ObservableObject
     public Brush SwatchBrush { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AutomationName))]
     private bool _isSelected;
+
+    /// <summary>Read out by screen readers: the swatch is otherwise only shown selected by a ring and a tick.</summary>
+    public string AutomationName => IsSelected ? $"Accent colour {Name}, selected" : $"Accent colour {Name}";
 }
