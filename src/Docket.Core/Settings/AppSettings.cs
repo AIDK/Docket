@@ -20,7 +20,14 @@ public class AppSettings
     public int CheckIntervalSeconds { get; set; } = 60;
     public bool StartWithWindows { get; set; }
     public bool StartMinimised { get; set; }
+    /// <summary>Complete backups to keep, counted separately for automatic and for manual ones.</summary>
     public int BackupRetentionCount { get; set; } = 10;
+
+    /// <summary>Docket makes a backup by itself once a week.</summary>
+    public bool AutoBackupEnabled { get; set; } = true;
+
+    /// <summary>Weekday of the automatic backup: Monday or Friday.</summary>
+    public DayOfWeek AutoBackupDay { get; set; } = DayOfWeek.Monday;
 
     /// <summary>Id of the chosen accent colour (see <see cref="AccentPalette"/>).</summary>
     public string AccentId { get; set; } = AccentPalette.DefaultId;

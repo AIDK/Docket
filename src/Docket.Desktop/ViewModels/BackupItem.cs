@@ -10,10 +10,16 @@ public sealed class BackupItem
     {
         Name = info.Name;
         Display = info.CreatedUtc.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.CurrentCulture)
-            + " (" + FormatSize(info.SizeBytes) + ")";
+            + " (" + (info.IsAutomatic ? "automatic, " : string.Empty) + FormatSize(info.SizeBytes) + ")";
+        IsAutomatic = info.IsAutomatic;
+        CreatedLocal = info.CreatedUtc.ToLocalTime();
     }
 
     public string Name { get; }
+
+    public bool IsAutomatic { get; }
+
+    public DateTime CreatedLocal { get; }
 
     public string Display { get; }
 

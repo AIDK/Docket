@@ -11,7 +11,7 @@ Build with `Publish-Docket.cmd` (Release). Run the exe from `publish\` or unzip 
 | 3 | Archive and delete one reminder permanently; add a third | Lists change |
 | 4 | Pick the backup, Restore selected backup, confirm | Docket closes |
 | 5 | Start Docket again | A message says the backup was restored; the two original reminders are back, the third is gone; their emails and attachments open; `Backups\before-restore-…` exists |
-| 6 | Make 11 backups (different minutes) | Only the 10 newest are listed |
+| 6 | Make 11 backups (different minutes) | Only the 10 newest manual backups are listed (automatic ones are counted separately since Phase 2) |
 | 7 | Rename a backup's `reminders.db` away, open Settings | That backup is no longer listed |
 | 8 | **Clean machine or VM with no .NET installed:** unzip, run `Docket.exe` | Starts; window, tray icon (Docket logo), Settings work |
 | 9 | On that machine: tick Start with Windows + Save, sign out and in | Docket starts in the tray; untick afterwards |

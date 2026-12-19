@@ -93,7 +93,25 @@
 
         <TextBlock Text="BACKUP" Style="{StaticResource LabelText}" Margin="0,48,0,0" />
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8"
-                   Text="Copies the database and all stored emails into the Backups folder. The ten newest backups are kept." />
+                   Text="Every backup is a complete copy: the database with all reminders, and all stored emails and attachments, in the Backups folder." />
+        <CheckBox Content="Back up automatically, once a week" IsChecked="{Binding AutoBackupEnabled}"
+                  AutomationProperties.Name="Back up automatically, once a week" />
+        <StackPanel Orientation="Horizontal" Margin="24,8,0,0" IsEnabled="{Binding AutoBackupEnabled}">
+            <TextBlock Text="On" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+            <RadioButton Content="Monday" GroupName="BackupDay" IsChecked="{Binding BackupOnFriday, Converter={StaticResource InverseBool}}"
+                         Margin="12,0,0,0" AutomationProperties.Name="Back up on Monday" />
+            <RadioButton Content="Friday" GroupName="BackupDay" IsChecked="{Binding BackupOnFriday}"
+                         Margin="12,0,0,0" AutomationProperties.Name="Back up on Friday" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource CaptionText}" Margin="24,6,0,0" Text="{Binding AutomaticBackupStatusText}" />
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,8">
+            <TextBlock Text="Backups to keep" Style="{StaticResource BodyText}" VerticalAlignment="Center" />
+            <TextBox Style="{StaticResource FieldTextBox}" Width="70" Margin="12,0,0,0"
+                     Text="{Binding BackupsToKeepText, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Number of backups to keep" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,12"
+                   Text="Counted separately for automatic backups and the ones you make yourself, so a scheduled backup never replaces one of yours. Save settings applies the schedule and this number; Docket checks every half hour. If the computer was off on the chosen day, or Docket has never made an automatic backup, one is made a few minutes after Docket starts." />
         <StackPanel Orientation="Horizontal">
             <Button Content="Back up now" Command="{Binding BackUpNowCommand}" Style="{StaticResource SecondaryButton}" />
             <TextBlock Text="{Binding BackupMessage}" Style="{StaticResource BodyText}" VerticalAlignment="Center"

@@ -23,7 +23,7 @@ By default `%LOCALAPPDATA%\Docket\Data` unless a different folder was configured
 - `Logs\` the daily log (never contains email text)
 
 ## Backups
-**Settings > Backup > Back up now** copies the database and all stored emails into `Backups\backup-<date>-<time>`. The ten newest are kept. Docket also makes a copy of the database before it applies an update.
+**Settings > Backup > Back up now** copies the database and all stored emails into `Backups\backup-<date>-<time>`. Docket also backs up by itself once a week (Monday by default, or Friday; Settings > Backup) into `Backups\backup-auto-<date>-<time>`. Every backup is a complete copy of all reminders and all stored emails. "Backups to keep" (default 10) applies separately to automatic and manual backups, so automatic ones never replace yours. Docket also makes a copy of the database before it applies an update.
 
 **Restore:** pick a backup in Settings and choose *Restore selected backup*. Docket closes; the next time you start it, it swaps in the backup. What you had before is kept in `Backups\before-restore-<date>-<time>` (database and emails), so a restore can itself be undone by hand (Docket never deletes these folders; delete them yourself once you are happy): close Docket, then copy `reminders.db` and the `Emails` folder from that folder back into `Database\` and the data folder.
 

@@ -204,6 +204,16 @@ namespace Docket.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasDefaultValue("teal");
 
+                    b.Property<int>("AutoBackupDay")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
+                    b.Property<bool>("AutoBackupEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<int>("BackupRetentionCount")
                         .HasColumnType("INTEGER");
 

@@ -70,4 +70,31 @@ public class SettingsInputParserTests
         Assert.Equal(new TimeOnly(7, 5), result.NotifyTime);
         Assert.Equal(12, result.LongOverdueDays);
     }
+
+    [Fact]
+    public void TryBuild_BackupsToKeepGiven_IsParsed()
+    {
+        var ok = SettingsInputParser.TryBuild(new AppSettings(), "09:00", "30", out var result, out _, "25");
+
+        Assert.True(ok);
+        Assert.Equal(25, result.BackupRetentionCount);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("101")]
+    public void TryBuild_BackupsToKeepInvalid_ReturnsFalse(string text)
+        => Assert.False(SettingsInputParser.TryBuild(new AppSettings(), "09:00", "30", out _, out _, text));
+
+    [Fact]
+    public void TryBuild_BackupsToKeepOmitted_KeepsTheStoredValue()
+    {
+        var current = new AppSettings { BackupRetentionCount = 7 };
+
+        SettingsInputParser.TryBuild(current, "09:00", "30", out var result, out _);
+
+        Assert.Equal(7, result.BackupRetentionCount);
+    }
 }

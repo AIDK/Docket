@@ -46,10 +46,13 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IDataResetService, DataResetService>();
 #endif
         services.AddSingleton<IBackupService, BackupService>();
+        services.AddSingleton<AutomaticBackupStatus>();
+        services.AddSingleton<IAutomaticBackupStatus>(sp => sp.GetRequiredService<AutomaticBackupStatus>());
         services.AddSingleton<RestoreApplier>();
         services.TryAddSingleton<INotificationSink, LoggingNotificationSink>(); // the desktop app replaces it with the toast channel
         services.AddSingleton<NotificationEngine>();
         services.AddSingleton<NotificationActionHandler>();
+        services.AddHostedService<ScheduledBackupService>(); // also needs an IWakeSignal
         services.AddHostedService<ReminderBackgroundService>(); // needs an IWakeSignal from the host application
         return services;
     }
