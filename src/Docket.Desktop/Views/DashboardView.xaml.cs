@@ -20,7 +20,7 @@ public partial class DashboardView
     // Thicker as well as teal while a valid item is over the zone, so the cue is not colour alone.
     private void SetDropHighlight(bool active)
     {
-        DropOutline.Stroke = (System.Windows.Media.Brush)FindResource(active ? "TealBrush" : "MintStrokeBrush");
+        DropOutline.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, active ? "TealBrush" : "MintStrokeBrush"); // a reference, so it follows a change of accent colour
         DropOutline.StrokeThickness = active ? 4 : 2;
     }
 

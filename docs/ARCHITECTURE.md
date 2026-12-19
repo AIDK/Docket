@@ -38,7 +38,7 @@ Docket/
 | Persistence | `DocketDbContext`, configurations, migrations, repositories, SQLite pragmas (WAL, foreign keys) |
 | Import | OLE data-object reader (`FileGroupDescriptorW`/`FileContents`, IStorage/IStream), MSG writer, MSG parser (MsgReader), attachment extraction, duplicate detection, staging + atomic move |
 | Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
-| Appearance | `AccentPalette` (Core) holds the selectable accent colours; `ThemeService` (Desktop) replaces the accent brushes in the application resources; the choice is `AppSettings.AccentId` |
+| Appearance (Core + Desktop, not Infrastructure) | `AccentPalette` (Core) holds the selectable accent colours; `ThemeService` (Desktop) replaces the accent brushes in the application resources; the choice is `AppSettings.AccentId` |
 | Backup | `BackupService`: SQLite `VACUUM INTO` + file copy of `Emails/` into `Backups/backup-<time>` (ten newest kept); `RestoreApplier` applies a staged restore at the next start, before the database is opened |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
 | Notifications | `NotificationEngine`, `NotificationActionHandler` (`ToastNotificationSink` and `ToastActivationRouter` are in `Docket.Desktop/Notifications`) |
