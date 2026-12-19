@@ -90,8 +90,8 @@ Tests: 244 unit, 170 integration (backup contents, pruning, incomplete backups i
 ## Phase 2
 Scope (user, 2026-12-19): accent colour choice and automatic scheduled backups, one PR each. Plan and designs: `PHASE_2_PLAN.md`, `PHASE_2_ACCENT_COLOUR_DESIGN.md`, `PHASE_2_AUTOMATIC_BACKUPS_DESIGN.md`. Other candidates in the plan are unscheduled.
 
-### Phase 2 item A: accent colour - built, awaiting manual test
-Six colours, `AccentId` setting (migration `AddAccentColour`), `AccentPalette`, `ThemeService`, swatches in Settings (apply and save on click), Docs and `docs/PHASE2_ACCENT_TEST_CHECKLIST.md`. 291 unit and 178 integration tests pass. **Not verified:** everything visual on Windows (live switching on every page, DropShadowEffect with `DynamicResource`, swatch look and keyboard focus, 150% scaling). Differences from the design draft: choosing a colour saves at once (no Save step; decided during the build to avoid reverting and half-saved state), and the title bar is not tinted by the accent (it uses the paper colour, which does not change).
+### Phase 2 item A: accent colour - built and verified by the user (2026-12-19)
+Six colours, `AccentId` setting (migration `AddAccentColour`), `AccentPalette`, `ThemeService`, swatches in Settings (apply and save on click), Docs and `docs/PHASE2_ACCENT_TEST_CHECKLIST.md`. 291 unit and 178 integration tests pass. **Verified by the user on Windows (2026-12-19, PC folder on the PR branch):** the checklist was run through; colours, text in every colour and the status pills look good. Not separately reported: 150% scaling, screen-reader wording. Differences from the design draft: choosing a colour saves at once (no Save step; decided during the build to avoid reverting and half-saved state), and the title bar is not tinted by the accent (it uses the paper colour, which does not change).
 
 - (original idea) Settings: replace the teal accent with a colour from a predefined set of pastel colours (user idea, 2026-12-17). Needs the theme dictionaries to take the accent from one place and every tint to be derived or defined per choice, with contrast re-checked.
 
