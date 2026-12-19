@@ -12,7 +12,8 @@ public static class SettingsInputParser
         string? notifyTimeText,
         string? longOverdueDaysText,
         out AppSettings result,
-        out IReadOnlyList<string> errors)
+        out IReadOnlyList<string> errors,
+        string? backupsToKeepText = null)
     {
         ArgumentNullException.ThrowIfNull(current);
 
@@ -28,6 +29,15 @@ public static class SettingsInputParser
             result.LongOverdueDays = days;
         else
             problems.Add("Enter the number of overdue days as a whole number, for example 30.");
+
+        // null = the page has no such field (older callers): keep the stored value.
+        if (backupsToKeepText is not null)
+        {
+            if (int.TryParse(backupsToKeepText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var keep))
+                result.BackupRetentionCount = keep;
+            else
+                problems.Add("Enter the number of backups to keep as a whole number, for example 10.");
+        }
 
         if (problems.Count == 0)
             problems.AddRange(SettingsValidator.Validate(result));

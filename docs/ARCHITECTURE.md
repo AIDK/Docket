@@ -39,7 +39,7 @@ Docket/
 | Import | OLE data-object reader (`FileGroupDescriptorW`/`FileContents`, IStorage/IStream), MSG writer, MSG parser (MsgReader), attachment extraction, duplicate detection, staging + atomic move |
 | Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
 | Appearance (Core + Desktop, not Infrastructure) | `AccentPalette` (Core) holds the selectable accent colours; `ThemeService` (Desktop) replaces the accent brushes in the application resources; the choice is `AppSettings.AccentId` |
-| Backup | `BackupService`: SQLite `VACUUM INTO` + file copy of `Emails/` into `Backups/backup-<time>` (ten newest kept); `RestoreApplier` applies a staged restore at the next start, before the database is opened |
+| Backup | `BackupService`: SQLite `VACUUM INTO` + file copy of `Emails/` into `Backups/backup-<time>` ("Backups to keep" newest of each kind: automatic `backup-auto-<time>` and manual); `ScheduledBackupService` (hosted) makes the weekly automatic backup (`BackupSchedule` in Core decides when it is due); `RestoreApplier` applies a staged restore at the next start, before the database is opened |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
 | Notifications | `NotificationEngine`, `NotificationActionHandler` (`ToastNotificationSink` and `ToastActivationRouter` are in `Docket.Desktop/Notifications`) |
 | Maintenance | `DataResetService` (M7 testing aid: empties reminders and stored email folders; Core contract `IDataResetService`; registered in Debug builds only, so it does not exist in the released exe) |

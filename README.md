@@ -26,7 +26,7 @@ The app can:
 - Show a **Dashboard** (Due Today / Upcoming / Overdue tiles, upcoming payments, a month calendar where a day can be clicked, recent activity, initials badge from the Windows profile) and the lists **Due Today**, **Upcoming**, **Overdue**, **All Reminders**, **Paid** and **Archive**, with search and sort, status-coloured rows and count badges in the menu.
 - Edit a reminder, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, permanently delete it from the Archive, archive several at once, and open the stored email and attachments (executable files warn first). A prompt offers to archive long-overdue reminders (number of days is a setting).
 - Notify with native Windows toasts (reminder date, due date, then daily while overdue; more than three at once become one summary) with Snooze, Mark as paid and Open Docket buttons that also work when Docket is closed. Closing the window keeps Docket in the tray; a second launch brings the first window forward; Settings can start Docket at sign-in (optionally in the tray).
-- Back up the database and stored emails from Settings (the ten newest are kept) and restore one at the next start; the data from before a restore is kept.
+- Back up the database and stored emails from Settings (also automatically once a week, Monday or Friday; every backup is complete; the newest ten of each kind are kept) and restore one at the next start; the data from before a restore is kept.
 - Ship as one self-contained exe plus a zip (no .NET needed). The "Delete all test data" button exists in Debug builds only.
 
 Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).

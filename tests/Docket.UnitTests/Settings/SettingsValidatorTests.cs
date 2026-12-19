@@ -58,4 +58,22 @@ public class SettingsValidatorTests
     [InlineData("Lavender")]
     public void Validate_KnownAccent_NoErrors(string id)
         => Assert.Empty(SettingsValidator.Validate(new AppSettings { AccentId = id }));
+
+    [Theory]
+    [InlineData(DayOfWeek.Monday)]
+    [InlineData(DayOfWeek.Friday)]
+    public void Validate_AutoBackupDayMondayOrFriday_NoErrors(DayOfWeek day)
+        => Assert.Empty(SettingsValidator.Validate(new AppSettings { AutoBackupDay = day }));
+
+    [Fact]
+    public void Validate_AutoBackupDayOtherThanMondayOrFriday_ReturnsError()
+        => Assert.Single(SettingsValidator.Validate(new AppSettings { AutoBackupDay = DayOfWeek.Wednesday }));
+
+    [Fact]
+    public void Validate_DefaultSettings_AutomaticBackupsOnOnMonday()
+    {
+        var s = new AppSettings();
+        Assert.True(s.AutoBackupEnabled);
+        Assert.Equal(DayOfWeek.Monday, s.AutoBackupDay);
+    }
 }

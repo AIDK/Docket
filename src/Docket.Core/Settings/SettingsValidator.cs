@@ -1,4 +1,5 @@
 using Docket.Core.Appearance;
+using Docket.Core.Maintenance;
 
 namespace Docket.Core.Settings;
 
@@ -25,6 +26,9 @@ public static class SettingsValidator
 
         if (settings.BackupRetentionCount is < MinBackupRetention or > MaxBackupRetention)
             errors.Add($"Backups to keep must be between {MinBackupRetention} and {MaxBackupRetention}.");
+
+        if (!BackupSchedule.IsAllowedDay(settings.AutoBackupDay))
+            errors.Add("The automatic backup day must be Monday or Friday.");
 
         if (!AccentPalette.IsKnown(settings.AccentId))
             errors.Add("The accent colour is not one of the available colours.");

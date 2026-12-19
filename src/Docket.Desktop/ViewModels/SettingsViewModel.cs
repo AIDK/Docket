@@ -21,12 +21,13 @@ public partial class SettingsViewModel : PageViewModel
     private readonly ImportViewModel _import;
     private readonly IConfirmationService _confirmation;
     private readonly IThemeService _theme;
+    private readonly IAutomaticBackupStatus _autoStatus;
     private readonly SemaphoreSlim _writeGate = new(1, 1); // never disposed: a command may still be finishing when the page is dropped
     private string _committedAccent = AccentPalette.DefaultId;
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, IAutomaticBackupStatus autoStatus, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
     {
         _settingsService = settingsService;
         _startup = startup;
@@ -36,6 +37,7 @@ public partial class SettingsViewModel : PageViewModel
         _import = import;
         _confirmation = confirmation;
         _theme = theme;
+        _autoStatus = autoStatus;
         _logger = logger;
         DataFolder = paths.Root;
     }
@@ -45,11 +47,14 @@ public partial class SettingsViewModel : PageViewModel
     private bool _isLoaded;
     private string _savedNotifyTime = string.Empty;
     private string _savedLongOverdue = string.Empty;
+    private string _savedBackupsToKeep = string.Empty;
 
     /// <summary>True when the form differs from what was loaded or last saved.</summary>
     public override bool HasUnsavedWork => _isLoaded
         && (NotifyTimeText != _savedNotifyTime || LongOverdueDaysText != _savedLongOverdue
-            || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised);
+            || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised
+            || AutoBackupEnabled != _current.AutoBackupEnabled || BackupOnFriday != (_current.AutoBackupDay == DayOfWeek.Friday)
+            || BackupsToKeepText != _savedBackupsToKeep);
 
     public string DataFolder { get; }
 
@@ -182,12 +187,24 @@ public partial class SettingsViewModel : PageViewModel
         _lifecycle.Exit("Restore of a backup was requested in Settings");
     }
 
+    private string DescribeAutomaticBackups(BackupItem? newest)
+    {
+        var last = newest is null
+            ? "No automatic backup has been made yet."
+            : $"Last automatic backup: {newest.CreatedLocal.ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.CurrentCulture)}.";
+        // A single failure is retried quietly; only a run of failures is worth the person's attention.
+        return _autoStatus.ConsecutiveFailures >= 3
+            ? last + " The last automatic backups failed. Details were written to the log."
+            : last;
+    }
+
     private async Task RefreshBackupsAsync(string? select, CancellationToken cancellationToken)
     {
         var list = await _backups.ListBackupsAsync(cancellationToken);
         Backups.Clear();
         foreach (var b in list)
             Backups.Add(new BackupItem(b));
+        AutomaticBackupStatusText = DescribeAutomaticBackups(Backups.FirstOrDefault(b => b.IsAutomatic));
         SelectedBackup = Backups.FirstOrDefault(b => b.Name == select);
     }
 
@@ -202,6 +219,19 @@ public partial class SettingsViewModel : PageViewModel
 
     [ObservableProperty]
     private bool _startMinimised;
+
+    [ObservableProperty]
+    private bool _autoBackupEnabled = true;
+
+    /// <summary>True: Friday. False: Monday (the default). Only these two days are offered.</summary>
+    [ObservableProperty]
+    private bool _backupOnFriday;
+
+    [ObservableProperty]
+    private string _backupsToKeepText = string.Empty;
+
+    [ObservableProperty]
+    private string _automaticBackupStatusText = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -220,6 +250,12 @@ public partial class SettingsViewModel : PageViewModel
     partial void OnStartWithWindowsChanged(bool value) => ClearMessages();
 
     partial void OnStartMinimisedChanged(bool value) => ClearMessages();
+
+    partial void OnAutoBackupEnabledChanged(bool value) => ClearMessages();
+
+    partial void OnBackupOnFridayChanged(bool value) => ClearMessages();
+
+    partial void OnBackupsToKeepTextChanged(string value) => ClearMessages();
 
     private void ClearMessages()
     {
@@ -256,7 +292,10 @@ public partial class SettingsViewModel : PageViewModel
 
         StartWithWindows = _current.StartWithWindows;
         StartMinimised = _current.StartMinimised;
-
+        AutoBackupEnabled = _current.AutoBackupEnabled;
+        BackupOnFriday = _current.AutoBackupDay == DayOfWeek.Friday;
+        BackupsToKeepText = _current.BackupRetentionCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _savedBackupsToKeep = BackupsToKeepText;
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
         try
@@ -335,7 +374,7 @@ public partial class SettingsViewModel : PageViewModel
     {
         StatusMessage = string.Empty;
 
-        if (!SettingsInputParser.TryBuild(_current, NotifyTimeText, LongOverdueDaysText, out var updated, out var errors))
+        if (!SettingsInputParser.TryBuild(_current, NotifyTimeText, LongOverdueDaysText, out var updated, out var errors, BackupsToKeepText))
         {
             ErrorMessage = string.Join(" ", errors);
             return;
@@ -343,6 +382,8 @@ public partial class SettingsViewModel : PageViewModel
 
         updated.StartWithWindows = StartWithWindows;
         updated.StartMinimised = StartMinimised;
+        updated.AutoBackupEnabled = AutoBackupEnabled;
+        updated.AutoBackupDay = BackupOnFriday ? DayOfWeek.Friday : DayOfWeek.Monday;
         updated.AccentId = _committedAccent; // taken inside the gate, after any colour change has finished
 
         // Windows first: if it refuses, nothing is saved. (If saving fails afterwards, the page next time shows what Windows really does.)
@@ -389,6 +430,7 @@ public partial class SettingsViewModel : PageViewModel
         _current = updated;
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
+        _savedBackupsToKeep = BackupsToKeepText;
         ErrorMessage = string.Empty;
         StatusMessage = "Saved.";
     }

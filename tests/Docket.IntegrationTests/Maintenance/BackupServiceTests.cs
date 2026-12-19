@@ -25,7 +25,7 @@ public sealed class BackupServiceTests : IAsyncLifetime
         Docket.Infrastructure.Storage.DataDirectoryInitializer.EnsureCreated(_env.Paths);
         await _env.InitializeDatabaseAsync();
         var clock = new Clock(() => _now);
-        _backups = new BackupService(_env.Get<IDbContextFactory<DocketDbContext>>(), _env.Paths, clock, NullLogger<BackupService>.Instance);
+        _backups = new BackupService(_env.Get<IDbContextFactory<DocketDbContext>>(), _env.Paths, clock, _env.Get<Docket.Core.Settings.ISettingsService>(), NullLogger<BackupService>.Instance);
         _restore = new RestoreApplier(_env.Paths, clock, NullLogger<RestoreApplier>.Instance);
     }
 
@@ -72,14 +72,14 @@ public sealed class BackupServiceTests : IAsyncLifetime
     [Fact]
     public async Task CreateBackupAsync_WithMoreThanKeepCount_RemovesTheOldest()
     {
-        for (var i = 0; i < BackupLayout.KeepCount + 2; i++)
+        for (var i = 0; i < BackupLayout.DefaultKeepCount + 2; i++)
         {
             _now = _now.AddMinutes(1);
             await _backups.CreateBackupAsync();
         }
 
         var list = await _backups.ListBackupsAsync();
-        Assert.Equal(BackupLayout.KeepCount, list.Count);
+        Assert.Equal(BackupLayout.DefaultKeepCount, list.Count);
         Assert.Equal(_now.UtcDateTime.ToString("yyyyMMdd-HHmmss"), list[0].Name["backup-".Length..]);
     }
 
