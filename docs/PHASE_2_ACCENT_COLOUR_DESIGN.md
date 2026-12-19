@@ -41,8 +41,8 @@ Status colours, the logo masters, the toast appearance (native Windows toasts), 
 ## Tests
 Unit: every palette entry has a unique id, a valid contrast ratio, and the default exists; unknown id falls back; validator. Integration: the setting round-trips through SQLite and a backup. Manual on Windows (cannot be verified from the cloud): switching live, restart, each page, 150% scaling, title bar, Settings preview/cancel.
 
-## Decisions needed from the user
-1. The set of colours (the proposed six, or others you prefer)? I can make swatch mockups first.
-2. Should the logo stay teal in every choice (my recommendation; it is the brand mark) or be recoloured (would mean a derived copy per colour)?
-3. Live switching, or apply on restart only?
-4. Preview then Save, as proposed, or apply instantly on click?
+## Decisions (user, 2026-12-19)
+1. Set of six colours: approved (Teal default, Blue, Lavender, Rose, Peach, Sage).
+2. The logo stays unchanged (teal) in every choice.
+3. Live switching (the user's answer was "Yes"; taken as live, restart-only is the fallback if a control does not follow).
+4. Preview then Save: not answered; proceeding as proposed unless the user says otherwise.

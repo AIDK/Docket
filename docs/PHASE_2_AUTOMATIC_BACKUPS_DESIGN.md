@@ -11,13 +11,15 @@ Docket makes a backup by itself on a schedule, so a disk failure or bad edit doe
 - **Finding:** `AppSettings.BackupRetentionCount` (default 10, validated 1 to 100) exists but nothing reads it; `Prune` uses the constant. This item should wire it up.
 
 ## Design
-**Schedule, kept simple.** Settings gets "Back up automatically": Off / Daily / Weekly (default **Weekly**, on for new installs, see decision 1), plus the existing "Backups to keep". A backup is *due* when the newest automatic backup is older than the interval (24 h or 7 days). No time-of-day setting: it is checked at start and on each background tick, and runs when due. This also handles a PC that is off at the scheduled time (it simply runs at the next start), which a fixed clock time would not.
+**Full backups, always.** Every backup, automatic or manual, is a complete copy: the whole database (every reminder, history row and setting, not a subset) plus the whole `Emails/` folder (all stored `.msg` files and attachments). "Backups to keep" (default 10) is the number of backup *folders* kept, each complete; it never limits how many reminders a backup contains. A test must prove that a backup of a data set with far more than 10 reminders restores all of them.
+
+**Schedule (user decision: weekly, Monday or Friday).** Settings gets "Back up automatically": On/Off (default **on**) and a weekday choice, **Monday (default) or Friday**, plus the existing "Backups to keep". A backup is *due* when the most recent chosen weekday (local date) has passed since the newest automatic backup was made. It is checked at start and on each background tick and runs as soon as it is due, so a PC that was off on Monday backs up at the next start instead of skipping the week. No time-of-day setting. (A Daily option was in the first draft; dropped because the user asked for weekly.)
 
 **Where the code goes.** A small Core class `BackupSchedule` (pure: given settings, the list of backups and now, is one due?) with unit tests using a fake clock. In Infrastructure a `ScheduledBackupService` (a second hosted service, not folded into the notification loop, to keep responsibilities apart) that checks at start (after a short delay so start-up is not slowed), then hourly and on wake, and calls `IBackupService`. Failures are logged and retried at the next check; a failure never stops the loop or the app.
 
 **Telling automatic from manual.** Folder prefix `backup-auto-<time>` vs `backup-<time>`, or a marker file. Reason: retention should not let automatic backups push out a backup the user took by hand before a risky action. Proposal: retention counts automatic and manual backups **separately** (keep N automatic, keep manual until the user removes them or N manual). Needs care in `BackupLayout` name parsing, `ListBackups` and restore (restore must accept both prefixes; old `backup-` folders stay valid).
 
-**Cost control.** The emails folder is copied in full each time. For a few hundred mails that is small, but it grows. Options: (a) full copy each time, as today (simple, proven); (b) hard-link or skip unchanged files (unchanged `.msg` and attachments never change after import, so an incremental copy is safe, but it adds logic and risk). Recommendation: (a) for this PR, with the size shown in the backup list, and revisit if backups exceed a few GB. Disk-space check before a run (skip and log a warning if free space is below the data size plus margin) is cheap and included.
+**Cost control.** The emails folder is copied in full each time. For a few hundred mails that is small, but it grows. Options: (a) full copy each time, as today (simple, proven, and what the user asked for: everything in every backup); (b) hard-link or skip unchanged files (unchanged `.msg` and attachments never change after import, so an incremental copy is safe, but it adds logic and risk). Recommendation: (a) for this PR, with the size shown in the backup list, and revisit if backups exceed a few GB. Disk-space check before a run (skip and log a warning if free space is below the data size plus margin) is cheap and included.
 
 **Do not disturb the user.** Runs on a background thread, low priority, no UI. No toast on success. On repeated failure (3 in a row) one warning line on the Settings page ("Last automatic backup failed: ..."), not a popup. "Last backup: date" shown under the toggle.
 
@@ -41,8 +43,9 @@ Restore stays manual and unchanged: it stages a marker and applies at next start
 ## Tests
 Unit: `BackupSchedule` (never backed up, due, not due, Off, clock moved backwards, DST/time zone, newest backup unreadable). Integration (real SQLite and temp dirs): automatic run creates a backup and prunes by the two separate counts, failure is retried, retention setting is honoured, a restore marker blocks the run, disk-space skip. Manual on Windows: leave it running past an interval, check the folder and the Settings line, restore an automatic backup (round trip).
 
-## Decisions needed from the user
-1. Default for new installs and the existing user: automatic Weekly on, or Off until switched on? (Recommendation: on, weekly; Daily is available.)
-2. Include the optional second backup folder in this PR, or as a follow-up item (recommended)?
-3. Keep automatic and manual retention separate (recommended)?
-4. Is a full copy per backup acceptable for now?
+## Decisions (user, 2026-12-19)
+1. Automatic backups on by default, weekly, on Monday or Friday (Monday default, weekday selectable).
+2. The optional second backup folder (USB, OneDrive, share) is a separate follow-up item, not in this PR.
+3. Automatic and manual backups have separate retention.
+4. Every backup contains everything (database and all emails/attachments); full copy per backup.
+Open: whether "keep 10" stays the default for each of the two retention counts (assumed yes).

@@ -10,6 +10,7 @@ Status: **planning only**. Nothing here is approved or scheduled. Per CLAUDE.md,
 
 ## Scope decision (user, 2026-12-19)
 In scope for Phase 2: **A (accent colour choice)** and **B (automatic scheduled backups)**. All other candidates below stay unscheduled until the user says otherwise. One PR per item (user, 2026-12-19). Still open: order relative to pilot fixes.
+Design decisions are recorded in the two design docs (2026-12-19).
 
 Detailed drafts: [accent colour](PHASE_2_ACCENT_COLOUR_DESIGN.md), [automatic backups](PHASE_2_AUTOMATIC_BACKUPS_DESIGN.md).
 
