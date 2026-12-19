@@ -1,6 +1,6 @@
 # Phase 2 accent colour: manual test checklist (Windows)
 
-Status: **not yet run.** Build with `Run-Docket.cmd` or `tools\Capture-Docket.ps1 -AllPages -SeedFrom ...` (sample data). Not elevated.
+Status: **run by the user on 2026-12-19: everything checks out** (colours, text legibility in each colour, status pills). Build with `Run-Docket.cmd` or `tools\Capture-Docket.ps1 -AllPages -SeedFrom ...` (sample data). Not elevated.
 
 1. **First, because it is unverified:** open Settings. The page must open without an error (the primary buttons use `DynamicResource` for the shadow colour). If the app fails here, the shadow line in `Themes/Controls.xaml` is the cause.
 2. Settings > Accent colour shows six round swatches; Teal is ticked on a fresh start.
