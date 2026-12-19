@@ -246,6 +246,32 @@ public partial class DashboardViewModel : PageViewModel
     [RelayCommand]
     private void DismissTip() => TipVisible = false;
 
+    /// <summary>Opens a row of the table in the list that holds it (Overdue, Due Today or Upcoming), showing its detail.</summary>
+    [RelayCommand]
+    private async Task OpenRowAsync(ReminderRowViewModel? row)
+    {
+        if (row is null)
+            return;
+
+        try
+        {
+            var page = row.StatusKind switch
+            {
+                EffectiveStatus.Overdue => PageId.Overdue,
+                EffectiveStatus.DueToday => PageId.DueToday,
+                _ => PageId.Upcoming,
+            };
+            await _navigation.NavigateToAsync(page);
+            if (_navigation.Current is ReminderListViewModel list)
+                await list.OpenReminderAsync(row.Id);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening reminder {ReminderId} from the dashboard failed.", row.Id);
+            ErrorMessage = "The reminder could not be opened. Details were written to the log.";
+        }
+    }
+
     [RelayCommand]
     private Task ShowDueTodayAsync() => _navigation.NavigateToAsync(PageId.DueToday);
 

@@ -231,7 +231,9 @@
                                       ColumnHeaderStyle="{StaticResource CardGridHeader}" CellStyle="{StaticResource CardGridCell}"
                                       SelectionMode="Single" AutomationProperties.Name="Upcoming payments">
                                 <DataGrid.RowStyle>
-                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource CardGridRow}" />
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource CardGridRow}">
+                                        <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick" />
+                                    </Style>
                                 </DataGrid.RowStyle>
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Header="" Width="20" CanUserResize="False" CellStyle="{StaticResource CardGridEdgeCell}">

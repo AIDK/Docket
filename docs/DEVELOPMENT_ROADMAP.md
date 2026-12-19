@@ -108,3 +108,4 @@ Tests: 244 unit, 170 integration (backup contents, pruning, incomplete backups i
 - App icon and logo: applied in M8 (exe, window, tray, sidebar). Still open: logo on toasts, wordmark in the README, checks at 200% scaling (see `docs/BRANDING_GUIDELINES.md`).
 - Date picker on the detail form uses the Windows short date (user decision 2026-12-18: leave as is).
 - Pilot (from 2026-12-19): installing the release build, toast pop-ups on the Outlook machine, a real sign-in start.
+- Pilot feedback (2026-12-19): after the last email of an import is saved the app returns to the dashboard (it stays on the Import page when a duplicate or failure needs reading); double-click on a dashboard table row opens its detail (in the Overdue, Due Today or Upcoming list); version label in Settings, version set in `Docket.Desktop.csproj` (1.0.1). Compile-checked and unit/integration tests pass; the WPF behaviour is not verified on Windows.

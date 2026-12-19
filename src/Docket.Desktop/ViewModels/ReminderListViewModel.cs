@@ -218,6 +218,9 @@ public partial class ReminderListViewModel : PageViewModel
 
     private bool CanArchiveSelected() => CanArchive && _selection.Count > 0;
 
+    /// <summary>Shows the detail of one reminder (used when another page, such as the dashboard, sends the person here).</summary>
+    public Task OpenReminderAsync(Guid id) => OpenDetailAsync(id);
+
     private async Task OpenDetailAsync(Guid id)
     {
         if (_isWorking || Detail is not null)

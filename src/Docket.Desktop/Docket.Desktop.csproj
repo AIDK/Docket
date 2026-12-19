@@ -6,6 +6,8 @@
     <UseWPF>true</UseWPF>
     <!-- Only for the tray icon (System.Windows.Forms.NotifyIcon); WPF has none. Its namespaces are not imported implicitly (they clash with WPF's). -->
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- The app version: shown in Settings and in the exe's file properties. Raise it for every build that goes to the client (docs/INSTALL.md). -->
+    <Version>1.0.1</Version>
     <Product>Docket</Product>
     <AssemblyTitle>Docket</AssemblyTitle>
     <Description>Docket</Description>

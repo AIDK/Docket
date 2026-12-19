@@ -24,6 +24,15 @@ public partial class DashboardView
         DropOutline.StrokeThickness = active ? 4 : 2;
     }
 
+    private void OnRowDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is System.Windows.Controls.DataGridRow { Item: ReminderRowViewModel row } && DataContext is DashboardViewModel viewModel)
+        {
+            viewModel.OpenRowCommand.Execute(row);
+            e.Handled = true;
+        }
+    }
+
     private async void OnImportClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not DashboardViewModel viewModel)
