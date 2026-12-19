@@ -187,8 +187,15 @@ public partial class SettingsViewModel : PageViewModel
         _lifecycle.Exit("Restore of a backup was requested in Settings");
     }
 
+    private BackupItem? _newestAutomatic;
+
+    private void ShowAutomaticBackupStatus() => AutomaticBackupStatusText = DescribeAutomaticBackups(_newestAutomatic);
+
     private string DescribeAutomaticBackups(BackupItem? newest)
     {
+        if (!_current.AutoBackupEnabled)
+            return "Automatic backups are off.";
+
         var last = newest is null
             ? "No automatic backup has been made yet."
             : $"Last automatic backup: {newest.CreatedLocal.ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.CurrentCulture)}.";
@@ -204,7 +211,8 @@ public partial class SettingsViewModel : PageViewModel
         Backups.Clear();
         foreach (var b in list)
             Backups.Add(new BackupItem(b));
-        AutomaticBackupStatusText = DescribeAutomaticBackups(Backups.FirstOrDefault(b => b.IsAutomatic));
+        _newestAutomatic = Backups.FirstOrDefault(b => b.IsAutomatic);
+        ShowAutomaticBackupStatus();
         SelectedBackup = Backups.FirstOrDefault(b => b.Name == select);
     }
 
@@ -431,6 +439,7 @@ public partial class SettingsViewModel : PageViewModel
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
         _savedBackupsToKeep = BackupsToKeepText;
+        ShowAutomaticBackupStatus();
         ErrorMessage = string.Empty;
         StatusMessage = "Saved.";
     }

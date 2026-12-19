@@ -6,7 +6,7 @@ Status: **proposal, not approved. No code until the user approves.** Parent: `PH
 Docket makes a backup by itself on a schedule, so a disk failure or bad edit does not lose the reminders, mails and attachments, without the user remembering to press "Back up now".
 
 ## What exists today (M8)
-- `IBackupService.CreateBackupAsync`: SQLite `VACUUM INTO` plus a copy of `Emails/` into `Backups\backup-<UTC time>`, built under a temporary name and renamed when complete; guarded by a semaphore so two runs never overlap; ten newest kept (`BackupLayout.KeepCount = 10`).
+- `IBackupService.CreateBackupAsync`: SQLite `VACUUM INTO` plus a copy of `Emails/` into `Backups\backup-<UTC time>`, built under a temporary name and renamed when complete; guarded by a semaphore so two runs never overlap; ten newest kept (`BackupLayout.KeepCount = 10`, now `DefaultKeepCount`; the setting decides).
 - `ReminderBackgroundService` already runs a loop (60 s default tick, wake signals after sleep/clock change). Backups are stored in the data folder, i.e. on the same disk as the data.
 - **Finding:** `AppSettings.BackupRetentionCount` (default 10, validated 1 to 100) exists but nothing reads it; `Prune` uses the constant. This item should wire it up.
 
