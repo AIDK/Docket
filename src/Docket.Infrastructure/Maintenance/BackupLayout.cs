@@ -16,6 +16,8 @@ internal static class BackupLayout
     public const string TemporaryPrefix = ".tmp-";
     public const int DefaultKeepCount = 10;
 
+    private static readonly (string Prefix, bool Automatic)[] Prefixes = [(AutomaticPrefix, true), (Prefix, false)];
+
     public static string NameFor(bool automatic, DateTime createdUtc) =>
         (automatic ? AutomaticPrefix : Prefix) + createdUtc.ToString(TimeFormat, CultureInfo.InvariantCulture);
 
@@ -37,7 +39,7 @@ internal static class BackupLayout
     {
         createdUtc = default;
         automatic = false;
-        foreach (var (prefix, isAutomatic) in new[] { (AutomaticPrefix, true), (Prefix, false) })
+        foreach (var (prefix, isAutomatic) in Prefixes)
         {
             if (name.StartsWith(prefix, StringComparison.Ordinal)
                 && DateTime.TryParseExact(name[prefix.Length..], TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed)
