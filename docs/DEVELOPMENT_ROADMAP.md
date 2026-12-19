@@ -87,8 +87,13 @@ Decisions: no automatic scheduled backups (not in the spec; can be added); resto
 Tests: 244 unit, 170 integration (backup contents, pruning, incomplete backups ignored, bad names refused, restore round trip, restore of a deleted or damaged backup, rollback when the restore fails half-way, safety folders never reused, Debug-only registration of the reset service), run in Debug and Release. A rollback bug (it would have deleted the live emails) was found by the tests and fixed. Code review: 4 rounds (the last at the user's request; its fixes: an interrupted restore is undone automatically at the next start, a finished restore is marked so it is never mistaken for one; not re-reviewed). Known limits: a restore of a very large archive runs at start with no progress window, and killing Docket during it is undone at the next start (the earlier data is in `before-restore-…`); the Settings backup list and restore dialog are untested on screen.
 **Not verified:** anything on a Windows screen (Settings Backup section layout, sidebar logo, tray icon), a run on a machine without .NET, toasts after a Release build, the toast logo (toasts still show Windows' default; the library registers the icon), start-with-Windows from a real sign-in. Open: the detail form's date picker shows the Windows short date (for example 2026/11/03) while lists show "3 Nov 2026"; WPF's DatePicker cannot take a custom format without a custom template, so it is left for a decision.
 
-## Phase 2 (after v1, not scheduled)
-- Settings: replace the teal accent with a colour from a predefined set of pastel colours (user idea, 2026-12-17). Needs the theme dictionaries to take the accent from one place and every tint to be derived or defined per choice, with contrast re-checked.
+## Phase 2
+Scope (user, 2026-12-19): accent colour choice and automatic scheduled backups, one PR each. Plan and designs: `PHASE_2_PLAN.md`, `PHASE_2_ACCENT_COLOUR_DESIGN.md`, `PHASE_2_AUTOMATIC_BACKUPS_DESIGN.md`. Other candidates in the plan are unscheduled.
+
+### Phase 2 item A: accent colour - built, awaiting manual test
+Six colours, `AccentId` setting (migration `AddAccentColour`), `AccentPalette`, `ThemeService`, swatches in Settings (apply and save on click), Docs and `docs/PHASE2_ACCENT_TEST_CHECKLIST.md`. 291 unit and 178 integration tests pass. **Not verified:** everything visual on Windows (live switching on every page, DropShadowEffect with `DynamicResource`, swatch look and keyboard focus, 150% scaling). Differences from the design draft: choosing a colour saves at once (no Save step; decided during the build to avoid reverting and half-saved state), and the title bar is not tinted by the accent (it uses the paper colour, which does not change).
+
+- (original idea) Settings: replace the teal accent with a colour from a predefined set of pastel colours (user idea, 2026-12-17). Needs the theme dictionaries to take the accent from one place and every tint to be derived or defined per choice, with contrast re-checked.
 
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |

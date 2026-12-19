@@ -29,7 +29,7 @@ Docket/
 ## 3. Core (no WPF/EF/Outlook)
 - **Entities:** `PaymentReminder`, `Attachment`, `NotificationHistory`, `AppSettings` (value model).
 - **Rules:** `ReminderRules`, `ReminderTransitions` (Pending→Paid→reopen, Cancelled), `ReminderValidator`, `SnoozeCalculator`, `NotificationPlanner` (which notification slot is due); search, sort, month grid and initials for the lists and dashboard.
-- **Abstractions:** `IReminderService`, `IEmailImportService`, `IBackupService`, `IDataResetService`, `INotificationSink`, `IWakeSignal`, `IStartupRegistration`, `ISettingsService`, `IBootstrapStore`, `TimeProvider` (BCL).
+- **Abstractions:** `IReminderService`, `IEmailImportService`, `IBackupService`, `IDataResetService`, `INotificationSink`, `IWakeSignal`, `IStartupRegistration`, `ISettingsService` (incl. `SetAccentAsync`), `IBootstrapStore`, `TimeProvider` (BCL).
 - Entity name `PaymentReminder` (not `Docket`/`InvoiceReminder`) to avoid colliding with the app namespace.
 
 ## 4. Infrastructure
@@ -38,6 +38,7 @@ Docket/
 | Persistence | `DocketDbContext`, configurations, migrations, repositories, SQLite pragmas (WAL, foreign keys) |
 | Import | OLE data-object reader (`FileGroupDescriptorW`/`FileContents`, IStorage/IStream), MSG writer, MSG parser (MsgReader), attachment extraction, duplicate detection, staging + atomic move |
 | Storage | data-directory layout, filename sanitising, collision handling, missing-file handling |
+| Appearance | `AccentPalette` (Core) holds the selectable accent colours; `ThemeService` (Desktop) replaces the accent brushes in the application resources; the choice is `AppSettings.AccentId` |
 | Backup | `BackupService`: SQLite `VACUUM INTO` + file copy of `Emails/` into `Backups/backup-<time>` (ten newest kept); `RestoreApplier` applies a staged restore at the next start, before the database is opened |
 | Reminders | `ReminderBackgroundService` (hosted service), scheduling queries |
 | Notifications | `NotificationEngine`, `NotificationActionHandler` (`ToastNotificationSink` and `ToastActivationRouter` are in `Docket.Desktop/Notifications`) |

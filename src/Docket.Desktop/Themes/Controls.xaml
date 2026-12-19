@@ -27,7 +27,7 @@
                     <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="12"
                             Padding="{TemplateBinding Padding}">
                         <Border.Effect>
-                            <DropShadowEffect Color="{StaticResource TealColor}" Opacity="0.3" BlurRadius="8" ShadowDepth="2" Direction="270" />
+                            <DropShadowEffect Color="{DynamicResource TealColor}" Opacity="0.3" BlurRadius="8" ShadowDepth="2" Direction="270" />
                         </Border.Effect>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>

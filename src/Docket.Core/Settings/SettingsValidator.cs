@@ -1,3 +1,5 @@
+using Docket.Core.Appearance;
+
 namespace Docket.Core.Settings;
 
 /// <summary>Plain validation of settings values. Returns one message per problem; empty means valid.</summary>
@@ -23,6 +25,9 @@ public static class SettingsValidator
 
         if (settings.BackupRetentionCount is < MinBackupRetention or > MaxBackupRetention)
             errors.Add($"Backups to keep must be between {MinBackupRetention} and {MaxBackupRetention}.");
+
+        if (!AccentPalette.IsKnown(settings.AccentId))
+            errors.Add("The accent colour is not one of the available colours.");
 
         if (!Enum.IsDefined(settings.DefaultReminderPreference))
             errors.Add("Default reminder preference is not a known value.");

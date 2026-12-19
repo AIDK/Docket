@@ -1,3 +1,4 @@
+using Docket.Core.Appearance;
 using Docket.Core.Entities;
 
 namespace Docket.Core.Settings;
@@ -20,6 +21,9 @@ public class AppSettings
     public bool StartWithWindows { get; set; }
     public bool StartMinimised { get; set; }
     public int BackupRetentionCount { get; set; } = 10;
+
+    /// <summary>Id of the chosen accent colour (see <see cref="AccentPalette"/>).</summary>
+    public string AccentId { get; set; } = AccentPalette.DefaultId;
 
     public AppSettings Clone() => (AppSettings)MemberwiseClone();
 }

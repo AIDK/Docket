@@ -28,6 +28,47 @@
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0"
                    Text="Reminders only appear while Docket is running. Closing the window keeps it running in the tray; use Exit in the tray menu to stop it." />
 
+        <TextBlock Text="ACCENT COLOUR" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
+        <ItemsControl ItemsSource="{Binding Accents}" Margin="0,2,0,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Width="40" Height="40" Margin="0,0,10,0" Cursor="Hand" ToolTip="{Binding Name}"
+                            Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Accent colour {0}'}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid>
+                                    <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="Transparent" />
+                                    <Ellipse Margin="5" Fill="{Binding SwatchBrush}" />
+                                    <TextBlock x:Name="Check" Text="&#x2713;" Foreground="White" FontSize="16" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource InkBrush}" />
+                                        <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Ink2Brush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0"
+                   Text="Changes the colour of buttons, links and the menu. It applies straight away and is remembered. Status colours (overdue, due today, paid) never change." />
+        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" Foreground="{DynamicResource OverdueBrush}"
+                   Text="{Binding AccentMessage}" />
+
         <TextBlock Text="DATA FOLDER" Style="{StaticResource LabelText}" Margin="0,28,0,0" />
         <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource FieldTextBox}"
                  AutomationProperties.Name="Data folder" />

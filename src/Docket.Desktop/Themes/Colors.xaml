@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Mint palette (docs/UI_DESIGN_GUIDELINES.md). Views reference the semantic brushes only. -->
+    <!-- Mint palette (docs/UI_DESIGN_GUIDELINES.md). Views reference the semantic brushes only.
+         The "Teal", Panel, Sidebar, HeaderBand, RowHover and MintStroke entries are the DEFAULT accent (Teal). At run time
+         ThemeService replaces the matching brushes with the accent the person chose (Core: AccentPalette), so keep both in step. -->
     <Color x:Key="PaperColor">#FAFDFC</Color>       <!-- window and content background -->
     <Color x:Key="SurfaceColor">#FFFFFF</Color>     <!-- cards -->
     <Color x:Key="PanelColor">#E3F5F1</Color>       <!-- mint panel: drop zone, selected nav item -->
