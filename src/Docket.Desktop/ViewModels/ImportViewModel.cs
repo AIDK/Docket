@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Docket.Core.Entities;
 using Docket.Core.Import;
 using Docket.Core.Settings;
+using Docket.Desktop.Navigation;
 using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
@@ -19,11 +20,13 @@ public partial class ImportViewModel : PageViewModel
     private readonly IEmailImportService _import;
     private readonly ISettingsService _settings;
     private readonly TimeProvider _clock;
+    private readonly INavigationService _navigation;
     private readonly ILogger<ImportViewModel> _logger;
     private readonly CancellationToken _shutdown;
 
-    public ImportViewModel(IEmailImportService import, ISettingsService settings, TimeProvider clock, AppShutdown shutdown, ILogger<ImportViewModel> logger)
+    public ImportViewModel(IEmailImportService import, ISettingsService settings, TimeProvider clock, INavigationService navigation, AppShutdown shutdown, ILogger<ImportViewModel> logger)
     {
+        _navigation = navigation;
         _import = import;
         _settings = settings;
         _clock = clock;
@@ -239,6 +242,7 @@ public partial class ImportViewModel : PageViewModel
         if (sender is not RegistrationViewModel form)
             return;
 
+        var returnToDashboard = false;
         BeginOperation(); // no drop may start while this moves on
         try
         {
@@ -262,6 +266,7 @@ public partial class ImportViewModel : PageViewModel
             }
 
             await StartNextRegistrationAsync();
+            returnToDashboard = ShouldReturnToDashboard();
         }
         catch (OperationCanceledException)
         {
@@ -276,7 +281,30 @@ public partial class ImportViewModel : PageViewModel
         {
             EndOperation();
         }
+
+        if (returnToDashboard)
+        {
+            try
+            {
+                await _navigation.NavigateToAsync(PageId.Dashboard, _shutdown);
+            }
+            catch (OperationCanceledException)
+            {
+                // The application is closing.
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Returning to the dashboard after the last registration failed.");
+            }
+        }
     }
+
+    // When the last waiting email has been dealt with and nothing needs reading (no duplicate or failure to show), the work is done.
+    private bool ShouldReturnToDashboard()
+        => Registration is null
+           && Results.All(r => r.Outcome is ImportOutcome.Registered or ImportOutcome.Skipped)
+           && Results.Any(r => r.Outcome == ImportOutcome.Registered)
+           && _navigation.Current == this;
 
     private void UpdateSummary()
     {

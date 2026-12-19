@@ -75,6 +75,9 @@
         <Button Content="Restore selected backup…" Command="{Binding RestoreBackupCommand}" Style="{StaticResource SecondaryButton}"
                 HorizontalAlignment="Left" Margin="0,8,0,0" />
 
+        <TextBlock Text="{Binding VersionText}" Style="{StaticResource CaptionText}" Margin="0,48,0,0"
+                   AutomationProperties.Name="Docket version" />
+
         <StackPanel Visibility="{Binding ShowTestingTools, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="TESTING" Style="{StaticResource LabelText}" Margin="0,48,0,0" />
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8"

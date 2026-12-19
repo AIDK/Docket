@@ -51,6 +51,9 @@ public partial class SettingsViewModel : PageViewModel
     /// <summary>The testing section exists only where the reset service is registered (Debug builds), never in a release.</summary>
     public bool ShowTestingTools => _reset is not null;
 
+    /// <summary>The app version (from the assembly), shown as a small label so support can tell which build is running.</summary>
+    public string VersionText { get; } = AppVersion.Text;
+
     public ObservableCollection<BackupItem> Backups { get; } = [];
 
     [ObservableProperty]
