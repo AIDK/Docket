@@ -87,7 +87,8 @@ public partial class SettingsViewModel : PageViewModel
             ShowAccent(item.Id);
             try
             {
-                await _settingsService.SetAccentAsync(item.Id, cancellationToken);
+                // No token: a single-column write is quick, and a cancel arriving after it committed must not leave screen and database apart.
+                await _settingsService.SetAccentAsync(item.Id, CancellationToken.None);
                 _committedAccent = item.Id;
                 _current.AccentId = item.Id; // a later Save of the other settings must not write the old colour back
             }
@@ -95,8 +96,6 @@ public partial class SettingsViewModel : PageViewModel
             {
                 // Back to what is stored (also after a cancel: _committedAccent is only advanced once the write has returned).
                 ShowAccent(_committedAccent);
-                if (ex is OperationCanceledException)
-                    throw;
                 _logger.LogError(ex, "Saving the accent colour {Accent} failed.", item.Id);
                 AccentMessage = "The colour could not be saved. Details were written to the log.";
             }
@@ -230,7 +229,19 @@ public partial class SettingsViewModel : PageViewModel
 
     public override async Task OnNavigatedToAsync(CancellationToken cancellationToken)
     {
-        _current = await _settingsService.GetAsync(cancellationToken);
+        // Read and apply the stored colour inside the gate, so a colour click that is still being written cannot be overtaken by an older read.
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            _current = await _settingsService.GetAsync(cancellationToken);
+            _committedAccent = _current.AccentId;
+            ShowAccent(_committedAccent);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+
         NotifyTimeText = _current.NotifyTime.ToString(SettingsInputParser.NotifyTimeFormat, System.Globalization.CultureInfo.InvariantCulture);
         LongOverdueDaysText = _current.LongOverdueDays.ToString(System.Globalization.CultureInfo.InvariantCulture);
         // Whether Docket starts at sign-in is what Windows says (the task can be removed in Task Scheduler), not what was last saved.
@@ -245,9 +256,7 @@ public partial class SettingsViewModel : PageViewModel
 
         StartWithWindows = _current.StartWithWindows;
         StartMinimised = _current.StartMinimised;
-        _committedAccent = _current.AccentId;
-        foreach (var a in Accents)
-            a.IsSelected = string.Equals(a.Id, _committedAccent, StringComparison.OrdinalIgnoreCase);
+
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
         try

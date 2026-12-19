@@ -40,7 +40,7 @@
                     <Button Width="40" Height="40" Margin="0,0,10,0" Cursor="Hand" ToolTip="{Binding Name}"
                             Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                             CommandParameter="{Binding}"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Accent colour {0}'}">
+                            AutomationProperties.Name="{Binding AutomationName}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Grid>
