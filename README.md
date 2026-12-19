@@ -31,6 +31,11 @@ The app can:
 
 Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
+## Roadmap
+[![Docket roadmap timeline](docs/roadmap/roadmap-timeline.png)](docs/ROADMAP.md)
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the full visual roadmap, including every screen and what has been verified.
+
 ## Requirements
 - Windows 10 or 11 (64-bit).
 - To import: **Classic** Outlook for Microsoft 365. New Outlook and Outlook on the web do not support this drag format.
@@ -65,7 +70,7 @@ docs/                      specification, architecture, ADRs, design guidelines,
 - [docs/PROJECT_SPECIFICATION.md](docs/PROJECT_SPECIFICATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)
 - [docs/OUTLOOK_INTEGRATION.md](docs/OUTLOOK_INTEGRATION.md), [docs/M1_FINDINGS.md](docs/M1_FINDINGS.md), [docs/NOTIFICATION_DESIGN.md](docs/NOTIFICATION_DESIGN.md)
 - [docs/UI_DESIGN_GUIDELINES.md](docs/UI_DESIGN_GUIDELINES.md) (current "Mint" design), [docs/BRANDING_GUIDELINES.md](docs/BRANDING_GUIDELINES.md) (logo and icon rules; applied in M8)
-- [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
+- [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), [docs/ROADMAP.md](docs/ROADMAP.md) (visual roadmap)
 - [docs/DECISIONS/](docs/DECISIONS/): ADR-001 tech stack, ADR-002 email import, ADR-003 background processing, ADR-004 UI styling
 - [docs/INSTALL.md](docs/INSTALL.md): install, data folder, backup and restore
 - Manual test checklists: [M2](docs/M2_TEST_CHECKLIST.md), [M3](docs/M3_TEST_CHECKLIST.md), [M4](docs/M4_TEST_CHECKLIST.md), [M5](docs/M5_TEST_CHECKLIST.md), [M6](docs/M6_TEST_CHECKLIST.md), [M7](docs/M7_TEST_CHECKLIST.md), [M8](docs/M8_TEST_CHECKLIST.md)
