@@ -1,6 +1,6 @@
 # Phase 2 plan (draft for discussion)
 
-Status: **planning only**. Nothing here is approved or scheduled. Per CLAUDE.md, no Phase 2 item starts without the user's explicit approval, and nothing outside the spec is built without discussing it first. Branch: `claude/phase-2-planning` (from `main` at 5617386, v1.0.1).
+Status: **Phase 2 is done (v1.1.0, 2026-12-19, now with the client pilot): items A and B are built, merged and verified.** The rest of this document is the original planning text; candidates C to J (and the second backup folder) remain unscheduled. Original status: planning only. Nothing here is approved or scheduled. Per CLAUDE.md, no Phase 2 item starts without the user's explicit approval, and nothing outside the spec is built without discussing it first. Branch: `claude/phase-2-planning` (from `main` at 5617386, v1.0.1).
 
 ## Inputs
 - Roadmap "Phase 2" entry: pastel accent colour choice in Settings (user, 2026-12-17).

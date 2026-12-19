@@ -1,6 +1,6 @@
 # Phase 2, item B: automatic scheduled backups (design draft)
 
-Status: **proposal, not approved. No code until the user approves.** Parent: `PHASE_2_PLAN.md`. One PR.
+Status: **built, merged and verified (v1.1.0, 2026-12-19; in the client pilot).** Original status: proposal, not approved. Parent: `PHASE_2_PLAN.md`. One PR.
 
 ## Goal
 Docket makes a backup by itself on a schedule, so a disk failure or bad edit does not lose the reminders, mails and attachments, without the user remembering to press "Back up now".

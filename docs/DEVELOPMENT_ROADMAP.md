@@ -99,7 +99,7 @@ Differences from the design draft: a Daily option was dropped (weekly only, as d
 
 - (original idea) Settings: replace the teal accent with a colour from a predefined set of pastel colours (user idea, 2026-12-17). Needs the theme dictionaries to take the accent from one place and every tint to be derived or defined per choice, with contrast re-checked.
 
-**Version 1.1.0 (2026-12-19):** Phase 2 release number (accent colour choice and automatic weekly backups). Raised in `Docket.Desktop.csproj`; a client build made after PR 25 (automatic backups) is merged contains both items.
+**Version 1.1.0 (2026-12-19):** Phase 2 release number (accent colour choice and automatic weekly backups). Raised in `Docket.Desktop.csproj`; a client build made after PR 25 (automatic backups) is merged contains both items. **v1.1.0 is with the client pilot (user, 2026-12-19)**, including accent colours and automatic weekly backups.
 
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |
