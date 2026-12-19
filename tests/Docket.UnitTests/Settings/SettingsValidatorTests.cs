@@ -48,4 +48,14 @@ public class SettingsValidatorTests
     [Fact]
     public void Validate_NullSettings_Throws()
         => Assert.Throws<ArgumentNullException>(() => SettingsValidator.Validate(null!));
+
+    [Fact]
+    public void Validate_UnknownAccent_ReturnsError()
+        => Assert.Single(SettingsValidator.Validate(new AppSettings { AccentId = "magenta" }));
+
+    [Theory]
+    [InlineData("teal")]
+    [InlineData("Lavender")]
+    public void Validate_KnownAccent_NoErrors(string id)
+        => Assert.Empty(SettingsValidator.Validate(new AppSettings { AccentId = id }));
 }

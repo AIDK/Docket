@@ -1,3 +1,4 @@
+using Docket.Core.Appearance;
 using Docket.Core.Settings;
 using Docket.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,10 @@ public sealed class SettingsService : ISettingsService
         var row = await context.ApplicationSettings
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == AppSettings.SingletonId, cancellationToken);
-        return row ?? new AppSettings();
+        var settings = row ?? new AppSettings();
+        // A hand-edited or future database may name a colour this version does not know; show the default instead of failing later saves.
+        settings.AccentId = AccentPalette.Resolve(settings.AccentId).Id;
+        return settings;
     }
 
     public async Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
@@ -43,5 +47,23 @@ public sealed class SettingsService : ISettingsService
             context.ApplicationSettings.Add(toSave);
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SetAccentAsync(string accentId, CancellationToken cancellationToken = default)
+    {
+        var choice = AccentPalette.Find(accentId)
+            ?? throw new ArgumentException("The accent colour is not one of the available colours.", nameof(accentId));
+
+        await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        var changed = await context.ApplicationSettings
+            .Where(s => s.Id == AppSettings.SingletonId)
+            .ExecuteUpdateAsync(u => u.SetProperty(s => s.AccentId, choice.Id), cancellationToken);
+
+        if (changed == 0)
+        {
+            // No settings row yet (nothing was ever saved): create it with the defaults plus this colour.
+            context.ApplicationSettings.Add(new AppSettings { AccentId = choice.Id });
+            await context.SaveChangesAsync(cancellationToken);
+        }
     }
 }

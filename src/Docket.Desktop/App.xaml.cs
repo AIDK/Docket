@@ -1,9 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Docket.Core.Appearance;
 using Docket.Core.Import;
 using Docket.Core.Notifications;
 using Docket.Core.Reminders;
+using Docket.Core.Settings;
 using Docket.Core.Startup;
 using Docket.Core.Storage;
 using Docket.Desktop.Interop;
@@ -116,6 +118,7 @@ public partial class App : Application
             services.AddSingleton<IWakeSignal, SystemEventsWakeSignal>();
             services.AddSingleton<AppShutdown>();
             services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+            services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IFileOpener, ShellFileOpener>();
             services.AddSingleton<ReminderPageServices>();
             services.AddSingleton<INavigationService, NavigationService>();
@@ -154,6 +157,17 @@ public partial class App : Application
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _log.LogWarning(ex, "Checking for orphaned email folders failed; continuing.");
+            }
+
+            // The chosen accent colour goes on before the host and any window start, so the first frame already has it. A failure keeps the default.
+            try
+            {
+                var saved = await _services.GetRequiredService<ISettingsService>().GetAsync();
+                _services.GetRequiredService<IThemeService>().Apply(AccentPalette.Resolve(saved.AccentId));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log.LogWarning(ex, "Applying the saved accent colour failed; using the default.");
             }
 
             // After the database is ready: the background service reads it as soon as it starts.

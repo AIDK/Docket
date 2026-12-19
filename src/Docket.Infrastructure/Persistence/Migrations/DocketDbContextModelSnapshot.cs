@@ -197,6 +197,13 @@ namespace Docket.Infrastructure.Persistence.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AccentId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("teal");
+
                     b.Property<int>("BackupRetentionCount")
                         .HasColumnType("INTEGER");
 

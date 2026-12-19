@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Docket.Core.Appearance;
 using Docket.Core.Maintenance;
 using Docket.Core.Settings;
 using Docket.Core.Startup;
@@ -19,10 +20,13 @@ public partial class SettingsViewModel : PageViewModel
     private readonly IAppLifecycle _lifecycle;
     private readonly ImportViewModel _import;
     private readonly IConfirmationService _confirmation;
+    private readonly IThemeService _theme;
+    private readonly SemaphoreSlim _writeGate = new(1, 1); // never disposed: a command may still be finishing when the page is dropped
+    private string _committedAccent = AccentPalette.DefaultId;
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
     {
         _settingsService = settingsService;
         _startup = startup;
@@ -31,6 +35,7 @@ public partial class SettingsViewModel : PageViewModel
         _lifecycle = lifecycle;
         _import = import;
         _confirmation = confirmation;
+        _theme = theme;
         _logger = logger;
         DataFolder = paths.Root;
     }
@@ -55,6 +60,60 @@ public partial class SettingsViewModel : PageViewModel
     public string VersionText { get; } = AppVersion.Text;
 
     public ObservableCollection<BackupItem> Backups { get; } = [];
+
+    public IReadOnlyList<AccentItem> Accents { get; } = AccentPalette.All.Select(c => new AccentItem(c)).ToList();
+
+    [ObservableProperty]
+    private string _accentMessage = string.Empty;
+
+    /// <summary>
+    /// Appearance is applied and saved the moment a colour is chosen (there is nothing to get wrong, so no Save step).
+    /// Only the accent column is written, so other fields being edited on this page stay unsaved. Choosing a colour and Save
+    /// take turns (<see cref="_writeGate"/>) so neither can write over the other.
+    /// </summary>
+    [RelayCommand]
+    private async Task SelectAccentAsync(AccentItem? item, CancellationToken cancellationToken)
+    {
+        if (item is null || item.Id == _committedAccent)
+            return;
+
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (item.Id == _committedAccent)
+                return;
+
+            AccentMessage = string.Empty;
+            ShowAccent(item.Id);
+            try
+            {
+                await _settingsService.SetAccentAsync(item.Id, cancellationToken);
+                _committedAccent = item.Id;
+                _current.AccentId = item.Id; // a later Save of the other settings must not write the old colour back
+            }
+            catch (Exception ex)
+            {
+                // Back to what is stored (also after a cancel: _committedAccent is only advanced once the write has returned).
+                ShowAccent(_committedAccent);
+                if (ex is OperationCanceledException)
+                    throw;
+                _logger.LogError(ex, "Saving the accent colour {Accent} failed.", item.Id);
+                AccentMessage = "The colour could not be saved. Details were written to the log.";
+            }
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    private void ShowAccent(string id)
+    {
+        var choice = AccentPalette.Resolve(id);
+        _theme.Apply(choice);
+        foreach (var a in Accents)
+            a.IsSelected = a.Id == choice.Id;
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreBackupCommand))]
@@ -186,6 +245,9 @@ public partial class SettingsViewModel : PageViewModel
 
         StartWithWindows = _current.StartWithWindows;
         StartMinimised = _current.StartMinimised;
+        _committedAccent = _current.AccentId;
+        foreach (var a in Accents)
+            a.IsSelected = string.Equals(a.Id, _committedAccent, StringComparison.OrdinalIgnoreCase);
         _savedNotifyTime = NotifyTimeText;
         _savedLongOverdue = LongOverdueDaysText;
         try
@@ -249,6 +311,19 @@ public partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private async Task SaveAsync(CancellationToken cancellationToken)
     {
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            await SaveCoreAsync(cancellationToken);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    private async Task SaveCoreAsync(CancellationToken cancellationToken)
+    {
         StatusMessage = string.Empty;
 
         if (!SettingsInputParser.TryBuild(_current, NotifyTimeText, LongOverdueDaysText, out var updated, out var errors))
@@ -259,6 +334,7 @@ public partial class SettingsViewModel : PageViewModel
 
         updated.StartWithWindows = StartWithWindows;
         updated.StartMinimised = StartMinimised;
+        updated.AccentId = _committedAccent; // taken inside the gate, after any colour change has finished
 
         // Windows first: if it refuses, nothing is saved. (If saving fails afterwards, the page next time shows what Windows really does.)
         var startupChanged = false;
