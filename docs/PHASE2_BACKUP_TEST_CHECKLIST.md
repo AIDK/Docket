@@ -1,6 +1,6 @@
 # Phase 2 automatic backups: manual test checklist (Windows)
 
-Status: **not yet run.** Use the pilot-style build from the PR branch (`dotnet run --project src/Docket.Desktop` closes the tray copy first). Use a copy of real data or sample data; backups hold everything.
+Status: **run by the user on 2026-12-19: backups and the automatic backup work.** Steps 5 and 10 (clock change, full disk) were not run. Use the pilot-style build from the PR branch (`dotnet run --project src/Docket.Desktop` closes the tray copy first). Use a copy of real data or sample data; backups hold everything.
 
 1. Settings > Backup shows: "Back up automatically, once a week" (ticked), Monday/Friday (Monday chosen), a line about the last automatic backup, "Backups to keep" (10). The page opens without errors.
 2. Start Docket fresh (no automatic backup yet). About 2 to 3 minutes later `Backups\backup-auto-<date>-<time>` appears and Settings (reopen the page) says "Last automatic backup: <that time>". The log has "Automatic backup is due" and "Backup created".
