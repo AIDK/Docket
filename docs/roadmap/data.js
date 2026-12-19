@@ -1,5 +1,5 @@
 window.D={
-stats:[["9","milestones + 3 releases"],["v1.1.0","current version"],["527","automated tests","326 unit, 201 integration"],["26","pull requests","through PR 26"]],
+stats:[["9","milestones + 3 releases"],["v1.1.0","current version","with the client pilot"],["527","automated tests","326 unit, 201 integration"],["27","pull requests","through PR 27"]],
 lanes:[
  ["Plan & prove","#7c8cf8"],["Foundation","#00a991"],["Core features","#00b99f"],["Experience","#f0a43a"],["Release & safety","#e5605f"],["Planned","#9fb0ad"]],
 days:["Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Next"],
@@ -14,9 +14,9 @@ items:[
  {id:"M7",t:"Dashboard",lane:3,s:2,e:2,ic:"📊",sum:"The home screen.",pts:["Stat tiles, drop zone, upcoming payments, month calendar, recent activity","Drop an email anywhere in the window, or pick a .msg file","Search and sort on every list; open email and attachments"],st:"done",img:"page-01-dashboard.png",tests:"244 unit, 150 integration"},
  {id:"M8",t:"Backup, restore & release",lane:4,s:2,e:2,ic:"📦",sum:"Safe to hand to a client.",pts:["Backup and restore from Settings, with rollback if a restore fails","Official logo and icon applied","Self-contained zip that runs with no .NET installed, plus install guide"],st:"done",tests:"244 unit, 170 integration"},
  {id:"1.0.1",t:"Pilot fixes",lane:4,s:3,e:3,ic:"🩹",sum:"First feedback from the pilot.",pts:["Back to the dashboard after the last email is saved","Double-click a dashboard row to open it","Version shown in Settings"],st:"done",img:"page-09-reminder-detail.png"},
- {id:"P2-A",t:"Accent colours",lane:3,s:3,e:3,ic:"🎨",sum:"Pick your own accent colour.",pts:["Six colours, applied and saved instantly","Text contrast re-checked for every colour","Verified by you on Windows"],st:"done"},
- {id:"P2-B",t:"Automatic weekly backups",lane:4,s:3,e:3,ic:"💾",sum:"Backups without remembering.",pts:["Weekly on Monday (default) or Friday, on by default","Automatic and manual backups kept separately, free-disk check","Every backup is complete; restore accepts both kinds"],st:"done",tests:"326 unit, 201 integration"},
- {id:"NOW",t:"Client pilot",lane:4,s:4,e:4,ic:"🚀",sum:"Running now: real use, toast pop-ups on the Outlook machine.",pts:["Started 19 Dec","Fixes ship as 1.0.x patch releases"],st:"now"},
+ {id:"P2-A",t:"Accent colours",lane:3,s:3,e:3,ic:"🎨",sum:"Pick your own accent colour.",pts:["Six colours, applied and saved instantly","Text contrast re-checked for every colour","Verified by you on Windows","Now with the client pilot (v1.1.0)"],st:"done"},
+ {id:"P2-B",t:"Automatic weekly backups",lane:4,s:3,e:3,ic:"💾",sum:"Backups without remembering.",pts:["Weekly on Monday (default) or Friday, on by default","Automatic and manual backups kept separately, free-disk check","Every backup is complete; restore accepts both kinds","Now with the client pilot (v1.1.0)"],st:"done",tests:"326 unit, 201 integration"},
+ {id:"NOW",t:"Client pilot",lane:4,s:4,e:4,ic:"🚀",sum:"Running now with v1.1.0: real use, toast pop-ups on the Outlook machine.",pts:["Started 19 Dec; accent colours and automatic backups are in the pilot too","Fixes ship as patch releases"],st:"now"},
  {id:"G",t:"Toast logo + sign-in check",lane:5,s:4,e:4,ic:"🖼️",sum:"Toasts still show Windows' default icon. Also check a real sign-in start.",pts:["Effort: small"],st:"plan"},
  {id:"F",t:"Auto-archive old paid",lane:5,s:4,e:4,ic:"🗄️",sum:"A view and auto-archive for paid items older than 90 days.",pts:["Effort: small"],st:"plan"},
  {id:"E",t:"Export to CSV",lane:5,s:4,e:4,ic:"📤",sum:"Hand a list to a bookkeeper. No email body or attachment content.",pts:["Effort: small"],st:"plan"},
@@ -28,6 +28,7 @@ ver:[
  ["ok","Toasts, Snooze, Mark as paid, Open Docket, tray and Exit"],
  ["ok","Dashboard, calendar, open email and attachments, overdue shown correctly"],
  ["ok","Accent colours and automatic backup settings on Windows"],
+ ["ok","v1.1.0 (accent colours + automatic backups) is with the client pilot"],
  ["warn","Sleep and wake, due-today by clock change, digest of 4+ notices: automated tests only"],
  ["warn","Attachment drag, Explorer file drag and 25 MB+ email: not run"],
  ["todo","Run on a PC with no .NET, restore round trip, a real sign-in start"],

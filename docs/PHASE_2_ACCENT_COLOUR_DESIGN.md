@@ -1,6 +1,6 @@
 # Phase 2, item A: accent colour choice (design draft)
 
-Status: **proposal, not approved. No code until the user approves.** Parent: `PHASE_2_PLAN.md`. One PR.
+Status: **built, merged and verified (v1.1.0, 2026-12-19; in the client pilot).** Original status: proposal, not approved. Parent: `PHASE_2_PLAN.md`. One PR.
 
 ## Goal
 Settings lets the user pick the app's accent colour from a small predefined set of pastel colours. The choice is saved and applied at the next start of the window, preferably live.

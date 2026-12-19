@@ -3,7 +3,7 @@
 Docket is a local Windows desktop app that turns emails in Classic Outlook into payment reminders. Drag an invoice email in, set a due date, and Docket keeps the original email and attachments on your machine and reminds you when payment is due. Nothing leaves your computer, and Outlook is not needed after the import.
 
 ## Status
-All milestones M0 to M8 are built and merged to `main` (last updated 2026-12-18).
+All milestones M0 to M8 and both Phase 2 items are built and merged to `main`. **Version 1.1.0 is with the client pilot** (last updated 2026-12-19).
 
 | Milestone | State |
 |---|---|
@@ -17,7 +17,7 @@ All milestones M0 to M8 are built and merged to `main` (last updated 2026-12-18)
 | M7 Dashboard | Done; verified on the Classic Outlook machine (register, edit, open attachments and email, due dates, past-due shows overdue) |
 | M8 Testing and release | Built and merged (backup/restore, release build, icon and logo, install guide). Manual run of [docs/M8_TEST_CHECKLIST.md](docs/M8_TEST_CHECKLIST.md) pending |
 
-**Next:** the user installs the release build on 2026-12-19 and the client starts a pilot. The pilot also covers Windows toast pop-ups on the Outlook machine, which have not been tested there yet. Fixes from the M8 checklist and the pilot go into follow-up PRs.
+**Next:** the client pilot (started 2026-12-19, running v1.1.0 with accent colours and automatic weekly backups) also covers Windows toast pop-ups on the Outlook machine, which have not been tested there yet. Fixes from the pilot and from the M8 checklist go into follow-up PRs. Further ideas are listed, unscheduled, in [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md).
 
 **Known limits:** the date picker on the detail form shows dates in the Windows short format (for example 2026/11/03) while lists show "3 Nov 2026" (user decision to leave it). Windows toasts use native styling without the Docket logo. Not run on Windows: attachment drag, Explorer file and 25 MB+ email imports (M3), sleep/wake, due-today by clock change and the 4+ digest (M5).
 
@@ -29,7 +29,7 @@ The app can:
 - Back up the database and stored emails from Settings (also automatically once a week, Monday or Friday; every backup is complete; the newest N of each kind are kept; N is "Backups to keep", default 10) and restore one at the next start; the data from before a restore is kept.
 - Ship as one self-contained exe plus a zip (no .NET needed). The "Delete all test data" button exists in Debug builds only.
 
-Phase 2 idea: choose the accent colour from a set of pastel colours in Settings. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
+Phase 2 (done, v1.1.0): choose the accent colour from six colours in Settings (applied and saved at once) and automatic weekly backups. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Roadmap
 [![Docket roadmap timeline](docs/roadmap/roadmap-timeline.png)](docs/ROADMAP.md)
