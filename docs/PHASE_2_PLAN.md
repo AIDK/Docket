@@ -9,7 +9,7 @@ Status: **planning only**. Nothing here is approved or scheduled. Per CLAUDE.md,
 - **Pilot feedback** (client starts 2026-12-19). This is the main input and does not exist yet: the scope below is provisional until it arrives. v1 fixes keep going to `main` as patch releases (1.0.x); Phase 2 is 1.1.0 and later.
 
 ## Scope decision (user, 2026-12-19)
-In scope for Phase 2: **A (accent colour choice)** and **B (automatic scheduled backups)**. All other candidates below stay unscheduled until the user says otherwise. Still open: order relative to pilot fixes, PR granularity, and whether to push this branch.
+In scope for Phase 2: **A (accent colour choice)** and **B (automatic scheduled backups)**. All other candidates below stay unscheduled until the user says otherwise. One PR per item (user, 2026-12-19). Still open: order relative to pilot fixes.
 
 ## Candidate items
 Effort: S under a day, M a few days, L about a week or more. "Spec" says whether it touches a spec rule that would need the user's decision.
@@ -44,5 +44,5 @@ Effort: S under a day, M a few days, L about a week or more. "Spec" says whether
 ## Decisions needed from the user
 1. Which candidates are in scope for Phase 2, and which are out (C, D and E need a yes because they go beyond the spec)?
 2. Wait for the pilot's first findings before fixing the order?
-3. Should Phase 2 work be one PR per item or one per milestone as in v1?
-4. Is the branch to be pushed now? (Currently local only.)
+3. Decided: one PR per item.
+4. Decided: branch pushed.
