@@ -38,4 +38,4 @@ Close Docket (tray menu > Exit Docket), replace `Docket.exe` with the new one, s
 - Send the newest file in `Logs\` when asking for help.
 
 ## Version number (for whoever builds the release)
-The version is set once, in `<Version>` in `src/Docket.Desktop/Docket.Desktop.csproj`. Raise it before every build that goes to the client (for example 1.0.1 to 1.0.2). It appears as a small label at the bottom of **Settings** ("Docket version 1.0.2") and in the exe's file properties (Details tab), so you can tell which build the client runs.
+The version is set once, in `<Version>` in `src/Docket.Desktop/Docket.Desktop.csproj`. Raise it before every build that goes to the client (for example 1.0.1 to 1.0.2). It appears as a small label in the **Storage and about** card on **Settings** ("Docket version 1.0.2") and in the exe's file properties (Details tab), so you can tell which build the client runs.

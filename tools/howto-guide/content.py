@@ -95,13 +95,14 @@ _BASE = [
   ],
   tip=None, shot=None, mock="toast"),
  dict(id="settings", n=11, title="Settings, colours and backups", kicker="Make it yours", icon="gear",
-  lead="Open Settings at the bottom of the menu. Choose Save settings after you change something.",
+  lead="Open Settings at the bottom of the menu. It is grouped into cards. Choose Save settings, at the bottom of the window, after you change something.",
   steps=[
-   ("Reminder time","The time of day when reminders appear, on a 24-hour clock, for example 09:00."),
-   ("Long-overdue prompt","How many days overdue before Docket asks if you still need to pay."),
-   ("Start with Windows","Tick Start Docket when I sign in to Windows so reminders are always on. Add Start in the tray to keep the window closed."),
-   ("Accent colour","Pick one of six colours. It applies and saves at once."),
-   ("Back up","Choose Back up now, or let Docket back up by itself once a week (Monday or Friday). To restore, pick a backup and choose Restore selected backup; it is applied the next time Docket starts."),
+   ("Reminder time","In the Reminders card, set the time of day when reminders appear, on a 24-hour clock, for example 09:00."),
+   ("Long-overdue prompt","Also under Reminders: how many days overdue before Docket asks if you still need to pay."),
+   ("Start with Windows","In the Starting Docket card, tick Start Docket when I sign in to Windows so reminders are always on. Add Start in the tray to keep the window closed."),
+   ("Accent colour","In the Appearance card, pick one of six colours. It applies and saves at once."),
+   ("Back up","In the Backup card, choose Back up now, or let Docket back up by itself once a week (Monday or Friday). To restore, pick a backup and choose Restore selected backup; it is applied the next time Docket starts."),
+   ("Data folder and version","The Storage and about card shows where your data is kept and which version of Docket you have."),
   ],
   tip="Your emails, attachments and database live in the data folder shown in Settings. Nothing is sent over the internet.",
   shot=("settings",.17,.08,.55,.8)),
@@ -156,7 +157,7 @@ out[1]=register; out[6]=snooze; out[7]=paid
 out+= [archive,restore,S["notify"],S["settings"],S["help"]]
 for i,s in enumerate(out,1): s["n"]=i
 SECTIONS=out
-# rects as fractions of each screenshot (dashboard/all 1920x1080, detail 1920x1200, settings 1920x1700)
+# rects as fractions of each screenshot (dashboard/all 1920x1080, detail 1920x1200, settings 1920x1300)
 SPOTS={
  "start":[None,None,(.021,.92,.089,.06)],
  "register":[(.004,.157,.115,.039),(.14,.271,.689,.084),(.746,.293,.068,.039),None,None],
@@ -168,5 +169,5 @@ SPOTS={
  "paid":[(.157,.833,.07,.038),(.004,.328,.115,.035),None],
  "archive":[(.95,.60,.025,.03),(.909,.93,.0745,.037)],
  "restore":[(.004,.361,.115,.035),(.157,.385,.052,.038),(.214,.385,.102,.038)],
- "settings":[(.157,.101,.0625,.031),(.157,.172,.0625,.031),(.157,.245,.292,.035),(.157,.334,.156,.024),(.157,.729,.07,.0265)],
+ "settings":[(.168,.187,.264,.048),(.168,.251,.264,.048),(.168,.396,.182,.054),(.167,.61,.158,.052),(.467,.426,.262,.16),(.467,.682,.262,.099)],
 }

@@ -65,7 +65,7 @@
 
         <!-- Navigation -->
         <DockPanel Grid.Column="0" LastChildFill="True" Background="{DynamicResource SidebarBrush}">
-            <StackPanel DockPanel.Dock="Top" Margin="34,32,0,22" AutomationProperties.Name="Docket">
+            <StackPanel DockPanel.Dock="Top" Margin="34,24,0,14" AutomationProperties.Name="Docket">
                 <!-- Official symbol (assets/branding/docket-icon.svg, converted to Themes/Logo.xaml). -->
                 <Image Source="{StaticResource DocketLogo}" Width="42" Height="40" HorizontalAlignment="Left"
                        RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Docket logo" />
@@ -73,11 +73,11 @@
             </StackPanel>
 
             <!-- Bottom of the menu: Settings, then the background status. The text comes from Windows (notifications on or off). -->
-            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
                 <Button Style="{StaticResource HowToEntry}" Content="{Binding HowToItem}" Command="{Binding OpenGuideCommand}" />
                 <ItemsControl Focusable="False" ItemsSource="{Binding SettingsItems}" ItemTemplate="{StaticResource NavEntryTemplate}" />
                 <!-- Quiet status: small grey text with a teal dot, and a text link to minimise. -->
-                <StackPanel Margin="38,18,16,0">
+                <StackPanel Margin="38,12,16,0">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource TealBrush}" />
                         <TextBlock Text="Running in background" Style="{StaticResource CaptionText}" />

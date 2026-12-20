@@ -18,7 +18,7 @@ python tools/howto-guide/build_guide.py
 ```
 - Text and chapters: `tools/howto-guide/content.py` (`SECTIONS`). Highlight rectangles per step (fractions of each screenshot): `SPOTS` in the same file.
 - Screenshots: `docs/howto-guide/screenshots/*.png`. They were taken with `tools\Capture-Docket.ps1` against **made-up sample data only** (never real data). When the UI changes, retake them (1920 wide; Settings and the reminder detail page taller so nothing is cut off), then adjust `SPOTS` if a button moved.
-- The screenshots were taken from the 1.1.0 build (before the How To entry existed), so the menu in them has no How To item. Retake them when the UI next changes. The profile initials and the data-folder path in them were replaced with neutral ones (JD, C:\Users\You\...).
+- The screenshots were taken from the 1.1.0 build (before the How To entry existed), so the menu in them has no How To item, except `settings.png`, retaken on 2026-12-20 (1920x1300, Release build) for the grouped layout. Retake the others when their pages change. The profile initials and the data-folder path in them were replaced with neutral ones (JD, C:\Users\You\...).
 - Never include real names, amounts or invoice numbers in the screenshots or text.
 - Raise `<Version>` in `Docket.Desktop.csproj` for every client build (v1.2.0 adds this guide).
 
