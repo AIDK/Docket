@@ -44,6 +44,13 @@
             <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
         </Style>
 
+        <!-- The How To entry looks like a menu entry but runs a command (opens the guide in the browser). -->
+        <Style x:Key="HowToEntry" TargetType="Button" BasedOn="{StaticResource NavItemButton}">
+            <Setter Property="ContentTemplate" Value="{StaticResource NavItemTemplate}" />
+            <Setter Property="AutomationProperties.Name" Value="How To" />
+            <Setter Property="ToolTip" Value="Open the How To guide in your browser" />
+        </Style>
+
         <DataTemplate x:Key="NavEntryTemplate">
             <Button Style="{StaticResource NavEntry}" />
         </DataTemplate>
@@ -67,6 +74,7 @@
 
             <!-- Bottom of the menu: Settings, then the background status. The text comes from Windows (notifications on or off). -->
             <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,16">
+                <Button Style="{StaticResource HowToEntry}" Content="{Binding HowToItem}" Command="{Binding OpenGuideCommand}" />
                 <ItemsControl Focusable="False" ItemsSource="{Binding SettingsItems}" ItemTemplate="{StaticResource NavEntryTemplate}" />
                 <!-- Quiet status: small grey text with a teal dot, and a text link to minimise. -->
                 <StackPanel Margin="38,18,16,0">
