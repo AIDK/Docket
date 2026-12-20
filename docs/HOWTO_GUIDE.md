@@ -23,7 +23,7 @@ python tools/howto-guide/build_guide.py
 - Raise `<Version>` in `Docket.Desktop.csproj` for every client build (v1.2.0 adds this guide).
 
 ## Not verified
-The page was checked in a desktop browser (light and dark, hover rings, enlarge, search). The WPF menu entry and opening the page from the real exe need a run on Windows: see the checklist below.
+The page was checked in a desktop browser (light and dark, hover rings, enlarge, search). The menu entry and opening the page from the real exe were clicked on Windows on 2026-12-20 and worked; the checklist below stays for later builds.
 
 ## Windows check
 1. Start Docket. The menu shows **How To** (help icon) just above Settings; hovering shows a tooltip.

@@ -37,7 +37,7 @@ def mock(kind):
                 '<div class="mr-grid"><div><div class="mr-l">SUPPLIER</div><div class="mr-f">Cape Fibre Internet</div></div>'
                 '<div><div class="mr-l">PAYMENT DUE DATE</div><div class="mr-f">2026/12/28</div></div>'
                 '<div><div class="mr-l">REMIND ME</div><div class="mr-f">Three days before ⌄</div></div></div>'
-                '<div class="mr-hint">You will be reminded on Thursday 25 December 2026.</div>'
+                '<div class="mr-hint">You will be reminded on Friday 25 December 2026.</div>'
                 '<div class="mr-l">NOTES</div><div class="mr-f mr-n">Pay from the business account.</div>'
                 '<div class="mr-btns"><span class="mr-p">Save reminder</span><span class="mr-s">Skip this email</span></div></div></div>')
     if kind=="faq":
