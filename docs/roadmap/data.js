@@ -1,8 +1,8 @@
 window.D={
-stats:[["9","milestones + 3 releases"],["v1.1.0","current version","with the client pilot"],["527","automated tests","326 unit, 201 integration"],["27","pull requests","through PR 27"]],
+stats:[["9","milestones + 5 releases"],["v1.2.1","current version","pilot has v1.1.0"],["541","automated tests","326 unit, 215 integration"],["33","pull requests","through PR 33"]],
 lanes:[
  ["Plan & prove","#7c8cf8"],["Foundation","#00a991"],["Core features","#00b99f"],["Experience","#f0a43a"],["Release & safety","#e5605f"],["Planned","#9fb0ad"]],
-days:["Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Next"],
+days:["Wed 16 Dec","Thu 17 Dec","Fri 18 Dec","Sat 19 Dec","Sun 20 Dec","Next"],
 items:[
  {id:"M0",t:"Planning",lane:0,s:0,e:0,ic:"📐",sum:"Spec, architecture, ADRs and design mockups.",pts:["Full specification and architecture docs, three ADRs","Decisions: .NET 10, entity PaymentReminder, Serilog, src/tests layout","UI direction chosen through mockups (later replaced by the Mint look)"],st:"done"},
  {id:"M1",t:"Outlook drag-and-drop proof",lane:0,s:1,e:1,ic:"🧪",sum:"The riskiest assumption, tested first: can a Classic Outlook email be dragged into a WPF window?",pts:["Throwaway proof-of-concept app run on a real Outlook machine","Verdict: GO. Findings documented in M1_FINDINGS.md","Works with Classic Outlook only (not New Outlook)"],st:"done"},
@@ -16,19 +16,23 @@ items:[
  {id:"1.0.1",t:"Pilot fixes",lane:4,s:3,e:3,ic:"🩹",sum:"First feedback from the pilot.",pts:["Back to the dashboard after the last email is saved","Double-click a dashboard row to open it","Version shown in Settings"],st:"done",img:"page-09-reminder-detail.png"},
  {id:"P2-A",t:"Accent colours",lane:3,s:3,e:3,ic:"🎨",sum:"Pick your own accent colour.",pts:["Six colours, applied and saved instantly","Text contrast re-checked for every colour","Verified by you on Windows","Now with the client pilot (v1.1.0)"],st:"done"},
  {id:"P2-B",t:"Automatic weekly backups",lane:4,s:3,e:3,ic:"💾",sum:"Backups without remembering.",pts:["Weekly on Monday (default) or Friday, on by default","Automatic and manual backups kept separately, free-disk check","Every backup is complete; restore accepts both kinds","Now with the client pilot (v1.1.0)"],st:"done",tests:"326 unit, 201 integration"},
- {id:"NOW",t:"Client pilot",lane:4,s:4,e:4,ic:"🚀",sum:"Running now with v1.1.0: real use, toast pop-ups on the Outlook machine.",pts:["Started 19 Dec; accent colours and automatic backups are in the pilot too","Fixes ship as patch releases"],st:"now"},
- {id:"G",t:"Toast logo + sign-in check",lane:5,s:4,e:4,ic:"🖼️",sum:"Toasts still show Windows' default icon. Also check a real sign-in start.",pts:["Effort: small"],st:"plan"},
- {id:"F",t:"Auto-archive old paid",lane:5,s:4,e:4,ic:"🗄️",sum:"A view and auto-archive for paid items older than 90 days.",pts:["Effort: small"],st:"plan"},
- {id:"E",t:"Export to CSV",lane:5,s:4,e:4,ic:"📤",sum:"Hand a list to a bookkeeper. No email body or attachment content.",pts:["Effort: small"],st:"plan"},
- {id:"D",t:"Recurring reminders",lane:5,s:4,e:4,ic:"🔁",sum:"Rent and subscriptions: the next occurrence appears after Paid.",pts:["Effort: medium to large","Changes status rules"],st:"plan"}
+ {id:"HOW",t:"In-app How To guide",lane:3,s:4,e:4,ic:"📖",sum:"A built-in user guide, opened from a How To menu entry.",pts:["Midnight Spotlight design with light and dark mode, bundled offline in the exe","Full uncropped screenshots with made-up reminders only","Released as v1.2.0 (PR 30); the menu link was checked on Windows"],st:"done"},
+ {id:"SET",t:"Settings in cards",lane:3,s:4,e:4,ic:"🗂️",sum:"Settings regrouped into clear section cards.",pts:["Reminders, Starting Docket, Appearance, Backup, Storage and about","Two columns with a Save bar that stays in view","How To guide and install guide updated; released as v1.2.1 (PRs 32 and 33)"],st:"done"},
+ {id:"NOW",t:"Client pilot",lane:4,s:5,e:5,ic:"🚀",sum:"Running now (pilot has v1.1.0; main is v1.2.1): real use, toast pop-ups on the Outlook machine.",pts:["Started 19 Dec; accent colours and automatic backups are in the pilot too","Fixes ship as patch releases"],st:"now"},
+ {id:"G",t:"Toast logo + sign-in check",lane:5,s:5,e:5,ic:"🖼️",sum:"Toasts still show Windows' default icon. Also check a real sign-in start.",pts:["Effort: small"],st:"plan"},
+ {id:"F",t:"Auto-archive old paid",lane:5,s:5,e:5,ic:"🗄️",sum:"A view and auto-archive for paid items older than 90 days.",pts:["Effort: small"],st:"plan"},
+ {id:"E",t:"Export to CSV",lane:5,s:5,e:5,ic:"📤",sum:"Hand a list to a bookkeeper. No email body or attachment content.",pts:["Effort: small"],st:"plan"},
+ {id:"D",t:"Recurring reminders",lane:5,s:5,e:5,ic:"🔁",sum:"Rent and subscriptions: the next occurrence appears after Paid.",pts:["Effort: medium to large","Changes status rules"],st:"plan"}
 ],
-shots:[["page-01-dashboard.png","Dashboard"],["page-02-due-today.png","Due Today"],["page-03-upcoming.png","Upcoming"],["page-04-overdue.png","Overdue"],["page-05-all-reminders.png","All Reminders"],["page-06-paid.png","Paid"],["page-07-archive.png","Archive"],["page-09-reminder-detail.png","Reminder detail"],["page-08-settings.png","Settings (before Phase 2 additions)"]],
+shots:[["page-01-dashboard.png","Dashboard"],["page-02-due-today.png","Due Today"],["page-03-upcoming.png","Upcoming"],["page-04-overdue.png","Overdue"],["page-05-all-reminders.png","All Reminders"],["page-06-paid.png","Paid"],["page-07-archive.png","Archive"],["page-09-reminder-detail.png","Reminder detail"],["page-08-settings.png","Settings (older layout, before the card regroup)"]],
 ver:[
  ["ok","Drag-and-drop from Classic Outlook, registration, edit, paid, snooze, archive, delete"],
  ["ok","Toasts, Snooze, Mark as paid, Open Docket, tray and Exit"],
  ["ok","Dashboard, calendar, open email and attachments, overdue shown correctly"],
  ["ok","Accent colours and automatic backup settings on Windows"],
  ["ok","v1.1.0 (accent colours + automatic backups) is with the client pilot"],
+ ["ok","How To menu entry and the new Settings layout (v1.2.x) opened on Windows"],
+ ["warn","How To guide: click-to-enlarge and Ctrl+K not checked in the user's own browser"],
  ["warn","Sleep and wake, due-today by clock change, digest of 4+ notices: automated tests only"],
  ["warn","Attachment drag, Explorer file drag and 25 MB+ email: not run"],
  ["todo","Run on a PC with no .NET, restore round trip, a real sign-in start"],
