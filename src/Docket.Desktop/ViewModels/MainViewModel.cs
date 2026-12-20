@@ -15,6 +15,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private readonly IReminderService _reminders;
     private readonly AppShutdown _shutdown;
     private readonly IAppLifecycle _lifecycle;
+    private readonly IGuideOpener _guide;
+    private readonly IUserMessageService _messages;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current; // created on the UI thread
     private readonly TimeProvider _clock;
@@ -24,8 +26,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public MainViewModel(
         INavigationService navigation, IReminderService reminders, ReminderChangeNotifier changes, AppShutdown shutdown, TimeProvider clock,
-        NotificationChannelStatus notifications, IAppLifecycle lifecycle, ILogger<MainViewModel> logger)
+        NotificationChannelStatus notifications, IAppLifecycle lifecycle, IGuideOpener guide, IUserMessageService messages, ILogger<MainViewModel> logger)
     {
+        _guide = guide;
+        _messages = messages;
         Notifications = notifications;
         _lifecycle = lifecycle;
         _navigation = navigation;
@@ -61,6 +65,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<NavigationItemViewModel> MainItems { get; }
     public IReadOnlyList<NavigationItemViewModel> SettingsItems { get; }
+
+    /// <summary>The How To entry above Settings. It opens the guide in the browser; it is not a page.</summary>
+    public ActionItemViewModel HowToItem { get; } = new("How To", "IconHelp");
 
     [ObservableProperty]
     private PageViewModel? _currentPage;
@@ -145,6 +152,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
         {
             _logger.LogError(ex, "Refreshing the current page after a change failed.");
         }
+    }
+
+    [RelayCommand]
+    private async Task OpenGuideAsync()
+    {
+        var problem = await _guide.OpenAsync();
+        if (problem is not null)
+            _messages.ShowProblem("How To", problem);
     }
 
     [RelayCommand]

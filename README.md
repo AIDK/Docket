@@ -27,6 +27,7 @@ The app can:
 - Edit a reminder, mark it paid or reopen it, snooze it (tomorrow, 3 days, 1 week), archive or restore it, permanently delete it from the Archive, archive several at once, and open the stored email and attachments (executable files warn first). A prompt offers to archive long-overdue reminders (number of days is a setting).
 - Notify with native Windows toasts (reminder date, due date, then daily while overdue; more than three at once become one summary) with Snooze, Mark as paid and Open Docket buttons that also work when Docket is closed. Closing the window keeps Docket in the tray; a second launch brings the first window forward; Settings can start Docket at sign-in (optionally in the tray).
 - Back up the database and stored emails from Settings (also automatically once a week, Monday or Friday; every backup is complete; the newest N of each kind are kept; N is "Backups to keep", default 10) and restore one at the next start; the data from before a restore is kept.
+- Open a built-in **How To** guide from the menu (a modern, searchable page with a light and dark mode and full-size screenshots, bundled in the exe; see [docs/HOWTO_GUIDE.md](docs/HOWTO_GUIDE.md)).
 - Ship as one self-contained exe plus a zip (no .NET needed). The "Delete all test data" button exists in Debug builds only.
 
 Phase 2 (done, v1.1.0): choose the accent colour from six colours in Settings (applied and saved at once) and automatic weekly backups. Details: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).

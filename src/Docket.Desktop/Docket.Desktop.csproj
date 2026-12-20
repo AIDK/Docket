@@ -7,7 +7,7 @@
     <!-- Only for the tray icon (System.Windows.Forms.NotifyIcon); WPF has none. Its namespaces are not imported implicitly (they clash with WPF's). -->
     <UseWindowsForms>true</UseWindowsForms>
     <!-- The app version: shown in Settings and in the exe's file properties. Raise it for every build that goes to the client (docs/INSTALL.md). -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Docket</Product>
     <AssemblyTitle>Docket</AssemblyTitle>
     <Description>Docket</Description>
@@ -29,6 +29,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Docket.Core\Docket.Core.csproj" />
     <ProjectReference Include="..\Docket.Infrastructure\Docket.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The How To guide: one self-contained HTML page (screenshots inline, no network), opened in the default browser from the menu. Source and rebuild steps: docs/HOWTO_GUIDE.md. -->
+    <EmbeddedResource Include="Guide\how-to.html" LogicalName="Docket.Guide.how-to.html" />
   </ItemGroup>
 
   <ItemGroup>

@@ -9,5 +9,6 @@
     <Geometry x:Key="IconList">M6,3 H18 Q20,3 20,5 V19 Q20,21 18,21 H6 Q4,21 4,19 V5 Q4,3 6,3 Z M8,8 H16 M8,12 H16 M8,16 H13</Geometry>
     <Geometry x:Key="IconCheck">M12,3 A9,9 0 1 1 11.99,3 Z M8,12 L11,15 L16,9</Geometry>
     <Geometry x:Key="IconArchive">M3,5 H21 V9 H3 Z M5,9 V19 H19 V9 M10,13 H14</Geometry>
+    <Geometry x:Key="IconHelp">M12,3 A9,9 0 1 1 11.99,3 Z M9.6,9.4 A2.4,2.4 0 1 1 12.6,11.7 Q12,12.1 12,13.2 M12,16.6 V17</Geometry>
     <Geometry x:Key="IconGear">M12,9 A3,3 0 1 1 11.99,9 Z M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7,7 M17,17 L19,19 M19,5 L17,7 M7,17 L5,19</Geometry>
 </ResourceDictionary>
