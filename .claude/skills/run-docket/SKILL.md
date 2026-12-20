@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File tools\Capture-Docket.ps1 [-Width 1280 -
 - Builds Debug, starts `Docket.exe`, waits for the main window, optionally resizes it, captures it with `PrintWindow`, then closes the app (force-kill after 5 s).
 - Isolated: sets `DOCKET_ROOT` to a new temp folder, so the DB starts empty and real data is never touched. It aborts if Docket is already running or the build lacks the override.
 - `-SeedFrom <folder>` copies a prepared data root (`Data\Database\reminders.db`) so screens show sample reminders (fake data only).
-- `-AllPages` (with `-Out` as a folder, no extension) clicks every sidebar entry via UI Automation and saves `page-NN-<slug>.png`. Update the page list in the script when menu entries are renamed.
+- `-AllPages` (with `-Out` as a folder, no extension) moves the mouse pointer to the screen corner while capturing (restored afterwards), clicks every sidebar entry via UI Automation and saves `page-NN-<slug>.png`. Update the page list in the script when menu entries are renamed.
 - Screenshots go to `shots\` (git-ignored; never commit). Open the PNG with the Read tool and actually look at it; a blank frame means the launch failed.
 - Minimum supported window is 1280x660 (default 1600x900).
 
