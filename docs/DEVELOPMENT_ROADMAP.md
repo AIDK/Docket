@@ -102,7 +102,7 @@ Differences from the design draft: a Daily option was dropped (weekly only, as d
 **Version 1.1.0 (2026-12-19):** Phase 2 release number (accent colour choice and automatic weekly backups). Raised in `Docket.Desktop.csproj`; a client build made after PR 25 (automatic backups) is merged contains both items. **v1.1.0 is with the client pilot (user, 2026-12-19)**, including accent colours and automatic weekly backups.
 
 ### In-app How To guide (2026-12-20, v1.2.0)
-Built on the user's request: a modern HTML user guide ("Midnight Spotlight" design with light and dark mode, chosen by the user from five researched styles) built into the exe and opened from a **How To** menu entry above Settings. Details, rebuild steps and the Windows check: [docs/HOWTO_GUIDE.md](HOWTO_GUIDE.md). Tests: 11 integration tests for `GuideFileStore` (213 integration, 326 unit in total). Not verified on Windows: the WPF menu entry and opening the page from the exe.
+Built on the user's request: a modern HTML user guide ("Midnight Spotlight" design with light and dark mode, chosen by the user from five researched styles) built into the exe and opened from a **How To** menu entry above Settings. Details, rebuild steps and the Windows check: [docs/HOWTO_GUIDE.md](HOWTO_GUIDE.md). Tests: 13 integration tests for `GuideFileStore` (215 integration, 326 unit in total). Verified on Windows (2026-12-20): the menu entry opens the guide in the browser. Not checked there: click-to-enlarge and Ctrl+K in the user's own browser.
 
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |

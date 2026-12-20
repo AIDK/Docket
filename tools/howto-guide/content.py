@@ -79,7 +79,7 @@ _BASE = [
   lead="Keep your lists short. Archive what you no longer need to see.",
   steps=[
    ("Archive one","Use the ... menu at the end of a row and choose Archive, or open the reminder and choose Archive."),
-   ("Archive many","Tick several rows (hold Ctrl or Shift) and choose Archive selected at the bottom."),
+   ("Archive many","Select several rows (hold Ctrl or Shift) and choose Archive selected at the bottom."),
    ("Restore","Open the Archive list, open a reminder and choose Restore."),
    ("Delete for good","In the Archive choose Delete permanently. Docket asks you to confirm because this removes the stored email and attachments."),
   ],
@@ -142,7 +142,7 @@ snooze["steps"]=[("Open the reminder","Double-click it in a list."),
 paid=sec("paid",shot=("detail",0,0,1,1))
 archive=sec("archive",shot=("all",0,0,1,1),title="Archive reminders",lead="Keep your lists short. Archive what you no longer need to see.")
 archive["steps"]=[("Archive one","Use the ... menu at the end of a row and choose Archive, or open the reminder and choose Archive."),
- ("Archive many","Tick several rows (hold Ctrl or Shift) and choose Archive selected at the bottom.")]
+ ("Archive many","Select several rows (hold Ctrl or Shift) and choose Archive selected at the bottom.")]
 archive["tip"]="When a payment has been overdue for a long time (30 days by default), Docket asks \"Still need to pay this?\" with Mark as paid, Archive or Keep."
 restore=dict(id="restore",title="Restore or delete for good",kicker="Tidying up",icon="archive",
  lead="Archived reminders are not lost. You can bring one back, or remove it for good.",
