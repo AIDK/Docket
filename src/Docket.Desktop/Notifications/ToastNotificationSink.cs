@@ -21,7 +21,7 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
         ArgumentNullException.ThrowIfNull(items);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var persistent = (await settings.GetAsync(cancellationToken).ConfigureAwait(false)).KeepNoticesOnScreen;
+        var persistent = await ReadKeepOnScreenAsync(cancellationToken).ConfigureAwait(false);
 
         if (asDigest)
         {
@@ -34,6 +34,20 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
         }
 
         return DeliveryResult.Sent();
+    }
+
+    /// <summary>The option is cosmetic, so a failed settings read must never stop a payment notice: fall back to a normal toast.</summary>
+    private async Task<bool> ReadKeepOnScreenAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return (await settings.GetAsync(cancellationToken).ConfigureAwait(false)).KeepNoticesOnScreen;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not read the keep-notices-on-screen setting; showing a normal toast.");
+            return false;
+        }
     }
 
     /// <summary>A short message with no buttons, for example when a button on a toast could not be carried out.</summary>
