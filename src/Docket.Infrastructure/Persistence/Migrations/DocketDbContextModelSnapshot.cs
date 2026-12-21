@@ -223,6 +223,11 @@ namespace Docket.Infrastructure.Persistence.Migrations
                     b.Property<int>("DefaultReminderPreference")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("KeepNoticesOnScreen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("LongOverdueDays")
                         .HasColumnType("INTEGER");
 

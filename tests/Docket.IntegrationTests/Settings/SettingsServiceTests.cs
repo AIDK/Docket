@@ -32,6 +32,7 @@ public class SettingsServiceTests
             LongOverdueDays = 60,
             DefaultReminderPreference = ReminderPreference.SevenDaysBefore,
             StartMinimised = true,
+            KeepNoticesOnScreen = true,
         });
         var loaded = await service.GetAsync();
 
@@ -39,6 +40,18 @@ public class SettingsServiceTests
         Assert.Equal(60, loaded.LongOverdueDays);
         Assert.Equal(ReminderPreference.SevenDaysBefore, loaded.DefaultReminderPreference);
         Assert.True(loaded.StartMinimised);
+        Assert.True(loaded.KeepNoticesOnScreen);
+    }
+
+    [Fact]
+    public async Task GetAsync_FirstUse_KeepNoticesOnScreenIsOff()
+    {
+        await using var env = new TestEnvironment();
+        await env.InitializeDatabaseAsync();
+
+        var loaded = await env.Get<ISettingsService>().GetAsync();
+
+        Assert.False(loaded.KeepNoticesOnScreen);
     }
 
     [Fact]

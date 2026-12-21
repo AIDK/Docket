@@ -39,7 +39,7 @@ Id, PaymentReminderId (FK, cascade delete), FileName (original), StoredFileName 
 Id, PaymentReminderId (FK, cascade), NotificationType (Reminder, Overdue, Snoozed...), ScheduledDate (UTC), SentDate (UTC, nullable), Status (Pending, Sent, Failed, Skipped), ErrorMessage. Unique index `(PaymentReminderId, NotificationType, ScheduledDate)` is the duplicate-notification guard.
 
 ### ApplicationSettings
-Single-row table: NotifyTime (local TimeOnly), LongOverdueDays, DefaultReminderPreference, CheckIntervalSeconds, StartWithWindows, StartMinimised, BackupRetentionCount. Backups always go to `Backups/` in the data directory. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
+Single-row table: NotifyTime (local TimeOnly), LongOverdueDays, DefaultReminderPreference, CheckIntervalSeconds, StartWithWindows, StartMinimised, KeepNoticesOnScreen, BackupRetentionCount. Backups always go to `Backups/` in the data directory. The **data directory path itself** cannot live only in the DB it locates: bootstrap it from `%LocalAppData%\Docket\bootstrap.json`.
 
 ## Notes
 - Import (M3): `SenderEmail` is stored lower case and `EmailReceivedDate` is truncated to whole seconds, so the subject + sender + received-time duplicate check is an exact match. Duplicate detection runs in this order: identical `ContentHash`, same `MessageId`, same normalised subject (reply/forward prefixes stripped) + `SenderEmail` + `EmailReceivedDate`. `StoredFileName` is unique per reminder case-insensitively. Files live under `Emails/{yyyy}/{MM}/{ReminderId:N}/` (`original.msg`, `attachments/`), created from `Staging/{id:N}/` by a directory rename.

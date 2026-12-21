@@ -1,5 +1,6 @@
 using CommunityToolkit.WinUI.Notifications;
 using Docket.Core.Notifications;
+using Docket.Core.Settings;
 using Microsoft.Extensions.Logging;
 using Windows.UI.Notifications;
 
@@ -10,27 +11,29 @@ namespace Docket.Desktop.Notifications;
 /// <see cref="NotificationText"/>), never the email body or an amount, because it can be read on a locked screen. Buttons on a
 /// toast are handled by <see cref="ToastActivationRouter"/>, whether Docket is running or was closed.
 /// </summary>
-public sealed class ToastNotificationSink(ILogger<ToastNotificationSink> logger) : INotificationSink
+public sealed class ToastNotificationSink(ISettingsService settings, ILogger<ToastNotificationSink> logger) : INotificationSink
 {
     private const string Group = "docket";
     private const string DigestTag = "digest";
 
-    public Task<DeliveryResult> DeliverAsync(IReadOnlyList<NotificationItem> items, bool asDigest, CancellationToken cancellationToken)
+    public async Task<DeliveryResult> DeliverAsync(IReadOnlyList<NotificationItem> items, bool asDigest, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(items);
         cancellationToken.ThrowIfCancellationRequested();
 
+        var persistent = (await settings.GetAsync(cancellationToken).ConfigureAwait(false)).KeepNoticesOnScreen;
+
         if (asDigest)
         {
-            Show(BuildDigest(items), DigestTag);
+            Show(BuildDigest(items, persistent), DigestTag);
         }
         else
         {
             foreach (var item in items)
-                Show(BuildSingle(item), item.ReminderId.ToString());
+                Show(BuildSingle(item, persistent), item.ReminderId.ToString());
         }
 
-        return Task.FromResult(DeliveryResult.Sent());
+        return DeliveryResult.Sent();
     }
 
     /// <summary>A short message with no buttons, for example when a button on a toast could not be carried out.</summary>
@@ -50,9 +53,16 @@ public sealed class ToastNotificationSink(ILogger<ToastNotificationSink> logger)
         return setting == NotificationSetting.Enabled;
     }
 
-    private static ToastContentBuilder BuildSingle(NotificationItem item)
+    /// <summary>The Reminder scenario keeps a toast on screen until the person acts; it needs a button or a dismiss control, which every toast built here has.</summary>
+    private static ToastContentBuilder NewContent(bool persistent)
     {
-        var builder = new ToastContentBuilder()
+        var builder = new ToastContentBuilder();
+        return persistent ? builder.SetToastScenario(ToastScenario.Reminder) : builder;
+    }
+
+    private static ToastContentBuilder BuildSingle(NotificationItem item, bool persistent)
+    {
+        var builder = NewContent(persistent)
             .AddArgument(NotificationAction.ActionKey, NotificationAction.ValueOf(NotificationActionKind.Open))
             .AddArgument(NotificationAction.ReminderKey, item.ReminderId.ToString())
             .AddText(NotificationText.Title(item), hintMaxLines: 1)
@@ -71,9 +81,9 @@ public sealed class ToastNotificationSink(ILogger<ToastNotificationSink> logger)
         return builder;
     }
 
-    private static ToastContentBuilder BuildDigest(IReadOnlyList<NotificationItem> items)
+    private static ToastContentBuilder BuildDigest(IReadOnlyList<NotificationItem> items, bool persistent)
     {
-        var builder = new ToastContentBuilder()
+        var builder = NewContent(persistent)
             .AddArgument(NotificationAction.ActionKey, NotificationAction.ValueOf(NotificationActionKind.Open))
             .AddText(NotificationText.DigestTitle(items.Count))
             .AddText(NotificationText.DigestSummary(items));

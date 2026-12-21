@@ -15,6 +15,7 @@ internal sealed class AppSettingsConfiguration : IEntityTypeConfiguration<AppSet
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.DefaultReminderPreference).HasConversion<int>();
+        builder.Property(s => s.KeepNoticesOnScreen).HasDefaultValue(false);
         builder.Property(s => s.AutoBackupEnabled).HasDefaultValue(true);
         builder.Property(s => s.AutoBackupDay).HasConversion<int>().HasDefaultValue(DayOfWeek.Monday);
         builder.Property(s => s.AccentId).HasMaxLength(32).IsRequired().HasDefaultValue(AccentPalette.DefaultId);

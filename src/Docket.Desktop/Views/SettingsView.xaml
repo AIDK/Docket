@@ -80,6 +80,14 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+                        <Border Style="{StaticResource SettingsRowDivider}">
+                            <StackPanel>
+                                <CheckBox Content="Keep notices on screen until I act" IsChecked="{Binding KeepNoticesOnScreen}"
+                                          AutomationProperties.Name="Keep notices on screen until I act" />
+                                <TextBlock Style="{StaticResource CaptionText}" Margin="28,3,0,0"
+                                           Text="Otherwise Windows hides a notice after a few seconds; it stays in the Action Center either way." />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 
