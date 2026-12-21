@@ -95,6 +95,9 @@ public partial class App : Application
             services.AddDocketInfrastructure(paths);
             services.AddSingleton<ToastNotificationSink>();
             services.Replace(ServiceDescriptor.Singleton<INotificationSink>(sp => sp.GetRequiredService<ToastNotificationSink>())); // replaces the M5 logging stand-in
+            services.AddSingleton<INotificationChannelProbe, ToastChannelProbe>();
+            services.AddSingleton<IDoNotDisturbProbe, WnfDoNotDisturbProbe>();
+            services.AddSingleton<INoticeMessenger>(sp => sp.GetRequiredService<ToastNotificationSink>());
             services.AddSingleton<NotificationChannelStatus>();
             services.AddSingleton<ToastActivationRouter>();
             services.AddSingleton<AppLifecycle>();
@@ -129,7 +132,7 @@ public partial class App : Application
             services.AddSingleton<EmailDropService>();
             services.AddTransient(sp => new DashboardViewModel(
                 sp.GetRequiredService<ReminderPageServices>(), sp.GetRequiredService<INavigationService>(),
-                sp.GetRequiredService<EmailDropService>(), UserInitials.From(WindowsUserName.Get())));
+                sp.GetRequiredService<EmailDropService>(), sp.GetRequiredService<NotificationChannelStatus>(), UserInitials.From(WindowsUserName.Get())));
             services.AddSingleton<ImportViewModel>(); // keeps staged emails while the person moves between pages
             services.AddTransient<MainWindow>();
             _host = builder.Build();

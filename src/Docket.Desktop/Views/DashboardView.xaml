@@ -146,6 +146,13 @@
                 <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" Margin="0,0,0,12"
                            Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Assertive" />
 
+                <Border Background="{DynamicResource OverdueTintBrush}" CornerRadius="12" Padding="16,10" Margin="0,0,0,16"
+                        Visibility="{Binding Notifications.HasWarning, Converter={StaticResource BoolToVisibility}}"
+                        AutomationProperties.Name="Notification warning">
+                    <TextBlock Text="{Binding Notifications.WarningText}" Style="{StaticResource BodyText}" Foreground="{DynamicResource InkBrush}"
+                               FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                </Border>
+
                 <Border Background="{DynamicResource DueTodayTintBrush}" CornerRadius="12" Padding="16,10" Margin="0,0,0,16"
                         Visibility="{Binding HasPendingImport, Converter={StaticResource BoolToVisibility}}">
                     <DockPanel>

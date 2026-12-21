@@ -11,7 +11,7 @@ namespace Docket.Desktop.Notifications;
 /// <see cref="NotificationText"/>), never the email body or an amount, because it can be read on a locked screen. Buttons on a
 /// toast are handled by <see cref="ToastActivationRouter"/>, whether Docket is running or was closed.
 /// </summary>
-public sealed class ToastNotificationSink(ISettingsService settings, ILogger<ToastNotificationSink> logger) : INotificationSink
+public sealed class ToastNotificationSink(ISettingsService settings, ILogger<ToastNotificationSink> logger) : INotificationSink, INoticeMessenger
 {
     private const string Group = "docket";
     private const string DigestTag = "digest";

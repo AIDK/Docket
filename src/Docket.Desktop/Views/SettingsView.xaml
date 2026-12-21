@@ -88,6 +88,15 @@
                                            Text="Otherwise Windows hides a notice after a few seconds; it stays in the Action Center either way." />
                             </StackPanel>
                         </Border>
+                        <Border Style="{StaticResource SettingsRowDivider}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Notifications.WarningText}" Style="{StaticResource SettingsMessage}" Margin="0,0,0,12"
+                                           Foreground="{DynamicResource OverdueBrush}" FontWeight="SemiBold" />
+                                <Button Content="Send test notice" Command="{Binding SendTestNoticeCommand}" HorizontalAlignment="Left" Style="{StaticResource SecondaryButton}"
+                                        AutomationProperties.Name="Send a test notice" />
+                                <TextBlock Text="{Binding TestNoticeMessage}" Style="{StaticResource SettingsMessage}" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 
