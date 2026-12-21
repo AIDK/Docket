@@ -7,6 +7,7 @@ using Docket.Core.Settings;
 using Docket.Core.Startup;
 using Docket.Core.Storage;
 using Docket.Desktop.Presentation;
+using Docket.Desktop.Notifications;
 using Microsoft.Extensions.Logging;
 
 namespace Docket.Desktop.ViewModels;
@@ -22,12 +23,13 @@ public partial class SettingsViewModel : PageViewModel
     private readonly IConfirmationService _confirmation;
     private readonly IThemeService _theme;
     private readonly IAutomaticBackupStatus _autoStatus;
+    private readonly INoticeMessenger _noticeMessenger;
     private readonly SemaphoreSlim _writeGate = new(1, 1); // never disposed: a command may still be finishing when the page is dropped
     private string _committedAccent = AccentPalette.DefaultId;
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, IAutomaticBackupStatus autoStatus, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, IAutomaticBackupStatus autoStatus, NotificationChannelStatus notifications, INoticeMessenger noticeMessenger, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
     {
         _settingsService = settingsService;
         _startup = startup;
@@ -38,6 +40,8 @@ public partial class SettingsViewModel : PageViewModel
         _confirmation = confirmation;
         _theme = theme;
         _autoStatus = autoStatus;
+        Notifications = notifications;
+        _noticeMessenger = noticeMessenger;
         _logger = logger;
         DataFolder = paths.Root;
     }
@@ -57,6 +61,31 @@ public partial class SettingsViewModel : PageViewModel
             || BackupsToKeepText != _savedBackupsToKeep);
 
     public string DataFolder { get; }
+
+    /// <summary>Whether Windows blocks (or may hide) Docket's notices; drives the warning in the Reminders card.</summary>
+    public NotificationChannelStatus Notifications { get; }
+
+    [ObservableProperty]
+    private string _testNoticeMessage = string.Empty;
+
+    [RelayCommand]
+    private void SendTestNotice()
+    {
+        Notifications.Refresh();
+        try
+        {
+            _noticeMessenger.ShowMessage("Docket test notice", "If you can read this, Docket's notices reach you.");
+            TestNoticeMessage = "Test notice sent. If you do not see it, check the Action Center and whether Do Not Disturb or Focus is on.";
+            _logger.LogInformation("Test notice sent.");
+        }
+        catch (Exception ex)
+        {
+            TestNoticeMessage = Notifications.WarningText is { Length: > 0 } warning
+                ? "The test notice was not shown. " + warning
+                : "The test notice could not be shown. Check Windows notification settings for Docket.";
+            _logger.LogWarning(ex, "Sending the test notice failed.");
+        }
+    }
 
     /// <summary>The testing section exists only where the reset service is registered (Debug builds), never in a release.</summary>
     public bool ShowTestingTools => _reset is not null;
@@ -278,6 +307,8 @@ public partial class SettingsViewModel : PageViewModel
 
     public override async Task OnNavigatedToAsync(CancellationToken cancellationToken)
     {
+        TestNoticeMessage = string.Empty;
+        Notifications.Refresh();
         // Read and apply the stored colour inside the gate, so a colour click that is still being written cannot be overtaken by an older read.
         await _writeGate.WaitAsync(cancellationToken);
         try

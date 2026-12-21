@@ -6,6 +6,7 @@ using Docket.Core.Entities;
 using Docket.Core.Import;
 using Docket.Core.Reminders;
 using Docket.Desktop.Navigation;
+using Docket.Desktop.Notifications;
 using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
@@ -28,11 +29,12 @@ public partial class DashboardViewModel : PageViewModel
     private DateOnly _today;
     private int _loadCounter;
 
-    public DashboardViewModel(ReminderPageServices services, INavigationService navigation, EmailDropService drop, string userInitials)
+    public DashboardViewModel(ReminderPageServices services, INavigationService navigation, EmailDropService drop, NotificationChannelStatus notifications, string userInitials)
     {
         _services = services;
         _navigation = navigation;
         _drop = drop;
+        Notifications = notifications;
         _logger = services.LoggerFactory.CreateLogger<DashboardViewModel>();
         UserInitials = userInitials;
         _today = CurrentToday();
@@ -84,6 +86,9 @@ public partial class DashboardViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(TableEmptyText))]
     [NotifyPropertyChangedFor(nameof(TableIsEmpty))]
     private bool _isLoaded;
+
+    /// <summary>Drives the warning banner shown when Windows blocks (or may hide) Docket's notices.</summary>
+    public NotificationChannelStatus Notifications { get; }
 
     /// <summary>Shown when emails from an import are still on the Import page, since that page has no menu entry.</summary>
     public bool HasPendingImport => _drop.WaitingCount > 0;
