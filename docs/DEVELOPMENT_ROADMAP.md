@@ -104,6 +104,9 @@ Differences from the design draft: a Daily option was dropped (weekly only, as d
 ### In-app How To guide (2026-12-20, v1.2.0)
 Built on the user's request: a modern HTML user guide ("Midnight Spotlight" design with light and dark mode, chosen by the user from five researched styles) built into the exe and opened from a **How To** menu entry above Settings. Details, rebuild steps and the Windows check: [docs/HOWTO_GUIDE.md](HOWTO_GUIDE.md). Tests: 13 integration tests for `GuideFileStore` (215 integration, 326 unit in total). Verified on Windows (2026-12-20): the menu entry opens the guide in the browser. Not checked there: click-to-enlarge and Ctrl+K in the user's own browser.
 
+### Notices that stay put and the Windows-blocked warning (2026-12-21, v1.3.0)
+PR 35 added the Settings option "Keep notices on screen until I act". PR 36 added a dashboard banner and a Settings line when Windows blocks Docket's notifications (reliable notifier setting) or Do Not Disturb / Focus may be hiding them (best effort, undocumented Windows value, always worded as "may"), plus a **Send test notice** button. Logic is in `Docket.Core.Notifications` (`NotificationWarning`, `DoNotDisturbParser`) with unit tests (339 unit, 216 integration in total). Version raised to 1.3.0 in PR 37. Raised after pilot feedback (Do Not Disturb hid the pop-ups on the client PC). Verified by the user on Windows (2026-12-21): the Do Not Disturb warning is shown, the test notice toast is shown, a keep-on-screen toast stays until acted on, and Snooze closes it. Not yet checked: Mark as paid and Open Docket on a keep-on-screen toast.
+
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |
 |---|---|---|---|---|
