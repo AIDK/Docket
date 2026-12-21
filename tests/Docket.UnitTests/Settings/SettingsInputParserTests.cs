@@ -7,7 +7,7 @@ public class SettingsInputParserTests
     [Fact]
     public void TryBuild_ValidInput_AppliesValuesAndKeepsOthers()
     {
-        var current = new AppSettings { StartMinimised = true };
+        var current = new AppSettings { StartMinimised = true, KeepNoticesOnScreen = true };
 
         var ok = SettingsInputParser.TryBuild(current, "08:30", "45", out var result, out var errors);
 
@@ -16,6 +16,7 @@ public class SettingsInputParserTests
         Assert.Equal(new TimeOnly(8, 30), result.NotifyTime);
         Assert.Equal(45, result.LongOverdueDays);
         Assert.True(result.StartMinimised);
+        Assert.True(result.KeepNoticesOnScreen);
     }
 
     [Fact]

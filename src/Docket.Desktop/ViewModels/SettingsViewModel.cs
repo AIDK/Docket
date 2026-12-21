@@ -52,7 +52,7 @@ public partial class SettingsViewModel : PageViewModel
     /// <summary>True when the form differs from what was loaded or last saved.</summary>
     public override bool HasUnsavedWork => _isLoaded
         && (NotifyTimeText != _savedNotifyTime || LongOverdueDaysText != _savedLongOverdue
-            || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised
+            || StartWithWindows != _current.StartWithWindows || StartMinimised != _current.StartMinimised || KeepNoticesOnScreen != _current.KeepNoticesOnScreen
             || AutoBackupEnabled != _current.AutoBackupEnabled || BackupOnFriday != (_current.AutoBackupDay == DayOfWeek.Friday)
             || BackupsToKeepText != _savedBackupsToKeep);
 
@@ -229,6 +229,9 @@ public partial class SettingsViewModel : PageViewModel
     private bool _startMinimised;
 
     [ObservableProperty]
+    private bool _keepNoticesOnScreen;
+
+    [ObservableProperty]
     private bool _autoBackupEnabled = true;
 
     /// <summary>True: Friday. False: Monday (the default). Only these two days are offered.</summary>
@@ -258,6 +261,8 @@ public partial class SettingsViewModel : PageViewModel
     partial void OnStartWithWindowsChanged(bool value) => ClearMessages();
 
     partial void OnStartMinimisedChanged(bool value) => ClearMessages();
+
+    partial void OnKeepNoticesOnScreenChanged(bool value) => ClearMessages();
 
     partial void OnAutoBackupEnabledChanged(bool value) => ClearMessages();
 
@@ -300,6 +305,7 @@ public partial class SettingsViewModel : PageViewModel
 
         StartWithWindows = _current.StartWithWindows;
         StartMinimised = _current.StartMinimised;
+        KeepNoticesOnScreen = _current.KeepNoticesOnScreen;
         AutoBackupEnabled = _current.AutoBackupEnabled;
         BackupOnFriday = _current.AutoBackupDay == DayOfWeek.Friday;
         BackupsToKeepText = _current.BackupRetentionCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -390,6 +396,7 @@ public partial class SettingsViewModel : PageViewModel
 
         updated.StartWithWindows = StartWithWindows;
         updated.StartMinimised = StartMinimised;
+        updated.KeepNoticesOnScreen = KeepNoticesOnScreen;
         updated.AutoBackupEnabled = AutoBackupEnabled;
         updated.AutoBackupDay = BackupOnFriday ? DayOfWeek.Friday : DayOfWeek.Monday;
         updated.AccentId = _committedAccent; // taken inside the gate, after any colour change has finished

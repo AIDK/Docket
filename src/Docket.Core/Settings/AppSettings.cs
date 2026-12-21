@@ -20,6 +20,10 @@ public class AppSettings
     public int CheckIntervalSeconds { get; set; } = 60;
     public bool StartWithWindows { get; set; }
     public bool StartMinimised { get; set; }
+
+    /// <summary>Single and digest toasts stay on screen until the person acts (Windows reminder scenario) instead of fading after a few seconds.</summary>
+    public bool KeepNoticesOnScreen { get; set; }
+
     /// <summary>Complete backups to keep, counted separately for automatic and for manual ones.</summary>
     public int BackupRetentionCount { get; set; } = 10;
 
