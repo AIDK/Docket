@@ -252,6 +252,22 @@ public partial class DashboardViewModel : PageViewModel
     private void DismissTip() => TipVisible = false;
 
     /// <summary>Opens a row of the table in the list that holds it (Overdue, Due Today or Upcoming), showing its detail.</summary>
+    /// <summary>Opens the form for a new recurring reminder, on the All Reminders page where the same button lives.</summary>
+    [RelayCommand]
+    private async Task NewRecurringAsync()
+    {
+        try
+        {
+            await _navigation.NavigateToAsync(PageId.AllReminders);
+            if (_navigation.Current is ReminderListViewModel list)
+                await list.StartNewRecurringAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening the new recurring reminder form from the dashboard failed.");
+        }
+    }
+
     [RelayCommand]
     private async Task OpenRowAsync(ReminderRowViewModel? row)
     {
