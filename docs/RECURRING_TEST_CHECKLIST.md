@@ -1,5 +1,7 @@
 # Recurring reminders: Windows test checklist
 
+**Status: run on Windows and passed (user, 2026-12-22).** Recorded on the user's word; the steps are kept for later regression runs.
+
 Run on the PC with a build of this branch. Use fake titles. Tick each line; write down anything odd.
 
 ## Create

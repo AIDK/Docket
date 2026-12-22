@@ -29,5 +29,5 @@ One table, no new status. `PaymentReminder` gains `Recurrence` (None/Weekly/Mont
 - A one-off reminder cannot become recurring or the other way round.
 - Snooze works as for invoices, with one rule: **a snooze never reaches the next occurrence**, so none is skipped. A weekly reminder cannot be snoozed "1 week" (the option is hidden on the detail and the toast); any other choice that would overshoot ends the morning before the next occurrence (`SnoozeCalculator`), and when the next occurrence is tomorrow the snooze is refused. A due-date change by Done or rolling clears a snooze.
 
-## Not verified
-Everything WPF (create form, list tag, detail screen, confirmation text, file picker) and the real Windows toast **Done** button were built and compile-checked only; they need a run on Windows. See [RECURRING_TEST_CHECKLIST.md](RECURRING_TEST_CHECKLIST.md).
+## Verification
+The user reported on 2026-12-22 that the Windows checklist was run and passed. Earlier, everything WPF (create form, list tag, detail screen, confirmation text, file picker) and the real Windows toast **Done** button had only been compile-checked before that. See [RECURRING_TEST_CHECKLIST.md](RECURRING_TEST_CHECKLIST.md).
