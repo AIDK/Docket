@@ -7,6 +7,16 @@ description: Launch and screenshot Docket (WPF, Windows only) to see a UI change
 
 Docket is a WPF app. It **cannot run in a cloud/Linux session** (no WPF, no Outlook). Linux sessions can only `dotnet build`/`dotnet test` the Core/Infrastructure/test projects. To actually run it, use a Remote Control session on the user's Windows PC, folder `E:\Projects\Docket` (start one with `start_remote_control`, folder `E:\Projects\Docket`, if none is running).
 
+## Test the branch under review first
+
+When the user wants to test a feature branch or an open PR ("run", "test the changes"), run that branch, not whatever is checked out:
+
+1. Find the branch (for a PR: `gh api repos/aidk/docket/pulls/<n> --jq .head.ref`). If none is named, use the newest open PR's branch and say which one.
+2. On the PC: `git status --porcelain`. If anything but ignored files shows, **stop and tell the user**; do not stash, discard or switch over local changes.
+3. If clean: `git fetch origin <branch>`, `git switch <branch>` (tracks origin), `git pull --ff-only`. Note the HEAD commit.
+4. Run the capture script below. Leave the folder on that branch afterwards and tell the user which branch it is on (they switch back with `git switch main && git pull`).
+5. For new features, also capture the new screens that are not sidebar pages (forms, detail screens) with the computer-use tools, using fake data only.
+
 ## Launch + screenshot (the verified path)
 
 From the repo root on the PC, in a non-elevated shell:
