@@ -230,4 +230,58 @@ public sealed class RecurringReminderTests
         Assert.Equal(new DateOnly(2026, 12, 15), missed.DueDate);
         Assert.Equal(OccurrenceOutcome.Missed, missed.Outcome);
     }
+
+    private static readonly TimeOnly NineAm = new(9, 0);
+
+    [Fact]
+    public void IsOffered_WeeklyReminderOneWeek_IsNotOffered()
+    {
+        Assert.False(SnoozeCalculator.IsOffered(SnoozeOption.InOneWeek, RecurrenceType.Weekly));
+        Assert.True(SnoozeCalculator.IsOffered(SnoozeOption.InThreeDays, RecurrenceType.Weekly));
+        Assert.True(SnoozeCalculator.IsOffered(SnoozeOption.InOneWeek, RecurrenceType.Monthly));
+        Assert.True(SnoozeCalculator.IsOffered(SnoozeOption.InOneWeek, RecurrenceType.None));
+    }
+
+    [Fact]
+    public void UntilUtc_WeeklyOneWeek_EndsTheMorningBeforeTheNextOccurrence()
+    {
+        var r = Created(RecurrenceType.Weekly, 2); // due today, Tuesday 22 Dec; next is Tuesday 29 Dec
+
+        var until = SnoozeCalculator.UntilUtc(r, SnoozeOption.InOneWeek, Today, NineAm, TimeZoneInfo.Utc);
+
+        Assert.Equal(new DateTime(2026, 12, 28, 9, 0, 0, DateTimeKind.Utc), until);
+    }
+
+    [Fact]
+    public void UntilUtc_WeeklyThreeDays_IsUnchanged()
+    {
+        var r = Created(RecurrenceType.Weekly, 2);
+
+        Assert.Equal(new DateTime(2026, 12, 25, 9, 0, 0, DateTimeKind.Utc), SnoozeCalculator.UntilUtc(r, SnoozeOption.InThreeDays, Today, NineAm, TimeZoneInfo.Utc));
+    }
+
+    [Fact]
+    public void UntilUtc_MonthlyOneWeek_IsUnchanged()
+    {
+        var r = Created(); // monthly on the 22nd, due today
+
+        Assert.Equal(new DateTime(2026, 12, 29, 9, 0, 0, DateTimeKind.Utc), SnoozeCalculator.UntilUtc(r, SnoozeOption.InOneWeek, Today, NineAm, TimeZoneInfo.Utc));
+    }
+
+    [Fact]
+    public void UntilUtc_OverdueMonthlyNearTheNextOccurrence_IsCapped()
+    {
+        var r = Created(RecurrenceType.Monthly, 25);
+        r.DueDate = new DateOnly(2026, 11, 25); // next occurrence 25 Dec, overdue today (not yet rolled)
+
+        Assert.Equal(new DateTime(2026, 12, 24, 9, 0, 0, DateTimeKind.Utc), SnoozeCalculator.UntilUtc(r, SnoozeOption.InOneWeek, Today, NineAm, TimeZoneInfo.Utc));
+    }
+
+    [Fact]
+    public void UntilUtc_OneOffReminder_IsUnchanged()
+    {
+        var r = new PaymentReminder { DueDate = Today };
+
+        Assert.Equal(new DateTime(2026, 12, 29, 9, 0, 0, DateTimeKind.Utc), SnoozeCalculator.UntilUtc(r, SnoozeOption.InOneWeek, Today, NineAm, TimeZoneInfo.Utc));
+    }
 }

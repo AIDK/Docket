@@ -152,7 +152,7 @@
                 <Button Content="Snooze 3 days" Command="{Binding SnoozeThreeDaysCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
                         Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Snooze 1 week" Command="{Binding SnoozeWeekCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
-                        Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
+                        Visibility="{Binding CanSnoozeWeek, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Remove snooze" Command="{Binding ClearSnoozeCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
                         Visibility="{Binding HasSnooze, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Archive" Command="{Binding ArchiveCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"

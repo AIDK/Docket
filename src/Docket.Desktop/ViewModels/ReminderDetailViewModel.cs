@@ -20,6 +20,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     private readonly ILogger _logger;
     private PaymentReminder? _reminder;
     private int _longOverdueDays = 30;
+    private RecurrenceType _recurrenceType;
 
     public ReminderDetailViewModel(Guid id, ReminderPageServices services)
     {
@@ -69,6 +70,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanMarkPaid))]
     [NotifyPropertyChangedFor(nameof(CanReopen))]
     [NotifyPropertyChangedFor(nameof(CanSnooze))]
+    [NotifyPropertyChangedFor(nameof(CanSnoozeWeek))]
     [NotifyPropertyChangedFor(nameof(CanArchive))]
     [NotifyPropertyChangedFor(nameof(CanRestore))]
     [NotifyPropertyChangedFor(nameof(CanDelete))]
@@ -114,6 +116,9 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     public bool CanMarkPaid => IsOpen && !IsRecurring;
     public bool CanMarkDone => IsOpen && IsRecurring;
     public bool CanSnooze => IsOpen;
+
+    /// <summary>A weekly reminder cannot be snoozed for a week: that would skip its next occurrence.</summary>
+    public bool CanSnoozeWeek => IsOpen && _recurrenceType != RecurrenceType.Weekly;
     public bool CanReopen => Status == EffectiveStatus.Paid;
 
     /// <summary>A repeating reminder is ended with "Stop repeating", which asks first; the plain Archive is for email reminders.</summary>
@@ -142,6 +147,8 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         var today = Today();
 
         IsRecurring = reminder.IsRecurring;
+        _recurrenceType = reminder.Recurrence;
+        OnPropertyChanged(nameof(CanSnoozeWeek));
         RepeatText = RecurrenceSchedule.Describe(reminder.Recurrence, reminder.RecurrenceDay);
         MissedText = reminder.IsRecurring && reminder.MissedCount > 0
             ? $"Missed {reminder.MissedCount} time{(reminder.MissedCount == 1 ? string.Empty : "s")} since it was last marked done."

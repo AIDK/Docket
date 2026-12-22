@@ -81,6 +81,25 @@ public sealed class NotificationActionHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task HandleAsync_SnoozeRefusedByTheNextOccurrence_ReportsFailureSoTheMessageIsShown()
+    {
+        // Weekly on Saturdays, last due on 12 Dec and still overdue; its next occurrence (19 Dec) is tomorrow.
+        var reminder = ReminderTransitions.CreateRecurring(
+            new ReminderInput(null, ReminderPreference.OnDueDate, null, null, null, RecurrenceType.Weekly, 6, "Weekly report"), new DateOnly(2026, 12, 12), DateTime.UtcNow);
+        await using (var db = await _env.CreateContextAsync())
+        {
+            db.PaymentReminders.Add(reminder);
+            await db.SaveChangesAsync();
+        }
+
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.Snooze, reminder.Id, SnoozeOption.Tomorrow), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.Failed, result.Outcome);
+        Assert.Contains("too close", result.Message);
+        Assert.Null((await LoadAsync(reminder.Id)).SnoozedUntil);
+    }
+
+    [Fact]
     public async Task HandleAsync_Snooze_StoresTheChosenSnoozeEnd()
     {
         var reminder = await AddAsync();

@@ -85,9 +85,9 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
             .AddComboBox(
                 NotificationAction.SnoozeInputKey,
                 NotificationAction.TomorrowChoice,
-                (NotificationAction.TomorrowChoice, "Snooze until tomorrow"),
-                (NotificationAction.ThreeDaysChoice, "Snooze for 3 days"),
-                (NotificationAction.OneWeekChoice, "Snooze for 1 week"));
+                item.IsWeekly
+                    ? [(NotificationAction.TomorrowChoice, "Snooze until tomorrow"), (NotificationAction.ThreeDaysChoice, "Snooze for 3 days")]
+                    : [(NotificationAction.TomorrowChoice, "Snooze until tomorrow"), (NotificationAction.ThreeDaysChoice, "Snooze for 3 days"), (NotificationAction.OneWeekChoice, "Snooze for 1 week")]);
 
         builder.AddButton(Button("Snooze", NotificationActionKind.Snooze, item.ReminderId, foreground: false));
         builder.AddButton(Button(item.IsRecurring ? "Done" : "Mark as paid", NotificationActionKind.MarkPaid, item.ReminderId, foreground: false,
