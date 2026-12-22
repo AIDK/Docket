@@ -243,7 +243,9 @@ public sealed class ReminderService : IReminderService
         var settings = await _settings.GetAsync(cancellationToken).ConfigureAwait(false);
         return await ChangeAsync(id, $"snoozed ({option})", (r, now, today) =>
         {
-            var until = SnoozeCalculator.UntilUtc(option, today, settings.NotifyTime, _clock.LocalTimeZone);
+            var until = SnoozeCalculator.UntilUtc(r, option, today, settings.NotifyTime, _clock.LocalTimeZone);
+            if (r.IsRecurring && until <= now)
+                throw new InvalidReminderOperationException("The next occurrence is too close to snooze this further. Mark it done instead, or leave it.", refusedByRule: true);
             ReminderTransitions.Snooze(r, until, now);
         }, cancellationToken).ConfigureAwait(false);
     }

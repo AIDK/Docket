@@ -163,6 +163,23 @@ public sealed class RecurringReminderServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SnoozeAsync_WeeklyReminderOneWeek_EndsBeforeTheNextOccurrence()
+    {
+        var created = await _service.CreateRecurringAsync(Input(RecurrenceType.Weekly, 2), []); // due today, Tuesday 22 Dec
+
+        var snoozed = await _service.SnoozeAsync(created.Id, SnoozeOption.InOneWeek);
+
+        Assert.Equal(new DateTime(2026, 12, 28, 9, 0, 0, DateTimeKind.Utc), snoozed.SnoozedUntil!.Value.ToUniversalTime());
+    }
+
+    [Fact]
+    public async Task SnoozeAsync_NextOccurrenceIsTomorrow_Throws()
+    {
+        var seeded = await SeedAsync(RecurrenceType.Weekly, 3, new DateOnly(2026, 12, 16)); // Wednesday 16th, still overdue; its next occurrence is tomorrow
+        await Assert.ThrowsAsync<InvalidReminderOperationException>(() => _service.SnoozeAsync(seeded.Id, SnoozeOption.Tomorrow));
+    }
+
+    [Fact]
     public async Task MarkPaidAsync_OnARecurringReminder_ActsAsDone()
     {
         var created = await _service.CreateRecurringAsync(Input(), []);

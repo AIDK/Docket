@@ -31,6 +31,11 @@ public sealed class NotificationActionHandler(IReminderService reminders, ILogge
             logger.LogInformation("Notification action: reminder {ReminderId} snoozed ({Option}).", id, option);
             return new NotificationActionResult(NotificationActionOutcome.Done, "Snoozed.");
         }
+        catch (InvalidReminderOperationException ex) when (ex.RefusedByRule)
+        {
+            logger.LogInformation("Notification action {Kind} on reminder {ReminderId} was refused: {Reason}", action.Kind, id, ex.Message);
+            return new NotificationActionResult(NotificationActionOutcome.Failed, ex.Message); // shown to the person
+        }
         catch (InvalidReminderOperationException ex)
         {
             // Already paid or archived since the notification was shown: the person's goal is already met.

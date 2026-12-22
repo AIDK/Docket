@@ -32,6 +32,11 @@ Run on the PC with a build of this branch. Use fake titles. Tick each line; writ
 19. A due recurring reminder's Windows notice has the title **Recurring reminder**, the reminder title below, and buttons **Snooze**, **Done**, **Open Docket**.
 20. Press **Done** on the notice with Docket closed to the tray. Reopen Docket: the reminder moved to its next date.
 
+## Snooze
+- On a **weekly** reminder the detail has "Snooze until tomorrow" and "Snooze 3 days" but **no** "Snooze 1 week", and the notice's snooze list has the same two choices.
+- On a **monthly** reminder all three choices exist. Snooze 1 week on one due in 3 days: the detail says it is snoozed until the morning before its next occurrence at the latest, never past it.
+- Snoozing a reminder whose next occurrence is tomorrow gives a message instead of snoozing.
+
 ## Stop repeating, restore, delete
 21. On the detail press **Stop repeating...**. A warning appears saying it moves to the Archive. Choose Cancel: nothing changes. Choose it again and confirm: it is gone from the lists and in **Archive**.
 22. Open it in the Archive. **Restore** brings it back repeating. **Delete permanently** removes it and its files after a warning.

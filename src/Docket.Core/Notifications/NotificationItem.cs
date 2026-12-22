@@ -14,4 +14,5 @@ public sealed record NotificationItem(
     string? Supplier,
     DateOnly DueDate,
     int DaysUntilDue,
-    bool IsRecurring = false);
+    bool IsRecurring = false,
+    bool IsWeekly = false);
