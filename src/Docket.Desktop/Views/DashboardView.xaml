@@ -205,8 +205,11 @@
                             DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDropped"
                             AutomationProperties.Name="Drop zone for emails dragged from Outlook">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Import Email" Click="OnImportClick" Style="{StaticResource PrimaryButton}"
-                                    VerticalAlignment="Center" Margin="16,0,0,0" />
+                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Button Content="Import Email" Click="OnImportClick" Style="{StaticResource PrimaryButton}" />
+                                <Button Content="+ New recurring reminder" Command="{Binding NewRecurringCommand}" Style="{StaticResource SecondaryButton}"
+                                        Margin="0,10,0,0" />
+                            </StackPanel>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Drag an Outlook email here to add a reminder" Style="{StaticResource HeadingText}" FontSize="17" TextWrapping="Wrap" />
                                 <TextBlock Text="or choose a saved .msg file" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />

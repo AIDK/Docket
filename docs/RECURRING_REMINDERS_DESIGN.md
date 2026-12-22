@@ -3,7 +3,7 @@
 Requested by the client after the pilot (2026-12-22). A reminder created **by hand** that repeats weekly or monthly, for things that come round again (rent, a weekly task) and have no email. It sits next to the email reminders: same lists, same dashboard, same Windows notices.
 
 ## What the user can do
-- **+ New recurring reminder** (top right of Due Today, Upcoming, Overdue and All Reminders). Fields: title, repeats (every week on a weekday, or every month on a day of the month), remind me (on the day, or 1, 3 or 7 days before; weekly cannot use 7), notes, optional files. No drag and drop, no supplier, no due date field.
+- **+ New recurring reminder** (top right of Due Today, Upcoming, Overdue and All Reminders, and on the Dashboard under Import Email; the Dashboard button opens All Reminders with the form). Fields: title, repeats (every week on a weekday, or every month on a day of the month), remind me (on the day, or 1, 3 or 7 days before; weekly cannot use 7), notes, optional files. No drag and drop, no supplier, no due date field.
 - Weekly: Monday to Sunday. Monthly: day 1 to 31. **29, 30 and 31 fall on the last day of shorter months** (31st: 28 Feb, 30 Apr, 31 May ...).
 - **Done** (replaces "Mark as paid"): finishes this occurrence and moves the reminder to the next one. It is not "Paid" and never appears in the Paid list; the finished occurrence is kept in the detail's History.
 - **Stop repeating...** on the detail, after a warning. It archives the reminder (no more notices). From the Archive it can be deleted for good or restored, which starts it repeating again.

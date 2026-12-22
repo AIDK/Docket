@@ -235,6 +235,9 @@ public partial class ReminderListViewModel : PageViewModel
 
     private bool CanArchiveSelected() => CanArchive && _selection.Count > 0;
 
+    /// <summary>Opens the new recurring reminder form (used when another page, such as the dashboard, sends the person here).</summary>
+    public Task StartNewRecurringAsync() => NewRecurringAsync();
+
     [RelayCommand]
     private async Task NewRecurringAsync()
     {
