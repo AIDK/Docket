@@ -4,7 +4,7 @@ Run on the PC with a build of this branch. Use fake titles. Tick each line; writ
 
 ## Create
 1. Open **All Reminders**. A **+ New recurring reminder** button is at the top right. It is also on Due Today, Upcoming and Overdue, but not on Paid or Archive.
-2. The **Dashboard** also has **+ New recurring reminder**, under Import Email in the drop box. It opens All Reminders with the same form. Choose either button. The form shows Title, Repeats, On day, Remind me, Notes, Files. There is no supplier or due date.
+2. The **Dashboard** also has **+ New recurring reminder**, in the header, just left of the search box. It opens All Reminders with the same form. Choose either button. The form shows Title, Repeats, On day, Remind me, Notes, Files. There is no supplier or due date.
 3. Choose **Every month**, day **22nd**. The preview says "Next due ..." and when you will be reminded.
 4. Choose **Every week**: the day list becomes Monday to Sunday. Choose Friday; the preview changes.
 5. Save with an empty title: an error appears. Enter a title and save: you return to the list and the reminder is there.

@@ -125,7 +125,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Email subject" Binding="{Binding Subject}" Width="2*" MinWidth="130" ElementStyle="{StaticResource TrimmedCell}" />
+                            <DataGridTextColumn Header="Subject / title" Binding="{Binding Subject}" Width="2*" MinWidth="130" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Received / repeats" Binding="{Binding Received}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Reminder" Binding="{Binding Reminder}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />

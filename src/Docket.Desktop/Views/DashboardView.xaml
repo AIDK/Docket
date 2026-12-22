@@ -119,7 +119,9 @@
                 <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleText}" />
                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
             </StackPanel>
-            <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="+ New recurring reminder" Command="{Binding NewRecurringCommand}" Style="{StaticResource PrimaryButton}"
+                        Padding="16,8" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,12,0" />
                 <Grid Width="196">
                     <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Search reminders" />
@@ -205,11 +207,8 @@
                             DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDropped"
                             AutomationProperties.Name="Drop zone for emails dragged from Outlook">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
-                                <Button Content="Import Email" Click="OnImportClick" Style="{StaticResource PrimaryButton}" />
-                                <Button Content="+ New recurring reminder" Command="{Binding NewRecurringCommand}" Style="{StaticResource SecondaryButton}"
-                                        Margin="0,10,0,0" />
-                            </StackPanel>
+                            <Button DockPanel.Dock="Right" Content="Import Email" Click="OnImportClick" Style="{StaticResource PrimaryButton}"
+                                    VerticalAlignment="Center" Margin="16,0,0,0" />
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Drag an Outlook email here to add a reminder" Style="{StaticResource HeadingText}" FontSize="17" TextWrapping="Wrap" />
                                 <TextBlock Text="or choose a saved .msg file" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
