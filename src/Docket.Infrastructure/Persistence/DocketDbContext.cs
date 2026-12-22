@@ -13,6 +13,7 @@ public class DocketDbContext : DbContext
 
     public DbSet<PaymentReminder> PaymentReminders => Set<PaymentReminder>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
+    public DbSet<RecurrenceOccurrence> RecurrenceOccurrences => Set<RecurrenceOccurrence>();
     public DbSet<NotificationHistory> NotificationHistory => Set<NotificationHistory>();
     public DbSet<AppSettings> ApplicationSettings => Set<AppSettings>();
 

@@ -2,6 +2,33 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
+        <!-- Repeating reminder made by hand: a title, how often and on which day. -->
+        <StackPanel Visibility="{Binding IsRecurring, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="TITLE" Style="{StaticResource LabelText}" />
+            <TextBox Style="{StaticResource FieldTextBox}" Margin="0,4,0,0"
+                     Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Title" />
+
+            <TextBlock Text="REPEATS" Style="{StaticResource LabelText}" Margin="0,20,0,0" />
+            <ComboBox ItemsSource="{Binding RecurrenceOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedRecurrence}"
+                      Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"
+                      AutomationProperties.Name="How often it repeats" />
+
+            <StackPanel Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="ON" Style="{StaticResource LabelText}" Margin="0,16,0,0" />
+                <ComboBox ItemsSource="{Binding Weekdays}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedWeekday}"
+                          Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"
+                          AutomationProperties.Name="Day of the week" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsMonthly, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="ON DAY" Style="{StaticResource LabelText}" Margin="0,16,0,0" />
+                <ComboBox ItemsSource="{Binding DaysOfMonth}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedDayOfMonth}"
+                          Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"
+                          AutomationProperties.Name="Day of the month" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="SUPPLIER" Style="{StaticResource LabelText}" />
         <TextBox Style="{StaticResource FieldTextBox}" Margin="0,4,0,0"
                  Text="{Binding SupplierName, UpdateSourceTrigger=PropertyChanged}"
@@ -13,9 +40,16 @@
         <DatePicker SelectedDate="{Binding DueDate}" Width="220" HorizontalAlignment="Left" Margin="0,4,0,0"
                     AutomationProperties.Name="Payment due date" />
 
+        </StackPanel>
+
         <TextBlock Text="REMIND ME" Style="{StaticResource LabelText}" Margin="0,20,0,0" />
         <ComboBox ItemsSource="{Binding Preferences}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPreference}"
                   Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"
+                  Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}"
+                  AutomationProperties.Name="When to remind me" />
+        <ComboBox ItemsSource="{Binding RecurringPreferences}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedRecurringPreference}"
+                  Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"
+                  Visibility="{Binding IsRecurring, Converter={StaticResource BoolToVisibility}}"
                   AutomationProperties.Name="When to remind me" />
 
         <StackPanel Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">

@@ -21,9 +21,9 @@ public sealed class NotificationActionHandler(IReminderService reminders, ILogge
         {
             if (action.Kind == NotificationActionKind.MarkPaid)
             {
-                await reminders.MarkPaidAsync(id, cancellationToken).ConfigureAwait(false);
-                logger.LogInformation("Notification action: reminder {ReminderId} marked paid.", id);
-                return new NotificationActionResult(NotificationActionOutcome.Done, "Marked as paid.");
+                var changed = await reminders.MarkPaidAsync(id, action.ExpectedDue, cancellationToken).ConfigureAwait(false);
+                logger.LogInformation("Notification action: reminder {ReminderId} marked {Result}.", id, changed.IsRecurring ? "done" : "paid");
+                return new NotificationActionResult(NotificationActionOutcome.Done, changed.IsRecurring ? "Marked as done." : "Marked as paid.");
             }
 
             var option = action.Snooze ?? SnoozeOption.Tomorrow;

@@ -6,6 +6,7 @@ using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Reminders;
 using Docket.IntegrationTests.Support;
+using static Docket.IntegrationTests.Support.RollerFactory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -24,7 +25,7 @@ public sealed class NotificationActionHandlerTests : IAsyncLifetime
         await _env.InitializeDatabaseAsync();
         var service = new ReminderService(
             _env.Get<IDbContextFactory<DocketDbContext>>(), _env.Get<ISettingsService>(), _env.Paths, _clock, new ReminderChangeNotifier(),
-            NullLogger<ReminderService>.Instance);
+            RollerFor(_env, _clock, new ReminderChangeNotifier()), NullLogger<ReminderService>.Instance);
         _handler = new NotificationActionHandler(service, new CapturingLogger<NotificationActionHandler>(_logs));
     }
 
@@ -57,6 +58,26 @@ public sealed class NotificationActionHandlerTests : IAsyncLifetime
 
         Assert.Equal(NotificationActionOutcome.Done, result.Outcome);
         Assert.Equal(ReminderStatus.Paid, (await LoadAsync(reminder.Id)).Status);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MarkPaidOnARecurringReminder_MarksItDoneAndMovesItOn()
+    {
+        var reminder = ReminderTransitions.CreateRecurring(
+            new ReminderInput(null, ReminderPreference.OnDueDate, null, null, null, RecurrenceType.Monthly, 18, "Pay rent"), new DateOnly(2026, 12, 18), DateTime.UtcNow);
+        await using (var db = await _env.CreateContextAsync())
+        {
+            db.PaymentReminders.Add(reminder);
+            await db.SaveChangesAsync();
+        }
+
+        var result = await _handler.HandleAsync(new NotificationAction(NotificationActionKind.MarkPaid, reminder.Id), CancellationToken.None);
+
+        Assert.Equal(NotificationActionOutcome.Done, result.Outcome);
+        Assert.Equal("Marked as done.", result.Message);
+        var loaded = await LoadAsync(reminder.Id);
+        Assert.Equal(ReminderStatus.Pending, loaded.Status);
+        Assert.Equal(new DateOnly(2027, 1, 18), loaded.DueDate);
     }
 
     [Fact]

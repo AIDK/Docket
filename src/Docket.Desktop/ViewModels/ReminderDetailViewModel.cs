@@ -40,6 +40,30 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [ObservableProperty] private string _received = string.Empty;
     [ObservableProperty] private IReadOnlyList<AttachmentItemViewModel> _attachments = [];
 
+    // Repeating reminders: how it repeats, what was missed, and what happened to earlier occurrences.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmailBased))]
+    [NotifyPropertyChangedFor(nameof(CanMarkPaid))]
+    [NotifyPropertyChangedFor(nameof(CanMarkDone))]
+    [NotifyPropertyChangedFor(nameof(CanStopRepeating))]
+    [NotifyPropertyChangedFor(nameof(CanArchive))]
+    [NotifyPropertyChangedFor(nameof(CanAddFiles))]
+    private bool _isRecurring;
+
+    [ObservableProperty] private string _repeatText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMissed))]
+    private string _missedText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHistory))]
+    private IReadOnlyList<OccurrenceItemViewModel> _history = [];
+
+    public bool IsEmailBased => !IsRecurring;
+    public bool HasMissed => MissedText.Length > 0;
+    public bool HasHistory => History.Count > 0;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEdit))]
     [NotifyPropertyChangedFor(nameof(CanMarkPaid))]
@@ -48,6 +72,9 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanArchive))]
     [NotifyPropertyChangedFor(nameof(CanRestore))]
     [NotifyPropertyChangedFor(nameof(CanDelete))]
+    [NotifyPropertyChangedFor(nameof(CanMarkDone))]
+    [NotifyPropertyChangedFor(nameof(CanStopRepeating))]
+    [NotifyPropertyChangedFor(nameof(CanAddFiles))]
     private EffectiveStatus _status;
 
     [ObservableProperty] private string _statusText = string.Empty;
@@ -83,10 +110,16 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     public bool ShowLongOverdueBanner => IsLongOverdue;
 
     public bool CanEdit => Status != EffectiveStatus.Archived;
-    public bool CanMarkPaid => Status is EffectiveStatus.Pending or EffectiveStatus.DueToday or EffectiveStatus.Overdue;
-    public bool CanSnooze => CanMarkPaid;
+    private bool IsOpen => Status is EffectiveStatus.Pending or EffectiveStatus.DueToday or EffectiveStatus.Overdue;
+    public bool CanMarkPaid => IsOpen && !IsRecurring;
+    public bool CanMarkDone => IsOpen && IsRecurring;
+    public bool CanSnooze => IsOpen;
     public bool CanReopen => Status == EffectiveStatus.Paid;
-    public bool CanArchive => Status != EffectiveStatus.Archived;
+
+    /// <summary>A repeating reminder is ended with "Stop repeating", which asks first; the plain Archive is for email reminders.</summary>
+    public bool CanArchive => Status != EffectiveStatus.Archived && !IsRecurring;
+    public bool CanStopRepeating => IsRecurring && Status != EffectiveStatus.Archived;
+    public bool CanAddFiles => IsRecurring && Status != EffectiveStatus.Archived;
     public bool CanRestore => Status == EffectiveStatus.Archived;
     public bool CanDelete => Status == EffectiveStatus.Archived;
 
@@ -107,6 +140,13 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     {
         _reminder = reminder;
         var today = Today();
+
+        IsRecurring = reminder.IsRecurring;
+        RepeatText = RecurrenceSchedule.Describe(reminder.Recurrence, reminder.RecurrenceDay);
+        MissedText = reminder.IsRecurring && reminder.MissedCount > 0
+            ? $"Missed {reminder.MissedCount} time{(reminder.MissedCount == 1 ? string.Empty : "s")} since it was last marked done."
+            : string.Empty;
+        History = [.. reminder.Occurrences.OrderByDescending(o => o.DueDate).Select(o => new OccurrenceItemViewModel(o))];
 
         Subject = SafeFileName.ForDisplay(reminder.Subject);
         Sender = SafeFileName.ForDisplay(ReminderText.Sender(reminder));
@@ -133,10 +173,10 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenEmailAsync()
     {
-        if (_reminder is null)
+        if (_reminder?.OriginalEmailPath is not { } path)
             return;
 
-        ReportOpenResult(await _services.Files.OpenAsync(_reminder.OriginalEmailPath, "email"));
+        ReportOpenResult(await _services.Files.OpenAsync(path, "email"));
     }
 
     /// <summary>Opens an attachment on the person's explicit click. A file type that can run code asks first.</summary>
@@ -175,9 +215,53 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [RelayCommand]
     private Task MarkPaidAsync() => RunAsync(null, async () =>
     {
-        await _services.Reminders.MarkPaidAsync(_id, _services.Shutdown.Token);
+        await _services.Reminders.MarkPaidAsync(cancellationToken: _services.Shutdown.Token, id: _id);
         Close("Marked as paid.");
         return true;
+    });
+
+    [RelayCommand]
+    private Task MarkDoneAsync() => RunAsync(null, async () =>
+    {
+        var updated = await _services.Reminders.MarkDoneAsync(_id, _reminder?.DueDate, _services.Shutdown.Token);
+        Close($"Done. It comes back on {ReminderText.LongDate(updated.DueDate)}.");
+        return true;
+    });
+
+    [RelayCommand]
+    private Task StopRepeatingAsync() => RunAsync(null, async () =>
+    {
+        var confirmed = _services.Confirmation.Confirm(
+            "Stop repeating",
+            "Docket will stop reminding you about this. It moves to the Archive, where you can delete it for good, " +
+            "or restore it to start repeating again. Do you want to stop it repeating?",
+            "Stop repeating");
+        if (!confirmed)
+            return false;
+
+        if (await _services.Reminders.ArchiveAsync([_id], _services.Shutdown.Token) == 0)
+        {
+            ErrorMessage = "This reminder was already archived or no longer exists. Go back to the list to see its current state.";
+            return false;
+        }
+
+        Close("Stopped repeating. It is in the Archive.");
+        return true;
+    });
+
+    [RelayCommand]
+    private Task AddFilesAsync() => RunAsync(null, async () =>
+    {
+        var files = _services.FilePicker.PickFiles("Choose files to attach");
+        if (files.Count == 0)
+            return false;
+
+        await _services.Reminders.AddAttachmentsAsync(_id, files, _services.Shutdown.Token);
+        var refreshed = await _services.Reminders.GetAsync(_id, _services.Shutdown.Token);
+        if (refreshed is not null)
+            Apply(refreshed, reloadForm: false);
+        Message = files.Count == 1 ? "1 file added." : $"{files.Count} files added.";
+        return false;
     });
 
     [RelayCommand]

@@ -15,6 +15,9 @@ public sealed record ReminderPreferenceOption(ReminderPreference Value, string L
         }.Select(p => new ReminderPreferenceOption(p, ReminderText.Preference(p))),
     ];
 
+    /// <summary>The choices for a repeating reminder: a custom date makes no sense when the due date keeps moving.</summary>
+    public static IReadOnlyList<ReminderPreferenceOption> Recurring { get; } = [.. All.Where(o => o.Value != ReminderPreference.Custom)];
+
     public static ReminderPreferenceOption For(ReminderPreference preference)
         => All.FirstOrDefault(o => o.Value == preference) ?? All[0];
 }

@@ -90,7 +90,8 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
                 (NotificationAction.OneWeekChoice, "Snooze for 1 week"));
 
         builder.AddButton(Button("Snooze", NotificationActionKind.Snooze, item.ReminderId, foreground: false));
-        builder.AddButton(Button("Mark as paid", NotificationActionKind.MarkPaid, item.ReminderId, foreground: false));
+        builder.AddButton(Button(item.IsRecurring ? "Done" : "Mark as paid", NotificationActionKind.MarkPaid, item.ReminderId, foreground: false,
+            item.IsRecurring ? item.DueDate.ToString(NotificationAction.DueFormat, System.Globalization.CultureInfo.InvariantCulture) : null));
         builder.AddButton(Button("Open Docket", NotificationActionKind.Open, item.ReminderId, foreground: true));
         return builder;
     }
@@ -105,13 +106,15 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
         return builder;
     }
 
-    private static ToastButton Button(string label, NotificationActionKind kind, Guid? reminderId, bool foreground)
+    private static ToastButton Button(string label, NotificationActionKind kind, Guid? reminderId, bool foreground, string? dueDate = null)
     {
         var button = new ToastButton()
             .SetContent(label)
             .AddArgument(NotificationAction.ActionKey, NotificationAction.ValueOf(kind));
         if (reminderId is { } id)
             button.AddArgument(NotificationAction.ReminderKey, id.ToString());
+        if (dueDate is not null)
+            button.AddArgument(NotificationAction.DueKey, dueDate);
 
         // Mark as paid and Snooze finish without showing the window; Open Docket brings it forward.
         return foreground ? button : button.SetBackgroundActivation();

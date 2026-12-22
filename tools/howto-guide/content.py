@@ -69,11 +69,11 @@ _BASE = [
  dict(id="paid", n=8, title="Mark as paid", kicker="Finishing", icon="check",
   lead="Once you have paid, mark the reminder as paid and it stops reminding you.",
   steps=[
-   ("Mark it","Open the reminder and choose Mark paid (or Mark as paid under Actions). You can also press Mark as paid on the notification."),
+   ("Mark it","Open the reminder and choose Mark paid (or Mark as paid under Actions). You can also press Mark as paid on the notification. A repeating reminder has Done instead: it finishes this time and comes back on its next date."),
    ("Find it again","Paid reminders move to the Paid list, and still appear in All Reminders."),
    ("Paid by mistake?","Open it and choose Reopen."),
   ],
-  tip="Marking as paid is only a note for you. Docket never makes payments.",
+  tip="Marking as paid is only a note for you. Docket never makes payments. For something with no email, such as rent every month, choose + New recurring reminder at the top of a list, then choose Done each time.",
   shot=("all",.15,.08,.85,.9)),
  dict(id="archive", n=9, title="Archive, restore and delete", kicker="Tidying up", icon="archive",
   lead="Keep your lists short. Archive what you no longer need to see.",
@@ -90,7 +90,7 @@ _BASE = [
   steps=[
    ("When they appear","On the reminder date, again on the due date, and then every day while the payment is overdue, at the reminder time you chose."),
    ("Several at once","If more than three are due together, Docket shows a single summary."),
-   ("Use the buttons","Snooze, Mark as paid or Open Docket right from the notification, even if the Docket window is closed."),
+   ("Use the buttons","Snooze, Mark as paid (Done, for a repeating reminder) or Open Docket right from the notification, even if the Docket window is closed."),
    ("Nothing showing?","Check that Windows notifications and Focus assist allow them. The bottom of the menu in Docket tells you whether notifications are on."),
   ],
   tip=None, shot=None, mock="toast"),

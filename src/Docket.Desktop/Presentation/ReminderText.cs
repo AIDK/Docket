@@ -38,6 +38,19 @@ public static class ReminderText
         _ => Preference(preference),
     };
 
+    public const string RecurringTag = "↻ Recurring";
+
+    /// <summary>"Every Monday" or "Monthly, 22nd": how a repeating reminder repeats, short enough for a list column.</summary>
+    public static string RepeatShort(PaymentReminder reminder) => reminder.Recurrence switch
+    {
+        RecurrenceType.Weekly when reminder.RecurrenceDay is { } d => $"Every {RecurrenceSchedule.DayName(d)}",
+        RecurrenceType.Monthly when reminder.RecurrenceDay is { } d => $"Monthly, {RecurrenceSchedule.Ordinal(d)}",
+        _ => string.Empty,
+    };
+
+    /// <summary>"Missed 1 time", "Missed 3 times".</summary>
+    public static string Missed(int count) => count == 1 ? "Missed 1 time" : $"Missed {count} times";
+
     public static string Status(EffectiveStatus status) => status switch
     {
         EffectiveStatus.Pending => "Upcoming",

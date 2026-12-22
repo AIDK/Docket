@@ -32,7 +32,7 @@ public partial class ReminderListViewModel : PageViewModel
 
     public override string Title { get; }
 
-    public override bool HasUnsavedWork => Detail is not null;
+    public override bool HasUnsavedWork => Detail is not null || Creator is not null;
     public string Subtitle { get; }
     public string EmptyText { get; }
 
@@ -95,7 +95,18 @@ public partial class ReminderListViewModel : PageViewModel
     private bool _isLoaded;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsListVisible))]
     private ReminderDetailViewModel? _detail;
+
+    /// <summary>The "new recurring reminder" screen, shown in place of the list while it is open.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsListVisible))]
+    private RecurringCreateViewModel? _creator;
+
+    public bool IsListVisible => Detail is null && Creator is null;
+
+    /// <summary>Paid and Archive hold finished reminders; a new one is added from the working lists.</summary>
+    public bool CanCreate => _view is not (ReminderView.Paid or ReminderView.Archive);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMessage))]
@@ -123,7 +134,7 @@ public partial class ReminderListViewModel : PageViewModel
     // Something changed elsewhere (an import, a toast button). Not while a reminder is open (the list reloads when it closes) or rows are selected (a reload would clear the selection).
     public override Task OnRemindersChangedAsync()
     {
-        if (Detail is null && !_isWorking && _selection.Count == 0)
+        if (Detail is null && Creator is null && !_isWorking && _selection.Count == 0)
             return LoadAsync();
 
         _reloadPending = true; // done as soon as the selection is cleared (a closed reminder reloads the list itself)
@@ -134,7 +145,7 @@ public partial class ReminderListViewModel : PageViewModel
     public void SetSelection(IReadOnlyList<ReminderRowViewModel> rows)
     {
         _selection = rows;
-        if (rows.Count == 0 && _reloadPending && Detail is null && !_isWorking)
+        if (rows.Count == 0 && _reloadPending && Detail is null && Creator is null && !_isWorking)
             _ = LoadAsync();
         ArchiveSelectedCommand.NotifyCanExecuteChanged();
         OpenSelectedCommand.NotifyCanExecuteChanged();
@@ -190,6 +201,12 @@ public partial class ReminderListViewModel : PageViewModel
         if (_isWorking)
             return;
 
+        if (_selection.Any(r => r.IsRecurring) && !_services.Confirmation.Confirm(
+                "Stop repeating",
+                "One or more of the selected reminders repeats. Archiving stops it repeating and reminding you; you can restore it from the Archive. Do you want to archive them?",
+                "Archive"))
+            return;
+
         _isWorking = true;
         Message = string.Empty;
         var ids = _selection.Select(r => r.Id).ToList();
@@ -218,12 +235,57 @@ public partial class ReminderListViewModel : PageViewModel
 
     private bool CanArchiveSelected() => CanArchive && _selection.Count > 0;
 
+    [RelayCommand]
+    private async Task NewRecurringAsync()
+    {
+        if (_isWorking || Detail is not null || Creator is not null)
+            return;
+
+        _isWorking = true;
+        try
+        {
+            var settings = await _services.Settings.GetAsync(_services.Shutdown.Token);
+            var creator = new RecurringCreateViewModel(_services, settings.DefaultReminderPreference);
+            creator.Closed += OnCreatorClosed;
+            Message = string.Empty;
+            ErrorMessage = string.Empty;
+            Creator = creator;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening the new recurring reminder screen failed.");
+            ErrorMessage = "The form could not be opened. Details were written to the log.";
+        }
+        finally
+        {
+            _isWorking = false;
+        }
+    }
+
+    // async void is the event-handler shape; LoadAsync catches its own errors.
+    private async void OnCreatorClosed(object? sender, Guid? savedId)
+    {
+        if (sender is RecurringCreateViewModel creator)
+            creator.Closed -= OnCreatorClosed;
+
+        Creator = null;
+        Message = savedId is null ? string.Empty : "Recurring reminder saved.";
+        try
+        {
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // The application is closing.
+        }
+    }
+
     /// <summary>Shows the detail of one reminder (used when another page, such as the dashboard, sends the person here).</summary>
     public Task OpenReminderAsync(Guid id) => OpenDetailAsync(id);
 
     private async Task OpenDetailAsync(Guid id)
     {
-        if (_isWorking || Detail is not null)
+        if (_isWorking || Detail is not null || Creator is not null)
             return;
 
         _isWorking = true;

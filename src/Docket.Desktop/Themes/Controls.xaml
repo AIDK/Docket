@@ -157,6 +157,20 @@
     </Style>
 
     <!-- Status pill: set Tag to the EffectiveStatus. The text colour is inherited by the TextBlock inside. -->
+    <!-- "Recurring" tag on repeating reminders: an outlined pill, so it reads differently from the filled status pills. -->
+    <Style x:Key="RecurringTag" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TealBrush}" />
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource TealDarkBrush}" />
+        <Setter Property="TextBlock.FontSize" Value="12.5" />
+        <Setter Property="TextBlock.FontWeight" Value="SemiBold" />
+    </Style>
+
     <Style x:Key="StatusPill" TargetType="Border">
         <Setter Property="CornerRadius" Value="11" />
         <Setter Property="Padding" Value="11,4" />

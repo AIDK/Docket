@@ -2,6 +2,7 @@ using Docket.Core.Entities;
 using Docket.Core.Notifications;
 using Docket.Core.Settings;
 using Docket.Infrastructure.Persistence;
+using Docket.Infrastructure.Reminders;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@ public sealed class NotificationEngine(
     IDbContextFactory<DocketDbContext> dbFactory,
     ISettingsService settings,
     INotificationSink sink,
+    RecurrenceRoller roller,
     TimeProvider clock,
     ILogger<NotificationEngine> logger)
 {
@@ -66,6 +68,9 @@ public sealed class NotificationEngine(
     /// <summary>Runs one pass. Returns how many notifications were recorded and handed to the sink.</summary>
     public async Task<int> EvaluateAsync(string reason, CancellationToken cancellationToken)
     {
+        // Repeating reminders whose next occurrence has arrived move on first, so the due date planned below is the current one.
+        await roller.RollAsync(cancellationToken).ConfigureAwait(false);
+
         var appSettings = await settings.GetAsync(cancellationToken).ConfigureAwait(false);
         var nowUtc = clock.GetUtcNow().UtcDateTime;
         var zone = clock.LocalTimeZone;
@@ -88,6 +93,7 @@ public sealed class NotificationEngine(
                 ReminderDate = r.ReminderDate,
                 SnoozedUntil = r.SnoozedUntil,
                 OverduePromptSnoozedUntil = r.OverduePromptSnoozedUntil,
+                Recurrence = r.Recurrence,
             })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -211,7 +217,8 @@ public sealed class NotificationEngine(
             b.Reminder.Subject,
             FirstNonEmpty(b.Reminder.SupplierName, b.Reminder.SenderName, b.Reminder.SenderEmail),
             b.Reminder.DueDate,
-            b.Reminder.DueDate.DayNumber - today.DayNumber)).ToList();
+            b.Reminder.DueDate.DayNumber - today.DayNumber,
+            b.Reminder.IsRecurring)).ToList();
 
         NotificationStatus status;
         string? detail;

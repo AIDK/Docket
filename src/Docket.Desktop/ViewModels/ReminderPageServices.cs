@@ -12,5 +12,6 @@ public sealed record ReminderPageServices(
     TimeProvider Clock,
     IConfirmationService Confirmation,
     IFileOpener Files,
+    IFilePicker FilePicker,
     ILoggerFactory LoggerFactory,
     AppShutdown Shutdown);

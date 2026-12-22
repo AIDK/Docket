@@ -13,7 +13,7 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | Recipients | TEXT | JSON array (decided M2: EF Core primitive collection) |
 | EmailReceivedDate | UTC datetime | nullable |
 | EmailBody | TEXT | nullable; plain-text for display/search only; MSG is source of truth |
-| OriginalEmailPath | TEXT | relative to data dir |
+| OriginalEmailPath | TEXT | relative to data dir; **nullable since recurring reminders** (no email) |
 | ContentHash | TEXT | SHA-256 of the MSG, **added** for duplicate detection |
 | MessageId | TEXT | Internet Message-ID if present, **added**, secondary duplicate key. Stored normalised (no angle brackets, lower case) |
 | SupplierName | TEXT | nullable |
@@ -24,6 +24,9 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | Status | int | stored: Pending, Paid, Cancelled only (Cancelled = "Archived" in the UI) |
 | ArchivedDate | UTC datetime | **added**, nullable; set on archive, cleared on restore |
 | OverduePromptSnoozedUntil | DateOnly | **added**, nullable; set by "Keep" on the long-overdue prompt |
+| Recurrence | int | **added (recurring reminders)**: 0 None, 1 Weekly, 2 Monthly. Default 0 |
+| RecurrenceDay | int | nullable; weekday 1 (Mon) to 7 (Sun) when weekly, day of month 1 to 31 when monthly |
+| MissedCount | int | occurrences missed since last "Done"; default 0 |
 | Notes | TEXT | |
 | ImportedDate, CreatedDate, ModifiedDate | UTC | |
 | CompletedDate | UTC | set on Paid, cleared on reopen |
@@ -31,6 +34,9 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 Due Today and Overdue are **computed**, never stored (spec 5.5). The stored enum therefore contains only Pending/Paid/Cancelled; the UI-facing `EffectiveStatus` has all five.
 
 Indexes: `(Status, DueDate)`, `(ReminderDate)`, unique `ContentHash`, index on `MessageId`.
+
+### RecurrenceOccurrence (table `RecurrenceOccurrences`)
+Id, PaymentReminderId (FK, cascade delete), DueDate (DateOnly: the occurrence this row is about), Outcome (0 Done, 1 Missed), RecordedDate (UTC). Index `(PaymentReminderId, DueDate)`. One row is written each time a recurring reminder is marked Done, and one per occurrence that was missed. Never read by the notification engine.
 
 ### Attachment
 Id, PaymentReminderId (FK, cascade delete), FileName (original), StoredFileName (sanitised, unique per reminder), FilePath (relative), ContentType, FileSize (long), IsInline (**added**), ContentId (**added**, for inline images), CreatedDate. Index on PaymentReminderId.

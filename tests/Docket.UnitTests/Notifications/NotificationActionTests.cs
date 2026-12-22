@@ -69,4 +69,24 @@ public sealed class NotificationActionTests
             Assert.Equal(kind, action!.Kind);
         }
     }
+
+    [Fact]
+    public void TryParse_MarkPaidWithDueDate_CarriesTheExpectedDate()
+    {
+        var id = Guid.NewGuid();
+
+        var ok = NotificationAction.TryParse("paid", id.ToString(), null, out var action, "2026-12-22");
+
+        Assert.True(ok);
+        Assert.Equal(new DateOnly(2026, 12, 22), action!.ExpectedDue);
+    }
+
+    [Fact]
+    public void TryParse_MarkPaidWithBadDueDate_IgnoresIt()
+    {
+        var ok = NotificationAction.TryParse("paid", Guid.NewGuid().ToString(), null, out var action, "not a date");
+
+        Assert.True(ok);
+        Assert.Null(action!.ExpectedDue);
+    }
 }
