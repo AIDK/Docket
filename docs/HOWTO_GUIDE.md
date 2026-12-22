@@ -32,3 +32,7 @@ The page was checked in a desktop browser (light and dark, hover rings, enlarge,
 4. Hover a step: a ring appears on the screenshot. Click a screenshot: it opens full size; Esc or a click closes it.
 5. Click How To again: the same page opens again (no error). Check `Data\Guide\` holds one `how-to-1.2.0.html`.
 6. With the exe only (no repo, no internet): the guide still opens with all pictures.
+
+
+## Recurring reminders chapter (v1.4.0)
+The guide has 14 chapters; the new "Recurring reminders" chapter (after Paid) uses a drawn mock-up with made-up data (`mock("recurring")` in `tools/howto-guide/lib.py`) because no real screenshot could be taken in the cloud. Replace it with a real screenshot when convenient.

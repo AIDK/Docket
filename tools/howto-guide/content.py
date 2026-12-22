@@ -61,7 +61,7 @@ _BASE = [
   lead="Not ready to pay yet? Snooze the reminder and Docket will remind you again later.",
   steps=[
    ("Open the reminder","Double-click it in a list."),
-   ("Choose how long","Under Actions choose Snooze until tomorrow, Snooze 3 days or Snooze 1 week."),
+   ("Choose how long","Under Actions choose Snooze until tomorrow, Snooze 3 days or Snooze 1 week. A repeating reminder is never snoozed past its next date, so a weekly one has no 1 week choice."),
    ("Change your mind","Choose Remove snooze to go back to the normal reminder date."),
   ],
   tip="The Snooze button on a Windows notification does the same thing without opening Docket.",
@@ -98,7 +98,7 @@ _BASE = [
   lead="Open Settings at the bottom of the menu. It is grouped into cards. Choose Save settings, at the bottom of the window, after you change something.",
   steps=[
    ("Reminder time","In the Reminders card, set the time of day when reminders appear, on a 24-hour clock, for example 09:00."),
-   ("Long-overdue prompt","Also under Reminders: how many days overdue before Docket asks if you still need to pay. The same card has a tick box to keep notices on screen until you act."),
+   ("Long-overdue prompt","Also under Reminders: how many days overdue before Docket asks if you still need to pay. The same card has a tick box to keep notices on screen until you act. Choose Send test notice to check that notices reach you. If Windows is blocking Docket's notices (or Do Not Disturb may be hiding them), Docket says so here and on the dashboard."),
    ("Start with Windows","In the Starting Docket card, tick Start Docket when I sign in to Windows so reminders are always on. Add Start in the tray to keep the window closed."),
    ("Accent colour","In the Appearance card, pick one of six colours. It applies and saves at once."),
    ("Back up","In the Backup card, choose Back up now, or let Docket back up by itself once a week (Monday or Friday). To restore, pick a backup and choose Restore selected backup; it is applied the next time Docket starts."),
@@ -143,7 +143,7 @@ snooze["steps"]=[("Open the reminder","Double-click it in a list."),
 paid=sec("paid",shot=("detail",0,0,1,1))
 archive=sec("archive",shot=("all",0,0,1,1),title="Archive reminders",lead="Keep your lists short. Archive what you no longer need to see.")
 archive["steps"]=[("Archive one","Use the ... menu at the end of a row and choose Archive, or open the reminder and choose Archive."),
- ("Archive many","Select several rows (hold Ctrl or Shift) and choose Archive selected at the bottom.")]
+ ("Archive many","Select several rows (hold Ctrl or Shift) and choose Archive selected at the bottom. If one of them repeats, Docket asks first, because archiving stops it repeating.")]
 archive["tip"]="When a payment has been overdue for a long time (30 days by default), Docket asks \"Still need to pay this?\" with Mark as paid, Archive or Keep."
 restore=dict(id="restore",title="Restore or delete for good",kicker="Tidying up",icon="archive",
  lead="Archived reminders are not lost. You can bring one back, or remove it for good.",
@@ -151,10 +151,24 @@ restore=dict(id="restore",title="Restore or delete for good",kicker="Tidying up"
         ("Restore","Choose Restore and the reminder goes back to your normal lists."),
         ("Delete for good","Choose Delete permanently. Docket asks you to confirm, because this removes the stored email and attachments and cannot be undone.")],
  tip="Archived reminders never remind you and never show in the counts.",shot=("detail_archived",0,0,1,1))
+recurring=dict(id="recurring",title="Recurring reminders",kicker="Things that come round again",icon="clock",
+ lead="For rent, a weekly task or anything else with no email: make a reminder once and Docket brings it back every week or every month.",
+ steps=[
+  ("Create one","Choose + New recurring reminder, at the top of the Dashboard next to the search box or at the top of any list. Type a title, choose Every week or Every month, and pick the day: Monday to Sunday, or a day from 1 to 31."),
+  ("Month-end days","A monthly reminder on the 29th, 30th or 31st falls on the last day of shorter months, for example the 28th of February."),
+  ("Files and notes","Add notes if you like. Choose Add files to keep a PDF, a spreadsheet or any other file with the reminder; you can add more later from the reminder."),
+  ("Spot it","Recurring reminders have a Recurring tag in the lists and show how they repeat (for example Every Friday). They appear on the Dashboard, the calendar and in the counts like any other reminder."),
+  ("Press Done","When you have done it, open the reminder and choose Done, or press Done on the notification. It finishes this time and returns on the next date. Each Done is kept in the History on the reminder."),
+  ("If you miss one","A reminder you have not finished shows as Overdue and reminds you every day, just like an unpaid invoice. When its next date arrives, Docket records the missed one in the History as Missed, moves to the new date and shows how many you missed."),
+  ("Snoozing","Snooze works as usual, but never past the next date, so a weekly reminder cannot be snoozed for a week and no date is skipped."),
+  ("Stop repeating","Open the reminder and choose Stop repeating. Docket warns you first, then moves it to the Archive. From the Archive you can delete it for good, or restore it to make it repeat again. Archiving it from a list does the same."),
+ ],
+ tip="A repeating reminder is never marked as paid and never appears in the Paid list. Done is just your own note for that date.",
+ shot=None, mock="recurring")
 order=["start","register","remind","find","view","edit","snooze","paid"]
 out=[S[i] for i in order]
 out[1]=register; out[6]=snooze; out[7]=paid
-out+= [archive,restore,S["notify"],S["settings"],S["help"]]
+out+= [recurring,archive,restore,S["notify"],S["settings"],S["help"]]
 for i,s in enumerate(out,1): s["n"]=i
 SECTIONS=out
 # rects as fractions of each screenshot (dashboard/all 1920x1080, detail 1920x1200, settings 1920x1300)
