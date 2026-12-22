@@ -11,18 +11,24 @@ public sealed class ReminderRowViewModel
     public ReminderRowViewModel(PaymentReminder reminder, DateOnly today)
     {
         Id = reminder.Id;
-        Supplier = SafeFileName.ForDisplay(ReminderText.Supplier(reminder));
+        IsRecurring = reminder.IsRecurring;
+        Supplier = IsRecurring ? ReminderText.RecurringTag : SafeFileName.ForDisplay(ReminderText.Supplier(reminder));
         Subject = SafeFileName.ForDisplay(reminder.Subject);
-        Received = ReminderText.ReceivedDate(reminder.EmailReceivedDate);
+        // A repeating reminder has no email: the column that shows the received date says how it repeats instead.
+        Received = IsRecurring ? ReminderText.RepeatShort(reminder) : ReminderText.ReceivedDate(reminder.EmailReceivedDate);
         Due = ReminderText.Date(reminder.DueDate);
-        Reminder = reminder.ReminderPreference == ReminderPreference.Custom
-            ? ReminderText.Date(reminder.ReminderDate)
-            : ReminderText.PreferenceShort(reminder.ReminderPreference);
+        Reminder = IsRecurring && reminder.MissedCount > 0
+            ? ReminderText.Missed(reminder.MissedCount)
+            : reminder.ReminderPreference == ReminderPreference.Custom
+                ? ReminderText.Date(reminder.ReminderDate)
+                : ReminderText.PreferenceShort(reminder.ReminderPreference);
         StatusKind = ReminderRules.StatusOf(reminder, today);
         Status = ReminderText.Status(StatusKind);
     }
 
     public Guid Id { get; }
+    public bool IsRecurring { get; }
+    public bool IsOneOff => !IsRecurring;
     public string Supplier { get; }
     public string Subject { get; }
     public string Received { get; }

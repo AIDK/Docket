@@ -83,7 +83,7 @@ public sealed class ReminderTransitionsTests
         var reminder = Pending();
         ReminderTransitions.Archive(reminder, Now);
 
-        ReminderTransitions.Restore(reminder, Now.AddDays(1));
+        ReminderTransitions.Restore(reminder, Now.AddDays(1), Today);
 
         Assert.Equal(ReminderStatus.Pending, reminder.Status);
         Assert.Null(reminder.ArchivedDate);
@@ -96,7 +96,7 @@ public sealed class ReminderTransitionsTests
         ReminderTransitions.MarkPaid(reminder, Now);
         ReminderTransitions.Archive(reminder, Now.AddDays(1));
 
-        ReminderTransitions.Restore(reminder, Now.AddDays(2));
+        ReminderTransitions.Restore(reminder, Now.AddDays(2), Today);
 
         Assert.Equal(ReminderStatus.Paid, reminder.Status);
         Assert.Equal(Now, reminder.CompletedDate);
@@ -104,7 +104,7 @@ public sealed class ReminderTransitionsTests
 
     [Fact]
     public void Restore_NotArchived_Throws()
-        => Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.Restore(Pending(), Now));
+        => Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.Restore(Pending(), Now, Today));
 
     [Fact]
     public void Snooze_Pending_SetsSnoozedUntil()

@@ -39,6 +39,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<ReminderChangeNotifier>();
+        services.AddSingleton<RecurrenceRoller>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
 #if DEBUG

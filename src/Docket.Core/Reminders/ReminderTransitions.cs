@@ -12,10 +12,65 @@ public static class ReminderTransitions
     public static void MarkPaid(PaymentReminder reminder, DateTime nowUtc)
     {
         Require(reminder, ReminderStatus.Pending, "Only a pending reminder can be marked as paid.");
+        if (reminder.IsRecurring)
+            throw new InvalidReminderOperationException("A repeating reminder is marked as done, not paid.");
         reminder.Status = ReminderStatus.Paid;
         reminder.CompletedDate = nowUtc;
         reminder.SnoozedUntil = null;
         Touch(reminder, nowUtc);
+    }
+
+    /// <summary>
+    /// "Done" on a repeating reminder: the current occurrence is finished and the reminder moves to the next one, which fires again then.
+    /// The reminder stays pending; the finished occurrence is kept in its history.
+    /// </summary>
+    public static void MarkDone(PaymentReminder reminder, DateOnly today, DateTime nowUtc)
+    {
+        Require(reminder, ReminderStatus.Pending, "Only a pending reminder can be marked as done.");
+        if (!reminder.IsRecurring || reminder.RecurrenceDay is not { } day)
+            throw new InvalidReminderOperationException("Only a repeating reminder can be marked as done.");
+
+        reminder.Occurrences.Add(new RecurrenceOccurrence
+        {
+            Id = Guid.NewGuid(),
+            PaymentReminderId = reminder.Id,
+            DueDate = reminder.DueDate,
+            Outcome = OccurrenceOutcome.Done,
+            RecordedDate = nowUtc,
+        });
+        reminder.DueDate = RecurrenceSchedule.NextAfter(reminder.Recurrence, day, reminder.DueDate);
+        reminder.ReminderDate = ReminderRules.ResolveReminderDate(reminder.DueDate, RecurrenceSchedule.OffsetPreference(reminder.ReminderPreference), null, today);
+        reminder.MissedCount = 0;
+        reminder.SnoozedUntil = null;
+        reminder.OverduePromptSnoozedUntil = null;
+        Touch(reminder, nowUtc);
+    }
+
+    /// <summary>Builds a new repeating reminder from the manual form. The first due date is the next occurrence, today included.</summary>
+    public static PaymentReminder CreateRecurring(ReminderInput input, DateOnly today, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var errors = input.Recurrence == RecurrenceType.None ? ["Choose how often the reminder repeats."] : ReminderValidator.Validate(input);
+        if (errors.Count > 0)
+            throw new InvalidReminderOperationException(string.Join(" ", errors));
+
+        var due = RecurrenceSchedule.FirstOnOrAfter(input.Recurrence, input.RecurrenceDay!.Value, today);
+        return new PaymentReminder
+        {
+            Id = Guid.NewGuid(),
+            Subject = input.Title!.Trim(),
+            SupplierName = Clean(input.SupplierName),
+            Recurrence = input.Recurrence,
+            RecurrenceDay = input.RecurrenceDay,
+            DueDate = due,
+            ReminderPreference = input.Preference,
+            ReminderDate = ReminderRules.ResolveReminderDate(due, input.Preference, null, today),
+            Status = ReminderStatus.Pending,
+            Notes = Clean(input.Notes),
+            ImportedDate = nowUtc,
+            CreatedDate = nowUtc,
+            ModifiedDate = nowUtc,
+        };
     }
 
     public static void Reopen(PaymentReminder reminder, DateTime nowUtc)
@@ -39,12 +94,22 @@ public static class ReminderTransitions
         Touch(reminder, nowUtc);
     }
 
-    /// <summary>Brings an archived reminder back: paid if it had been paid, otherwise pending.</summary>
-    public static void Restore(PaymentReminder reminder, DateTime nowUtc)
+    /// <summary>Brings an archived reminder back: paid if it had been paid, otherwise pending. A repeating reminder restarts from its next occurrence.</summary>
+    public static void Restore(PaymentReminder reminder, DateTime nowUtc, DateOnly today)
     {
         Require(reminder, ReminderStatus.Cancelled, "Only an archived reminder can be restored.");
         reminder.Status = reminder.CompletedDate is null ? ReminderStatus.Pending : ReminderStatus.Paid;
         reminder.ArchivedDate = null;
+        if (reminder is { IsRecurring: true, RecurrenceDay: { } day })
+        {
+            // It did not miss anything while archived: start again from the next occurrence, without recording misses.
+            reminder.DueDate = RecurrenceSchedule.FirstOnOrAfter(reminder.Recurrence, day, today);
+            reminder.ReminderDate = ReminderRules.ResolveReminderDate(reminder.DueDate, RecurrenceSchedule.OffsetPreference(reminder.ReminderPreference), null, today);
+            reminder.MissedCount = 0;
+            reminder.SnoozedUntil = null;
+            reminder.OverduePromptSnoozedUntil = null;
+        }
+
         Touch(reminder, nowUtc);
     }
 
@@ -87,6 +152,13 @@ public static class ReminderTransitions
         var errors = ReminderValidator.Validate(input);
         if (errors.Count > 0)
             throw new InvalidReminderOperationException(string.Join(" ", errors));
+        if (reminder.IsRecurring != (input.Recurrence != RecurrenceType.None))
+            throw new InvalidReminderOperationException("A reminder cannot change between repeating and one-off.");
+        if (reminder.IsRecurring)
+        {
+            EditRecurring(reminder, input, today, nowUtc);
+            return;
+        }
 
         var due = input.DueDate!.Value;
         var dueChanged = due != reminder.DueDate;
@@ -106,6 +178,39 @@ public static class ReminderTransitions
 
         reminder.DueDate = due;
         reminder.ReminderPreference = input.Preference;
+        reminder.SupplierName = Clean(input.SupplierName);
+        reminder.Notes = Clean(input.Notes);
+        Touch(reminder, nowUtc);
+    }
+
+    private static void EditRecurring(PaymentReminder reminder, ReminderInput input, DateOnly today, DateTime nowUtc)
+    {
+        // Changing how it repeats starts a new cycle: the next occurrence from today, with the old snooze and missed count dropped.
+        var scheduleChanged = input.Recurrence != reminder.Recurrence || input.RecurrenceDay != reminder.RecurrenceDay;
+        if (scheduleChanged)
+        {
+            if (reminder.DueDate < today)
+            {
+                // An overdue occurrence is not wiped by changing the schedule: it is recorded as missed.
+                reminder.Occurrences.Add(new RecurrenceOccurrence
+                {
+                    Id = Guid.NewGuid(), PaymentReminderId = reminder.Id, DueDate = reminder.DueDate, Outcome = OccurrenceOutcome.Missed, RecordedDate = nowUtc,
+                });
+                reminder.MissedCount++;
+            }
+
+            reminder.Recurrence = input.Recurrence;
+            reminder.RecurrenceDay = input.RecurrenceDay;
+            reminder.DueDate = RecurrenceSchedule.FirstOnOrAfter(input.Recurrence, input.RecurrenceDay!.Value, today);
+            reminder.SnoozedUntil = null;
+            reminder.OverduePromptSnoozedUntil = null;
+        }
+
+        if (scheduleChanged || input.Preference != reminder.ReminderPreference)
+            reminder.ReminderDate = ReminderRules.ResolveReminderDate(reminder.DueDate, input.Preference, null, today);
+
+        reminder.ReminderPreference = input.Preference;
+        reminder.Subject = input.Title!.Trim();
         reminder.SupplierName = Clean(input.SupplierName);
         reminder.Notes = Clean(input.Notes);
         Touch(reminder, nowUtc);

@@ -21,6 +21,50 @@ public partial class ReminderFormViewModel : ObservableObject
     }
 
     public IReadOnlyList<ReminderPreferenceOption> Preferences => ReminderPreferenceOption.All;
+    public IReadOnlyList<ReminderPreferenceOption> RecurringPreferences => ReminderPreferenceOption.Recurring;
+    public IReadOnlyList<RecurrenceOption> RecurrenceOptions => RecurrenceOption.All;
+    public IReadOnlyList<DayOption> Weekdays => DayOption.Weekdays;
+    public IReadOnlyList<DayOption> DaysOfMonth => DayOption.DaysOfMonth;
+
+    /// <summary>True when the form is for a repeating reminder made by hand: title, repeat and day instead of supplier and due date.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOneOff))]
+    [NotifyPropertyChangedFor(nameof(IsCustom))]
+    [NotifyPropertyChangedFor(nameof(ReminderPreview))]
+    private bool _isRecurring;
+
+    public bool IsOneOff => !IsRecurring;
+
+    // A separate choice from SelectedPreference, because its list has no "Custom date": one ComboBox cannot hold a value its list lacks.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReminderPreview))]
+    private ReminderPreferenceOption _selectedRecurringPreference = ReminderPreferenceOption.Recurring[0];
+
+    [ObservableProperty]
+    private string _title = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWeekly))]
+    [NotifyPropertyChangedFor(nameof(IsMonthly))]
+    [NotifyPropertyChangedFor(nameof(ReminderPreview))]
+    private RecurrenceOption _selectedRecurrence = RecurrenceOption.All[1];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReminderPreview))]
+    private DayOption _selectedWeekday = DayOption.Weekdays[0];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReminderPreview))]
+    private DayOption _selectedDayOfMonth = DayOption.DaysOfMonth[0];
+
+    public bool IsWeekly => SelectedRecurrence.Value == RecurrenceType.Weekly;
+    public bool IsMonthly => SelectedRecurrence.Value == RecurrenceType.Monthly;
+
+    private RecurrenceType _loadedRecurrence;
+    private int? _loadedDay;
+    private DateOnly? _loadedDue;
+
+    private int SelectedDay => IsWeekly ? SelectedWeekday.Value : SelectedDayOfMonth.Value;
 
     [ObservableProperty]
     private string _supplierName = string.Empty;
@@ -46,7 +90,7 @@ public partial class ReminderFormViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string _errorMessage = string.Empty;
 
-    public bool IsCustom => SelectedPreference.Value == ReminderPreference.Custom;
+    public bool IsCustom => IsOneOff && SelectedPreference.Value == ReminderPreference.Custom;
     public bool HasError => ErrorMessage.Length > 0;
 
     /// <summary>"You will be reminded on …", so the person sees what an offset means before saving.</summary>
@@ -54,6 +98,15 @@ public partial class ReminderFormViewModel : ObservableObject
     {
         get
         {
+            if (IsRecurring)
+            {
+                var due = _loadedDue is { } saved && _loadedRecurrence == SelectedRecurrence.Value && _loadedDay == SelectedDay
+                    ? saved
+                    : RecurrenceSchedule.FirstOnOrAfter(SelectedRecurrence.Value, SelectedDay, Today());
+                var remind = ReminderRules.ResolveReminderDate(due, SelectedRecurringPreference.Value, null, Today());
+                return $"Next due {ReminderText.LongDate(due)}. You will be reminded on {ReminderText.LongDate(remind)}.";
+            }
+
             if (DueDate is null || (IsCustom && CustomDate is null))
                 return string.Empty;
             var date = ReminderRules.ResolveReminderDate(DateOnly.FromDateTime(DueDate.Value), SelectedPreference.Value,
@@ -84,9 +137,44 @@ public partial class ReminderFormViewModel : ObservableObject
         ErrorMessage = string.Empty;
     }
 
+    /// <summary>Empty form for a new repeating reminder, using the default preference from Settings (a custom default becomes "on the due date").</summary>
+    public void ResetRecurring(ReminderPreference defaultPreference)
+    {
+        Reset(null, ReminderPreference.OnDueDate);
+        IsRecurring = true;
+        SelectedRecurringPreference = ReminderPreferenceOption.Recurring.FirstOrDefault(o => o.Value == defaultPreference) ?? ReminderPreferenceOption.Recurring[0];
+        Title = string.Empty;
+        SelectedRecurrence = RecurrenceOption.For(RecurrenceType.Monthly);
+        SelectedWeekday = DayOption.Weekdays[0];
+        SelectedDayOfMonth = DayOption.DaysOfMonth[Today().Day - 1];
+        _loadedDue = null;
+    }
+
     /// <summary>Fills the form from a saved reminder.</summary>
     public void Load(PaymentReminder reminder)
     {
+        IsRecurring = reminder.IsRecurring;
+        if (reminder.IsRecurring)
+        {
+            Title = reminder.Subject;
+            SelectedRecurrence = RecurrenceOption.For(reminder.Recurrence);
+            if (reminder.RecurrenceDay is { } day)
+            {
+                if (reminder.Recurrence == RecurrenceType.Weekly)
+                    SelectedWeekday = DayOption.Weekdays[day - 1];
+                else
+                    SelectedDayOfMonth = DayOption.DaysOfMonth[day - 1];
+            }
+
+            _loadedRecurrence = reminder.Recurrence;
+            _loadedDay = reminder.RecurrenceDay;
+            _loadedDue = reminder.DueDate;
+            SelectedRecurringPreference = ReminderPreferenceOption.Recurring.FirstOrDefault(o => o.Value == reminder.ReminderPreference) ?? ReminderPreferenceOption.Recurring[0];
+            Notes = reminder.Notes ?? string.Empty;
+            ErrorMessage = string.Empty;
+            return;
+        }
+
         SupplierName = reminder.SupplierName ?? string.Empty;
         DueDate = reminder.DueDate.ToDateTime(TimeOnly.MinValue);
         CustomDate = reminder.ReminderPreference == ReminderPreference.Custom ? reminder.ReminderDate.ToDateTime(TimeOnly.MinValue) : null;
@@ -98,7 +186,9 @@ public partial class ReminderFormViewModel : ObservableObject
     /// <summary>Validates; on failure the problems are shown in <see cref="ErrorMessage"/> and null is returned.</summary>
     public ReminderInput? TryBuildInput()
     {
-        var input = new ReminderInput(
+        var input = IsRecurring
+            ? new ReminderInput(null, SelectedRecurringPreference.Value, null, null, Notes, SelectedRecurrence.Value, SelectedDay, Title)
+            : new ReminderInput(
             DueDate is { } due ? DateOnly.FromDateTime(due) : null,
             SelectedPreference.Value,
             CustomDate is { } custom ? DateOnly.FromDateTime(custom) : null,

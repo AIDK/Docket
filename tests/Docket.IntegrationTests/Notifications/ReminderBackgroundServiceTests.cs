@@ -1,9 +1,11 @@
+using Docket.Core.Reminders;
 using Docket.Core.Entities;
 using Docket.Core.Notifications;
 using Docket.Core.Settings;
 using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.IntegrationTests.Support;
+using static Docket.IntegrationTests.Support.RollerFactory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -28,7 +30,7 @@ public sealed class ReminderBackgroundServiceTests : IAsyncLifetime
     {
         var settings = _env.Get<ISettingsService>();
         var engine = new NotificationEngine(
-            _env.Get<IDbContextFactory<DocketDbContext>>(), settings, _sink, _clock, NullLogger<NotificationEngine>.Instance);
+            _env.Get<IDbContextFactory<DocketDbContext>>(), settings, _sink, RollerFor(_env, _clock, new ReminderChangeNotifier()), _clock, NullLogger<NotificationEngine>.Instance);
         return new ReminderBackgroundService(engine, settings, _wake, NullLogger<ReminderBackgroundService>.Instance);
     }
 

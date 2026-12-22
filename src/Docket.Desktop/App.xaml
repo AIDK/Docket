@@ -33,6 +33,9 @@
             <DataTemplate DataType="{x:Type vm:ReminderDetailViewModel}">
                 <views:ReminderDetailView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RecurringCreateViewModel}">
+                <views:RecurringCreateView />
+            </DataTemplate>
             <DataTemplate DataType="{x:Type vm:RegistrationViewModel}">
                 <views:RegistrationView />
             </DataTemplate>

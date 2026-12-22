@@ -32,5 +32,8 @@ Unique key `(PaymentReminderId, NotificationType, ScheduledDate)` (ScheduledDate
 - Decided: the default notify time is set in Settings; the daily overdue repeat is always on (no setting).
 - Decided (user, 2026-12-18): a "due today" notification on the due date, in addition to the reminder-date one and the daily overdue ones. When the reminder date is the due date it fires once (as Reminder). Type `DueToday`.
 
+## Recurring reminders (added 2026-12-22)
+A recurring reminder is an ordinary Pending reminder whose `DueDate` moves on, so the planner and the history keys (`ScheduledDate` = reminder date, or the day for overdue notices) work unchanged: each occurrence gets its own slots. Differences: (1) the toast title is "Recurring reminder" and the second button reads **Done** (same action key as "Mark as paid"; `ReminderService.MarkPaidAsync` marks a recurring reminder done); (2) it is **never long overdue**: the daily overdue notices continue until the next occurrence replaces it (`NotificationPlanner.OverdueSlotAllowed`, `ReminderRules.IsLongOverdue`); (3) `RecurrenceRoller` runs at the start of every engine pass (and before the app reads lists) so a missed occurrence is recorded and the new due date is in place before slots are planned. See [RECURRING_REMINDERS_DESIGN.md](RECURRING_REMINDERS_DESIGN.md).
+
 ## Long-overdue behaviour (added 2026-12-17)
 Once a Pending reminder is overdue by the configured number of days (default 30), daily overdue toasts stop and the reminder shows an in-app prompt (Mark paid / Archive / Keep). "Keep" sets `OverduePromptSnoozedUntil` to today + N days. Archived reminders never notify.

@@ -174,4 +174,32 @@ public class PaymentReminderPersistenceTests
 
         await Assert.ThrowsAsync<DbUpdateException>(() => write.SaveChangesAsync());
     }
+
+    [Fact]
+    public async Task Migrate_ExistingEmailReminder_SurvivesTheRecurringReminderMigration()
+    {
+        // A database from before repeating reminders existed, with an email reminder, an attachment and a notification in it.
+        var env = new TestEnvironment();
+        await using var _ = env;
+        Docket.Infrastructure.Storage.DataDirectoryInitializer.EnsureCreated(env.Paths);
+        var id = Guid.NewGuid();
+        await using (var old = await env.CreateContextAsync())
+        {
+            var migrator = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(old);
+            await migrator.MigrateAsync("20261221060148_AddKeepNoticesOnScreen");
+            var key = id.ToString().ToUpperInvariant();
+            await old.Database.ExecuteSqlAsync(
+                $"INSERT INTO PaymentReminders (Id, Subject, Recipients, OriginalEmailPath, DueDate, ReminderDate, ReminderPreference, Status, ImportedDate, CreatedDate, ModifiedDate) VALUES ({key}, 'Old invoice', '[]', 'Emails/2026/12/x/original.msg', '2026-12-31', '2026-12-31', 0, 0, '2026-12-10 09:00:00', '2026-12-10 09:00:00', '2026-12-10 09:00:00')");
+        }
+
+        await env.InitializeDatabaseAsync();
+
+        await using var read = await env.CreateContextAsync();
+        var loaded = await read.PaymentReminders.SingleAsync();
+        Assert.Equal("Old invoice", loaded.Subject);
+        Assert.Equal("Emails/2026/12/x/original.msg", loaded.OriginalEmailPath);
+        Assert.Equal(RecurrenceType.None, loaded.Recurrence);
+        Assert.Equal(0, loaded.MissedCount);
+        Assert.False(loaded.IsRecurring);
+    }
 }

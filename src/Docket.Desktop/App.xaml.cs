@@ -123,6 +123,7 @@ public partial class App : Application
             services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IFileOpener, ShellFileOpener>();
+            services.AddSingleton<IFilePicker, WindowsFilePicker>();
             services.AddSingleton<IGuideOpener, ShellGuideOpener>();
             services.AddSingleton<IUserMessageService, MessageBoxUserMessageService>();
             services.AddSingleton<ReminderPageServices>();

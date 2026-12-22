@@ -20,6 +20,7 @@ public sealed class ReminderService : IReminderService
     private readonly DataPaths _paths;
     private readonly TimeProvider _clock;
     private readonly ReminderChangeNotifier _changes;
+    private readonly RecurrenceRoller _roller;
     private readonly ILogger<ReminderService> _logger;
 
     public ReminderService(
@@ -28,9 +29,11 @@ public sealed class ReminderService : IReminderService
         DataPaths paths,
         TimeProvider clock,
         ReminderChangeNotifier changes,
+        RecurrenceRoller roller,
         ILogger<ReminderService> logger)
     {
         _changes = changes;
+        _roller = roller;
         _dbFactory = dbFactory;
         _settings = settings;
         _paths = paths;
@@ -40,6 +43,7 @@ public sealed class ReminderService : IReminderService
 
     public async Task<IReadOnlyList<PaymentReminder>> ListAsync(ReminderView view, CancellationToken cancellationToken = default)
     {
+        await _roller.RollAsync(cancellationToken).ConfigureAwait(false);
         var today = Today();
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         IQueryable<PaymentReminder> query = db.PaymentReminders.AsNoTracking();
@@ -80,11 +84,15 @@ public sealed class ReminderService : IReminderService
             CompletedDate = r.CompletedDate,
             ArchivedDate = r.ArchivedDate,
             OverduePromptSnoozedUntil = r.OverduePromptSnoozedUntil,
+            Recurrence = r.Recurrence,
+            RecurrenceDay = r.RecurrenceDay,
+            MissedCount = r.MissedCount,
         }).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<ReminderCounts> CountsAsync(CancellationToken cancellationToken = default)
     {
+        await _roller.RollAsync(cancellationToken).ConfigureAwait(false);
         var today = Today();
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         var pending = db.PaymentReminders.AsNoTracking().Where(r => r.Status == ReminderStatus.Pending);
@@ -104,14 +112,14 @@ public sealed class ReminderService : IReminderService
 
         // Each source is cut to `count` newest first, so the merge below never holds more than 3 x count rows.
         var registered = await reminders.OrderByDescending(r => r.ImportedDate).Take(count)
-            .Select(r => new { r.Id, r.SupplierName, r.SenderName, r.SenderEmail, At = r.ImportedDate }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(r => new { r.Id, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.ImportedDate }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var paid = await reminders.Where(r => r.Status == ReminderStatus.Paid && r.CompletedDate != null).OrderByDescending(r => r.CompletedDate).Take(count)
-            .Select(r => new { r.Id, r.SupplierName, r.SenderName, r.SenderEmail, At = r.CompletedDate!.Value }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(r => new { r.Id, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.CompletedDate!.Value }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var sent = await (from n in db.NotificationHistory.AsNoTracking()
                           where n.Status == NotificationStatus.Sent && n.SentDate != null
                           join r in reminders on n.PaymentReminderId equals r.Id
                           orderby n.SentDate descending
-                          select new { n.PaymentReminderId, r.SupplierName, r.SenderName, r.SenderEmail, At = n.SentDate!.Value })
+                          select new { n.PaymentReminderId, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = n.SentDate!.Value })
             .Take(count).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         static string Who(string? supplier, string? name, string? email)
@@ -125,9 +133,11 @@ public sealed class ReminderService : IReminderService
 
     public async Task<PaymentReminder?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        await _roller.RollAsync(cancellationToken).ConfigureAwait(false);
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         return await db.PaymentReminders.AsNoTracking()
             .Include(r => r.Attachments.OrderBy(a => a.StoredFileName))
+            .Include(r => r.Occurrences.OrderByDescending(o => o.DueDate))
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken).ConfigureAwait(false);
     }
 
@@ -137,14 +147,93 @@ public sealed class ReminderService : IReminderService
         return ChangeAsync(id, "edited", (r, now, today) => ReminderTransitions.Edit(r, input, today, now), cancellationToken);
     }
 
-    public Task<PaymentReminder> MarkPaidAsync(Guid id, CancellationToken cancellationToken = default)
-        => ChangeAsync(id, "marked paid", (r, now, _) => ReminderTransitions.MarkPaid(r, now), cancellationToken);
+    public Task<PaymentReminder> MarkPaidAsync(Guid id, DateOnly? expectedDueDate = null, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, "marked paid or done", (r, now, today) =>
+        {
+            if (r.IsRecurring)
+            {
+                if (expectedDueDate is { } expected && r.DueDate != expected)
+                    throw new InvalidReminderOperationException("This reminder has already moved on to its next date.");
+                ReminderTransitions.MarkDone(r, today, now);
+            }
+            else
+                ReminderTransitions.MarkPaid(r, now);
+        }, cancellationToken);
+
+    public Task<PaymentReminder> MarkDoneAsync(Guid id, DateOnly? expectedDueDate = null, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, "marked done", (r, now, today) =>
+        {
+            // The screen may be older than the data: the next occurrence can have arrived and moved the reminder on since it was drawn.
+            if (expectedDueDate is { } expected && r.DueDate != expected)
+                throw new InvalidReminderOperationException("This reminder has moved on to its next date. Go back to the list and open it again.");
+            ReminderTransitions.MarkDone(r, today, now);
+        }, cancellationToken);
+
+    public async Task<PaymentReminder> CreateRecurringAsync(ReminderInput input, IReadOnlyList<string> attachmentFiles, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(attachmentFiles);
+        var now = _clock.GetUtcNow().UtcDateTime;
+        var reminder = ReminderTransitions.CreateRecurring(input, Today(), now);
+
+        var folder = StorageFolderOf(reminder);
+        try
+        {
+            reminder.Attachments = await CopyAttachmentsAsync(reminder, folder, attachmentFiles, [], now, cancellationToken).ConfigureAwait(false);
+            await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+            db.PaymentReminders.Add(reminder);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            DeleteFolder(reminder.Id, folder);
+            throw;
+        }
+
+        _changes.NotifyChanged();
+        _logger.LogInformation("Repeating reminder {ReminderId} created ({Recurrence}, day {Day}), first due {DueDate}, {Attachments} attachment(s). Title {Title}.",
+            reminder.Id, reminder.Recurrence, reminder.RecurrenceDay, reminder.DueDate, reminder.Attachments.Count, L(reminder.Subject));
+        return reminder;
+    }
+
+    public async Task<IReadOnlyList<Attachment>> AddAttachmentsAsync(Guid id, IReadOnlyList<string> files, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var now = _clock.GetUtcNow().UtcDateTime;
+        await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var reminder = await db.PaymentReminders.Include(r => r.Attachments).FirstOrDefaultAsync(r => r.Id == id, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidReminderOperationException("This reminder no longer exists.");
+        if (reminder.OriginalEmailPath is not null)
+            throw new InvalidReminderOperationException("Files can only be added to a reminder created by hand.");
+        if (reminder.Status == ReminderStatus.Cancelled)
+            throw new InvalidReminderOperationException("Restore an archived reminder before adding files.");
+
+        var folder = StorageFolderOf(reminder);
+        var used = reminder.Attachments.Select(a => a.StoredFileName.ToUpperInvariant()).ToHashSet();
+        var added = await CopyAttachmentsAsync(reminder, folder, files, used, now, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            db.Attachments.AddRange(added);
+            reminder.ModifiedDate = now;
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            foreach (var attachment in added)
+                TryDeleteFile(attachment.FilePath);
+            throw;
+        }
+
+        _changes.NotifyChanged();
+        _logger.LogInformation("Reminder {ReminderId}: {Count} file(s) added. Title {Title}.", id, added.Count, L(reminder.Subject));
+        return added;
+    }
 
     public Task<PaymentReminder> ReopenAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, "reopened", (r, now, _) => ReminderTransitions.Reopen(r, now), cancellationToken);
 
     public Task<PaymentReminder> RestoreAsync(Guid id, CancellationToken cancellationToken = default)
-        => ChangeAsync(id, "restored", (r, now, _) => ReminderTransitions.Restore(r, now), cancellationToken);
+        => ChangeAsync(id, "restored", (r, now, today) => ReminderTransitions.Restore(r, now, today), cancellationToken);
 
     public Task<PaymentReminder> ClearSnoozeAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, "snooze cleared", (r, now, _) => ReminderTransitions.ClearSnooze(r, now), cancellationToken);
@@ -198,9 +287,11 @@ public sealed class ReminderService : IReminderService
             throw new InvalidReminderOperationException("Only an archived reminder can be deleted. Archive it first.");
 
         // The folder is derived from the stored path and must stay under the data directory.
-        var emailDirectory = FolderOf(reminder.OriginalEmailPath);
+        // A reminder created by hand has no email; its files live in the folder named after its id.
+        var storedPath = reminder.OriginalEmailPath ?? $"{ManualFolderRelative(reminder)}/files";
+        var emailDirectory = FolderOf(storedPath);
         if (emailDirectory is null)
-            _logger.LogWarning("Reminder {ReminderId} has stored path {Path}, which is not Emails/yyyy/MM/id; its files will be left in place.", id, reminder.OriginalEmailPath);
+            _logger.LogWarning("Reminder {ReminderId} has stored path {Path}, which is not Emails/yyyy/MM/id; its files will be left in place.", id, storedPath);
         var subject = reminder.Subject;
         var sender = reminder.SenderEmail;
 
@@ -319,6 +410,7 @@ public sealed class ReminderService : IReminderService
     private async Task<PaymentReminder> ChangeAsync(
         Guid id, string what, Action<PaymentReminder, DateTime, DateOnly> apply, CancellationToken cancellationToken)
     {
+        await _roller.RollAsync(cancellationToken).ConfigureAwait(false); // a repeating reminder is brought up to today before it is changed
         var now = _clock.GetUtcNow().UtcDateTime;
         var today = Today();
         await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
@@ -356,6 +448,78 @@ public sealed class ReminderService : IReminderService
         {
             _logger.LogWarning(ex, "Stored email path {Path} is not under the data directory; no files will be deleted.", relativeMsgPath);
             return null;
+        }
+    }
+
+    private static string ManualFolderRelative(PaymentReminder reminder)
+        => $"Emails/{reminder.CreatedDate:yyyy}/{reminder.CreatedDate:MM}/{reminder.Id:N}";
+
+    private string StorageFolderOf(PaymentReminder reminder)
+        => SafeFileName.CombineUnder(_paths.Root, ManualFolderRelative(reminder));
+
+    /// <summary>Copies the files into <c>attachments</c> under the reminder's folder and describes them. Removes what it copied if any file fails.</summary>
+    private async Task<List<Attachment>> CopyAttachmentsAsync(
+        PaymentReminder reminder, string folder, IReadOnlyList<string> files, HashSet<string> usedNames, DateTime now, CancellationToken cancellationToken)
+    {
+        var copied = new List<Attachment>();
+        var attachmentsDirectory = Path.Combine(folder, "attachments");
+        try
+        {
+            foreach (var source in files)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var info = new FileInfo(source);
+                if (!info.Exists)
+                    throw new InvalidReminderOperationException($"The file \"{SafeFileName.ForDisplay(info.Name)}\" could not be found.");
+
+                var stored = SafeFileName.MakeUnique(SafeFileName.Sanitize(info.Name, "attachment"), usedNames);
+                var target = SafeFileName.CombineUnder(attachmentsDirectory, stored);
+                Directory.CreateDirectory(attachmentsDirectory);
+                try
+                {
+                    await using var from = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 81920, useAsync: true);
+                    await using var to = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+                    await from.CopyToAsync(to, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    TryDeleteFile($"{ManualFolderRelative(reminder)}/attachments/{stored}"); // a half-written copy
+                    _logger.LogWarning(ex, "Reminder {ReminderId}: could not copy attachment {FileName}.", reminder.Id, L(info.Name));
+                    throw new InvalidReminderOperationException($"The file \"{SafeFileName.ForDisplay(info.Name)}\" could not be copied. Is it open in another program?");
+                }
+
+                copied.Add(new Attachment
+                {
+                    Id = Guid.NewGuid(),
+                    PaymentReminderId = reminder.Id,
+                    FileName = info.Name,
+                    StoredFileName = stored,
+                    FilePath = $"{ManualFolderRelative(reminder)}/attachments/{stored}",
+                    ContentType = null,
+                    FileSize = info.Length,
+                    CreatedDate = now,
+                });
+            }
+
+            return copied;
+        }
+        catch
+        {
+            foreach (var attachment in copied)
+                TryDeleteFile(attachment.FilePath);
+            throw;
+        }
+    }
+
+    private void TryDeleteFile(string relativePath)
+    {
+        try
+        {
+            File.Delete(SafeFileName.CombineUnder(_paths.Root, relativePath));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "Could not remove copied file {Path}.", relativePath);
         }
     }
 

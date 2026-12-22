@@ -132,6 +132,11 @@ namespace Docket.Infrastructure.Persistence.Migrations
                         .HasMaxLength(998)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("MissedCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("TEXT");
 
@@ -139,7 +144,6 @@ namespace Docket.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OriginalEmailPath")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly?>("OverduePromptSnoozedUntil")
@@ -148,6 +152,14 @@ namespace Docket.Infrastructure.Persistence.Migrations
                     b.PrimitiveCollection<string>("Recipients")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Recurrence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("RecurrenceDay")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("ReminderDate")
                         .HasColumnType("TEXT");
@@ -190,6 +202,30 @@ namespace Docket.Infrastructure.Persistence.Migrations
                     b.HasIndex("Status", "DueDate");
 
                     b.ToTable("PaymentReminders", (string)null);
+                });
+
+            modelBuilder.Entity("Docket.Core.Entities.RecurrenceOccurrence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("PaymentReminderId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RecordedDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentReminderId", "DueDate");
+
+                    b.ToTable("RecurrenceOccurrences", (string)null);
                 });
 
             modelBuilder.Entity("Docket.Core.Settings.AppSettings", b =>
@@ -266,11 +302,22 @@ namespace Docket.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Docket.Core.Entities.RecurrenceOccurrence", b =>
+                {
+                    b.HasOne("Docket.Core.Entities.PaymentReminder", null)
+                        .WithMany("Occurrences")
+                        .HasForeignKey("PaymentReminderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Docket.Core.Entities.PaymentReminder", b =>
                 {
                     b.Navigation("Attachments");
 
                     b.Navigation("Notifications");
+
+                    b.Navigation("Occurrences");
                 });
 #pragma warning restore 612, 618
         }

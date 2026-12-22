@@ -36,11 +36,12 @@ public sealed class ToastActivationRouter(
             var arguments = ToastArguments.Parse(e.Argument);
             arguments.TryGetValue(NotificationAction.ActionKey, out var kind);
             arguments.TryGetValue(NotificationAction.ReminderKey, out var reminder);
+            arguments.TryGetValue(NotificationAction.DueKey, out var due);
             string? choice = null;
             if (e.UserInput.TryGetValue(NotificationAction.SnoozeInputKey, out var selected))
                 choice = selected as string;
 
-            if (!NotificationAction.TryParse(kind, reminder, choice, out var action) || action is null)
+            if (!NotificationAction.TryParse(kind, reminder, choice, out var action, due) || action is null)
             {
                 // An old toast from before an update, or one with no arguments: the person did click it, so show the window rather than nothing.
                 logger.LogWarning("Toast activation not understood (action '{Action}', reminder '{Reminder}', choice '{Choice}'); showing the window.", kind, reminder, choice);

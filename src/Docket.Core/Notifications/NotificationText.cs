@@ -10,11 +10,14 @@ namespace Docket.Core.Notifications;
 public static class NotificationText
 {
     public const string FallbackTitle = "Payment reminder";
+    public const string RecurringTitle = "Recurring reminder";
 
     /// <summary>The first line: who the payment is for.</summary>
     public static string Title(NotificationItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (item.IsRecurring)
+            return RecurringTitle;
         return string.IsNullOrWhiteSpace(item.Supplier) ? FallbackTitle : item.Supplier.Trim();
     }
 

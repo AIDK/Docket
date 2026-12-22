@@ -1,9 +1,11 @@
+using Docket.Core.Reminders;
 using Docket.Core.Entities;
 using Docket.Core.Notifications;
 using Docket.Core.Settings;
 using Docket.Infrastructure.Notifications;
 using Docket.Infrastructure.Persistence;
 using Docket.IntegrationTests.Support;
+using static Docket.IntegrationTests.Support.RollerFactory;
 using Microsoft.EntityFrameworkCore;
 
 namespace Docket.IntegrationTests.Notifications;
@@ -30,6 +32,7 @@ public sealed class NotificationEngineTests : IAsyncLifetime
             _env.Get<IDbContextFactory<DocketDbContext>>(),
             _env.Get<ISettingsService>(),
             sink ?? _sink,
+            RollerFor(_env, _clock, new ReminderChangeNotifier()),
             _clock,
             new CapturingLogger<NotificationEngine>(_logs));
 

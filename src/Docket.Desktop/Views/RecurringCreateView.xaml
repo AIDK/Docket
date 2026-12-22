@@ -1,0 +1,41 @@
+<UserControl x:Class="Docket.Desktop.Views.RecurringCreateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="56,40,56,32" MaxWidth="760" HorizontalAlignment="Left" IsEnabled="{Binding IsIdle}">
+            <Button Content="← Back to the list" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}"
+                    Padding="16,7" FontSize="13.5" HorizontalAlignment="Left" />
+
+            <TextBlock Text="New recurring reminder" Style="{StaticResource HeadingText}" FontSize="26" Margin="0,24,0,0" />
+            <TextBlock Style="{StaticResource BodyText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                       Text="For things that come round again, such as a monthly payment or a weekly task. Mark it Done each time and it returns on the next date." />
+
+            <ContentControl Content="{Binding Form}" IsTabStop="False" Margin="0,24,0,0" />
+
+            <TextBlock Text="FILES (OPTIONAL)" Style="{StaticResource LabelText}" Margin="0,24,0,6" />
+            <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                       Text="Add a PDF, spreadsheet or any other file you want to keep with this reminder. Docket stores a copy." />
+            <ItemsControl ItemsSource="{Binding FileNames}" Margin="0,8,0,0" Focusable="False"
+                          Visibility="{Binding HasFiles, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" Margin="0,2,0,2" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="Add files…" Command="{Binding AddFilesCommand}" Style="{StaticResource SecondaryButton}" Padding="16,7" FontSize="13.5" />
+                <Button Content="Remove all" Command="{Binding ClearFilesCommand}" Style="{StaticResource SecondaryButton}" Padding="16,7" FontSize="13.5" Margin="10,0,0,0"
+                        Visibility="{Binding HasFiles, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" Margin="0,16,0,0"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Assertive" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button Content="Save reminder" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

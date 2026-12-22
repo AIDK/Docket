@@ -15,7 +15,7 @@ internal sealed class PaymentReminderConfiguration : IEntityTypeConfiguration<Pa
         builder.Property(r => r.Subject).IsRequired().HasMaxLength(998);
         builder.Property(r => r.SenderName).HasMaxLength(500);
         builder.Property(r => r.SenderEmail).HasMaxLength(320);
-        builder.Property(r => r.OriginalEmailPath).IsRequired();
+        builder.Property(r => r.OriginalEmailPath);
         builder.Property(r => r.ContentHash).HasMaxLength(64);
         builder.Property(r => r.MessageId).HasMaxLength(998);
         builder.Property(r => r.SupplierName).HasMaxLength(500);
@@ -27,6 +27,8 @@ internal sealed class PaymentReminderConfiguration : IEntityTypeConfiguration<Pa
         builder.Property(r => r.ReminderDate).IsRequired();
         builder.Property(r => r.ReminderPreference).HasConversion<int>();
         builder.Property(r => r.Status).HasConversion<int>();
+        builder.Property(r => r.Recurrence).HasConversion<int>().HasDefaultValue(RecurrenceType.None);
+        builder.Property(r => r.MissedCount).HasDefaultValue(0);
 
         builder.HasIndex(r => new { r.Status, r.DueDate });
         builder.HasIndex(r => r.ReminderDate);
@@ -36,6 +38,11 @@ internal sealed class PaymentReminderConfiguration : IEntityTypeConfiguration<Pa
         builder.HasMany(r => r.Attachments)
             .WithOne()
             .HasForeignKey(a => a.PaymentReminderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(r => r.Occurrences)
+            .WithOne()
+            .HasForeignKey(o => o.PaymentReminderId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasMany(r => r.Notifications)

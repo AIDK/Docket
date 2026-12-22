@@ -4,6 +4,7 @@ using Docket.Core.Settings;
 using Docket.Infrastructure.Persistence;
 using Docket.Infrastructure.Reminders;
 using Docket.IntegrationTests.Support;
+using static Docket.IntegrationTests.Support.RollerFactory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -28,6 +29,7 @@ public sealed class ReminderServiceTests : IAsyncLifetime
             _env.Paths,
             _clock,
             _changes,
+            RollerFor(_env, _clock, _changes),
             NullLogger<ReminderService>.Instance);
     }
 
