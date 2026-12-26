@@ -134,9 +134,10 @@ public partial class App : Application
             services.AddTransient<VatWorkbookSettingsViewModel>();
             services.AddTransient<VatImportViewModel>();
             services.AddSingleton<EmailDropService>();
+            services.AddSingleton<DashboardFilterState>(); // keeps the dashboard filter while the person visits other pages
             services.AddTransient(sp => new DashboardViewModel(
                 sp.GetRequiredService<ReminderPageServices>(), sp.GetRequiredService<INavigationService>(),
-                sp.GetRequiredService<EmailDropService>(), sp.GetRequiredService<NotificationChannelStatus>(), UserInitials.From(WindowsUserName.Get())));
+                sp.GetRequiredService<EmailDropService>(), sp.GetRequiredService<NotificationChannelStatus>(), UserInitials.From(WindowsUserName.Get()), sp.GetRequiredService<DashboardFilterState>()));
             services.AddSingleton<ImportViewModel>(); // keeps staged emails while the person moves between pages
             services.AddTransient<MainWindow>();
             _host = builder.Build();

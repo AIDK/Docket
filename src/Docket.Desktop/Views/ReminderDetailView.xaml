@@ -163,14 +163,6 @@
                         Visibility="{Binding CanMarkDone, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Reopen" Command="{Binding ReopenCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
                         Visibility="{Binding CanReopen, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Snooze until tomorrow" Command="{Binding SnoozeTomorrowCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
-                        Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Snooze 3 days" Command="{Binding SnoozeThreeDaysCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
-                        Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Snooze 1 week" Command="{Binding SnoozeWeekCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
-                        Visibility="{Binding CanSnoozeWeek, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="Remove snooze" Command="{Binding ClearSnoozeCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
-                        Visibility="{Binding HasSnooze, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Archive" Command="{Binding ArchiveCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
                         Visibility="{Binding CanArchive, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Stop repeating…" Command="{Binding StopRepeatingCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10"
@@ -182,6 +174,21 @@
                         Foreground="{DynamicResource OverdueBrush}"
                         Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
             </WrapPanel>
+
+            <!-- Snooze: smaller buttons in their own row below the main actions. -->
+            <StackPanel Visibility="{Binding ShowSnoozeRow, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="SNOOZE" Style="{StaticResource LabelText}" Margin="0,10,0,8" />
+                <WrapPanel>
+                    <Button Content="Snooze until tomorrow" Command="{Binding SnoozeTomorrowCommand}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5" Margin="0,0,8,8"
+                            Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Snooze 3 days" Command="{Binding SnoozeThreeDaysCommand}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5" Margin="0,0,8,8"
+                            Visibility="{Binding CanSnooze, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Snooze 1 week" Command="{Binding SnoozeWeekCommand}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5" Margin="0,0,8,8"
+                            Visibility="{Binding CanSnoozeWeek, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="Remove snooze" Command="{Binding ClearSnoozeCommand}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5" Margin="0,0,8,8"
+                            Visibility="{Binding HasSnooze, Converter={StaticResource BoolToVisibility}}" />
+                </WrapPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

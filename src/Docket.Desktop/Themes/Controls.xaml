@@ -171,6 +171,19 @@
         <Setter Property="TextBlock.FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- Filter button of the dashboard table. Tag is "on" for the active one: it is filled, the others are outlined. -->
+    <Style x:Key="KindFilterButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Padding" Value="14,5" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="on">
+                <Setter Property="Background" Value="{DynamicResource TealBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnTealBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="StatusPill" TargetType="Border">
         <Setter Property="CornerRadius" Value="11" />
         <Setter Property="Padding" Value="11,4" />

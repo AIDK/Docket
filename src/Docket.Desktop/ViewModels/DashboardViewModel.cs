@@ -18,10 +18,11 @@ namespace Docket.Desktop.ViewModels;
 /// </summary>
 public partial class DashboardViewModel : PageViewModel
 {
-    private const int UpcomingRowCount = 5;
     private const int ActivityCount = 6;
 
     private readonly ReminderPageServices _services;
+    private readonly DashboardFilterState _filterState;
+    private ReminderKindFilter _kindFilter;
     private readonly INavigationService _navigation;
     private readonly EmailDropService _drop;
     private readonly ILogger<DashboardViewModel> _logger;
@@ -29,8 +30,10 @@ public partial class DashboardViewModel : PageViewModel
     private DateOnly _today;
     private int _loadCounter;
 
-    public DashboardViewModel(ReminderPageServices services, INavigationService navigation, EmailDropService drop, NotificationChannelStatus notifications, string userInitials)
+    public DashboardViewModel(ReminderPageServices services, INavigationService navigation, EmailDropService drop, NotificationChannelStatus notifications, string userInitials, DashboardFilterState filterState)
     {
+        _filterState = filterState;
+        _kindFilter = filterState.Kind;
         _services = services;
         _navigation = navigation;
         _drop = drop;
@@ -116,6 +119,8 @@ public partial class DashboardViewModel : PageViewModel
         {
             if (!string.IsNullOrWhiteSpace(SearchText))
                 return "No payments match your search.";
+            if (_kindFilter != ReminderKindFilter.None)
+                return "No reminders of this kind to show.";
             return SelectedDay is not null ? "Nothing is due on this day." : "No payments to show. Drag an Outlook email onto this window to add one.";
         }
     }
@@ -184,8 +189,8 @@ public partial class DashboardViewModel : PageViewModel
     {
         var shown = _open
             .Where(r => SelectedDay is not { } day || r.DueDate == day)
+            .Where(r => ReminderKinds.Matches(r, _kindFilter))
             .Where(r => ReminderSearch.Matches(r, SearchText))
-            .Take(UpcomingRowCount)
             .Select(r => new ReminderRowViewModel(r, _today));
         Rows.Clear();
         foreach (var row in shown)
@@ -240,6 +245,26 @@ public partial class DashboardViewModel : PageViewModel
         SelectedDay = SelectedDay == day.Date ? null : day.Date;
         if (!day.InMonth)
             ShownMonth = new DateOnly(day.Date.Year, day.Date.Month, 1);
+    }
+
+    // "on" / "off" because the button style reads them from the button's Tag with a plain trigger.
+    public string VatFilter => _kindFilter == ReminderKindFilter.Vat ? "on" : "off";
+    public string RecurringFilter => _kindFilter == ReminderKindFilter.Recurring ? "on" : "off";
+    public string StandardFilter => _kindFilter == ReminderKindFilter.Standard ? "on" : "off";
+
+    /// <summary>One filter at a time: another button switches to it, the active one clears the filter. The choice is kept for the session.</summary>
+    [RelayCommand]
+    private void ToggleKind(string? kind)
+    {
+        if (!Enum.TryParse<ReminderKindFilter>(kind, out var clicked))
+            return;
+
+        _kindFilter = ReminderKinds.Toggle(_kindFilter, clicked);
+        _filterState.Kind = _kindFilter;
+        OnPropertyChanged(nameof(VatFilter));
+        OnPropertyChanged(nameof(RecurringFilter));
+        OnPropertyChanged(nameof(StandardFilter));
+        RebuildTable();
     }
 
     [RelayCommand]

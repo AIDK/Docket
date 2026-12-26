@@ -113,21 +113,21 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Supplier" Width="1.4*" MinWidth="100">
+                            <DataGridTextColumn Header="Supplier" Binding="{Binding Supplier}" Width="1.4*" MinWidth="100" ElementStyle="{StaticResource TrimmedCell}" />
+                            <DataGridTemplateColumn Header="Subject / title" Width="2*" MinWidth="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Grid>
-                                            <TextBlock Text="{Binding Supplier}" Style="{StaticResource TrimmedCell}"
+                                            <TextBlock Text="{Binding Subject}" Style="{StaticResource TrimmedCell}"
                                                        Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}" />
-                                            <!-- The tag that tells a repeating reminder apart from an email reminder. -->
+                                            <!-- The tag that tells a VAT or repeating reminder apart from an email reminder. -->
                                             <Border Style="{StaticResource RecurringTag}" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="{Binding Supplier}" />
+                                                <TextBlock Text="{Binding Tag}" />
                                             </Border>
                                         </Grid>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Subject / title" Binding="{Binding Subject}" Width="2*" MinWidth="130" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Received / repeats" Binding="{Binding Received}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />
                             <DataGridTextColumn Header="Reminder" Binding="{Binding Reminder}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource TrimmedCell}" />

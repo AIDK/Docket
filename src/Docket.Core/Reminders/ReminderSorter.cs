@@ -28,6 +28,7 @@ public static class ReminderSorter
     private static IOrderedEnumerable<T> Order<T, TKey>(IEnumerable<T> items, Func<T, TKey> key, IComparer<TKey> comparer, bool descending)
         => descending ? items.OrderByDescending(key, comparer) : items.OrderBy(key, comparer);
 
+    // A VAT or repeating reminder has no supplier; the Supplier column shows its title, so that is what it sorts by.
     private static string SupplierKey(PaymentReminder r)
-        => new[] { r.SupplierName, r.SenderName, r.SenderEmail }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? string.Empty;
+        => r.IsVat || r.IsRecurring ? r.Subject ?? string.Empty : new[] { r.SupplierName, r.SenderName, r.SenderEmail }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? string.Empty;
 }
