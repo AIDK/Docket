@@ -292,6 +292,28 @@ public partial class ReminderListViewModel : PageViewModel
     /// <summary>Shows the detail of one reminder (used when another page, such as the dashboard, sends the person here).</summary>
     public Task OpenReminderAsync(Guid id) => OpenDetailAsync(id);
 
+    /// <summary>True while the detail of this reminder is on screen.</summary>
+    public bool IsShowing(Guid id) => Detail?.ReminderId == id;
+
+    /// <summary>
+    /// Shows a reminder even if the list has another detail or the recurring form open. The caller has already asked the person, because the open
+    /// screen is dropped without saving. Does nothing while the list is busy.
+    /// </summary>
+    public Task ReplaceWithReminderAsync(Guid id)
+    {
+        if (_isWorking)
+            return Task.CompletedTask;
+
+        if (Detail is { } detail)
+        {
+            detail.Closed -= OnDetailClosed;
+            Detail = null;
+        }
+
+        Creator = null;
+        return OpenDetailAsync(id);
+    }
+
     private async Task OpenDetailAsync(Guid id)
     {
         if (_isWorking || Detail is not null || Creator is not null)

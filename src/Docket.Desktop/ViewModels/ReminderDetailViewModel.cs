@@ -17,6 +17,9 @@ namespace Docket.Desktop.ViewModels;
 public sealed partial class ReminderDetailViewModel : ObservableObject
 {
     private readonly Guid _id;
+
+    /// <summary>The reminder this screen shows.</summary>
+    public Guid ReminderId => _id;
     private readonly ReminderPageServices _services;
     private readonly ILogger _logger;
     private PaymentReminder? _reminder;

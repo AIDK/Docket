@@ -9,8 +9,9 @@ namespace Docket.Desktop.Notifications;
 /// <summary>
 /// Brings Docket forward and shows one reminder's detail: what a click on a single-reminder notice, or its Open Docket button, does.
 /// The reminder is opened from All Reminders, which lists every pending reminder. Navigation touches the UI, so it runs on the UI thread.
+/// If the page that is open holds work the person has not saved (an open reminder or form, the settings, the VAT review), they are asked first.
 /// </summary>
-public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle lifecycle, ILogger<ReminderOpener> logger)
+public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle lifecycle, IConfirmationService confirmation, ILogger<ReminderOpener> logger)
 {
     public async Task OpenAsync(Guid reminderId)
     {
@@ -21,17 +22,33 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
 
         try
         {
-            await dispatcher.InvokeAsync(async () =>
-            {
-                await navigation.NavigateToAsync(PageId.AllReminders);
-                if (navigation.Current is ReminderListViewModel list)
-                    await list.OpenReminderAsync(reminderId);
-            }).Task.Unwrap().ConfigureAwait(false);
+            await dispatcher.InvokeAsync(() => OpenOnUiThreadAsync(reminderId)).Task.Unwrap().ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // The window is already forward; the person can find the reminder in the list.
             logger.LogError(ex, "Opening reminder {ReminderId} from a notification failed.", reminderId);
         }
+    }
+
+    private async Task OpenOnUiThreadAsync(Guid reminderId)
+    {
+        var current = navigation.Current;
+        if (current is ReminderListViewModel shown && shown.IsShowing(reminderId))
+            return; // already on screen
+
+        if (current is { HasUnsavedWork: true } && !confirmation.Confirm(
+                "Open reminder",
+                "You opened this from a notification. Changes you have not saved on this page will be lost if you open that reminder now.",
+                "open the reminder"))
+        {
+            return;
+        }
+
+        if (navigation.CurrentId != PageId.AllReminders || navigation.Current is null)
+            await navigation.NavigateToAsync(PageId.AllReminders);
+
+        if (navigation.Current is ReminderListViewModel list)
+            await list.ReplaceWithReminderAsync(reminderId);
     }
 }
