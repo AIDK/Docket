@@ -74,6 +74,9 @@ public sealed partial class VatImportViewModel : PageViewModel
     private bool _isBusy;
 
     public bool IsIdle => !IsBusy;
+
+    /// <summary>A typed date must match the Windows short date format, so the screen shows an example in that format.</summary>
+    public string DateHint => $"Type a date the way Windows writes it, for example {DateTime.Today.AddDays(14).ToString("d", System.Globalization.CultureInfo.CurrentCulture)}, then press Tab. Or pick it from the calendar.";
     public bool HasError => ErrorMessage.Length > 0;
     public bool HasRows => IsLoaded && !IsDone && Rows.Count > 0;
     public bool CanCreate => HasRows;

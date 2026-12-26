@@ -24,6 +24,8 @@
                             Padding="16,7" FontSize="13.5" Margin="10,0,0,0" />
                 </StackPanel>
 
+                <TextBlock Text="{Binding DateHint}" Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap" />
+
                 <TextBlock Text="REMIND ME" Style="{StaticResource LabelText}" Margin="0,20,0,6" />
                 <ComboBox ItemsSource="{Binding Preferences}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPreference}"
                           Width="260" HorizontalAlignment="Left" AutomationProperties.Name="When to remind me" />
