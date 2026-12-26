@@ -7,4 +7,7 @@ public enum NotificationActionKind
     Open,
     MarkPaid,
     Snooze,
+
+    /// <summary>"Mark as Received" on a VAT notification: the first VAT status, which also ends the notices.</summary>
+    MarkReceived,
 }

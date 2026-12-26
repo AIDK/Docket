@@ -44,5 +44,8 @@ h. The dashboard button is a neutral grey outline (not teal) and "Mark as VAT Ca
 15. Statuses never offer a step back or a skip.
 
 ## Notices
-16. A VAT reminder that is not started and due today or overdue produces a toast titled **VAT reminder** with **Snooze** and **Open Docket** only (no Mark as paid).
+16. A VAT reminder that is not started and due today or overdue produces a toast titled **VAT reminder** with **Snooze**, **Mark as Received** and **Open Docket** (no Mark as paid).
+17a. (v1.5.5) Press **Mark as Received** on the toast: no window opens, and the reminder shows Received (blue pill; dashboard and lists update, the dashboard button now says Mark as Captured). No more toasts for it.
+17b. Click the toast body or **Open Docket** on a single-reminder toast: Docket comes forward showing that reminder's detail. With a form or another reminder's detail already open, the window only comes forward and nothing you were editing is lost. On the summary toast (4+ at once), Open Docket only brings the window forward. Try it with Docket closed to the tray too.
+17c. Stale toast: leave a VAT toast in the Action Center, set the reminder to Received in Docket, then press Snooze or Mark as Received on the old toast: nothing changes and no "snoozed until" text appears on the detail. Same for an archived reminder.
 17. After Mark as Received, no further toast arrives for that reminder (also not overdue ones the next day). Other reminders still notify.

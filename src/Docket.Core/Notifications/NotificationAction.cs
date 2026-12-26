@@ -19,6 +19,7 @@ public sealed record NotificationAction(NotificationActionKind Kind, Guid? Remin
     private const string OpenValue = "open";
     private const string MarkPaidValue = "paid";
     private const string SnoozeValue = "snooze";
+    private const string MarkReceivedValue = "received";
 
     public const string TomorrowChoice = "tomorrow";
     public const string ThreeDaysChoice = "3days";
@@ -29,6 +30,7 @@ public sealed record NotificationAction(NotificationActionKind Kind, Guid? Remin
         NotificationActionKind.Open => OpenValue,
         NotificationActionKind.MarkPaid => MarkPaidValue,
         NotificationActionKind.Snooze => SnoozeValue,
+        NotificationActionKind.MarkReceived => MarkReceivedValue,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
@@ -63,6 +65,9 @@ public sealed record NotificationAction(NotificationActionKind Kind, Guid? Remin
             case MarkPaidValue when id is not null:
                 DateOnly? expected = DateOnly.TryParseExact(dueDate, DueFormat, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsedDue) ? parsedDue : null;
                 result = new NotificationAction(NotificationActionKind.MarkPaid, id, ExpectedDue: expected);
+                return true;
+            case MarkReceivedValue when id is not null:
+                result = new NotificationAction(NotificationActionKind.MarkReceived, id);
                 return true;
             case SnoozeValue when id is not null:
                 SnoozeOption option;

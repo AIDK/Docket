@@ -90,7 +90,9 @@ public sealed class ToastNotificationSink(ISettingsService settings, ILogger<Toa
                     : [(NotificationAction.TomorrowChoice, "Snooze until tomorrow"), (NotificationAction.ThreeDaysChoice, "Snooze for 3 days"), (NotificationAction.OneWeekChoice, "Snooze for 1 week")]);
 
         builder.AddButton(Button("Snooze", NotificationActionKind.Snooze, item.ReminderId, foreground: false));
-        if (!item.IsVat) // a VAT reminder is finished by its VAT status inside Docket, not paid from a notice
+        if (item.IsVat) // a VAT reminder is never paid: the notice offers its first status instead (the notices stop once it is set)
+            builder.AddButton(Button("Mark as Received", NotificationActionKind.MarkReceived, item.ReminderId, foreground: false));
+        else
             builder.AddButton(Button(item.IsRecurring ? "Done" : "Mark as paid", NotificationActionKind.MarkPaid, item.ReminderId, foreground: false,
             item.IsRecurring ? item.DueDate.ToString(NotificationAction.DueFormat, System.Globalization.CultureInfo.InvariantCulture) : null));
         builder.AddButton(Button("Open Docket", NotificationActionKind.Open, item.ReminderId, foreground: true));

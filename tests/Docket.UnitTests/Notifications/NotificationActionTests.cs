@@ -22,6 +22,22 @@ public sealed class NotificationActionTests
     }
 
     [Fact]
+    public void TryParse_MarkReceived_NeedsAReminder()
+    {
+        Assert.False(NotificationAction.TryParse("received", null, null, out _));
+        Assert.True(NotificationAction.TryParse("received", Id.ToString(), null, out var action));
+        Assert.Equal(NotificationActionKind.MarkReceived, action!.Kind);
+        Assert.Equal(Id, action.ReminderId);
+    }
+
+    [Fact]
+    public void ValueOf_MarkReceived_RoundTripsThroughTryParse()
+    {
+        Assert.True(NotificationAction.TryParse(NotificationAction.ValueOf(NotificationActionKind.MarkReceived), Id.ToString(), null, out var action));
+        Assert.Equal(NotificationActionKind.MarkReceived, action!.Kind);
+    }
+
+    [Fact]
     public void TryParse_MarkPaid_NeedsAReminder()
     {
         Assert.False(NotificationAction.TryParse("paid", null, null, out _));

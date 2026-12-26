@@ -205,6 +205,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
             ? $"Overdue by {ReminderRules.DaysOverdue(reminder, today)} day(s)"
             : ReminderText.Status(Status);
         SnoozeText = reminder.SnoozedUntil is { } until && reminder.Status == ReminderStatus.Pending
+            && !(reminder.IsVat && reminder.VatStatus != VatStatus.NotStarted) // notices are stopped; an old snooze means nothing
             ? $"Snoozed until {until.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.CurrentCulture)}"
             : string.Empty;
 

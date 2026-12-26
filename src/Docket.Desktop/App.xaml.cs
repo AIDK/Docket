@@ -99,6 +99,7 @@ public partial class App : Application
             services.AddSingleton<IDoNotDisturbProbe, WnfDoNotDisturbProbe>();
             services.AddSingleton<INoticeMessenger>(sp => sp.GetRequiredService<ToastNotificationSink>());
             services.AddSingleton<NotificationChannelStatus>();
+            services.AddSingleton<ReminderOpener>();
             services.AddSingleton<ToastActivationRouter>();
             services.AddSingleton<AppLifecycle>();
             services.AddSingleton<IAppLifecycle>(sp => sp.GetRequiredService<AppLifecycle>());
