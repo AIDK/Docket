@@ -129,14 +129,14 @@ public sealed class TaskSchedulerStartupRegistrationTests
     }
 
     [Fact]
-    public async Task EnsureCurrentAsync_TaskMissingAndSettingOff_DoesNothing()
+    public async Task EnsureCurrentAsync_SettingOff_DoesNothingEvenIfTheTaskPointsElsewhere()
     {
-        _runner.ExitCodes.Enqueue(1);
+        _runner.QueryXml = TaskXml(@"C:\Installed\Docket\Docket.exe");
 
         var outcome = await Create().EnsureCurrentAsync(enabledInSettings: false, startMinimised: false);
 
         Assert.Equal(StartupRepairOutcome.NotEnabled, outcome);
-        Assert.Equal("/Query", Assert.Single(_runner.Calls).Args[0]);
+        Assert.Empty(_runner.Calls);
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class TaskSchedulerStartupRegistrationTests
     {
         _runner.QueryXml = "not xml at all";
 
-        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: false, startMinimised: false);
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: true, startMinimised: false);
 
         Assert.Equal(StartupRepairOutcome.Repaired, outcome);
     }
