@@ -301,7 +301,7 @@ public partial class ReminderListViewModel : PageViewModel
     /// </summary>
     public Task ReplaceWithReminderAsync(Guid id)
     {
-        if (_isWorking)
+        if (IsBusy)
             return Task.CompletedTask;
 
         if (Detail is { } detail)
@@ -310,9 +310,17 @@ public partial class ReminderListViewModel : PageViewModel
             Detail = null;
         }
 
-        Creator = null;
+        if (Creator is { } creator)
+        {
+            creator.Closed -= OnCreatorClosed;
+            Creator = null;
+        }
+
         return OpenDetailAsync(id);
     }
+
+    /// <summary>True while the list is loading or a reminder or form on it is saving, so a screen must not be swapped out from under it.</summary>
+    public bool IsBusy => _isWorking || Detail is { IsIdle: false } || Creator is { IsBusy: true };
 
     private async Task OpenDetailAsync(Guid id)
     {

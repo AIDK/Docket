@@ -37,6 +37,13 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
         if (current is ReminderListViewModel shown && shown.IsShowing(reminderId))
             return; // already on screen
 
+        if (current is ReminderListViewModel { IsBusy: true })
+        {
+            // Loading or saving: swapping the screen now could lose that save. The window is forward; clicking the notice again works.
+            logger.LogInformation("Notification click for reminder {ReminderId} ignored: the list is busy.", reminderId);
+            return;
+        }
+
         if (current is { HasUnsavedWork: true } && !confirmation.Confirm(
                 "Open reminder",
                 "You opened this from a notification. Changes you have not saved on this page will be lost if you open that reminder now.",
