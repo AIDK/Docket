@@ -90,6 +90,75 @@ public sealed class TaskSchedulerStartupRegistrationTests
         Assert.Equal(expected, await Create().IsEnabledAsync());
     }
 
+    private static string TaskXml(string exe) => StartupTaskXml.Build(@"PC\Dana", exe, startMinimised: true);
+
+    [Fact]
+    public async Task EnsureCurrentAsync_TaskPointsAtOldFolder_CreatesItAgainForThisProgram()
+    {
+        _runner.QueryXml = TaskXml(@"C:\Old\Docket\Docket.exe");
+
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: true, startMinimised: true);
+
+        Assert.Equal(StartupRepairOutcome.Repaired, outcome);
+        Assert.Equal(["/Query", "/Create"], _runner.Calls.Select(c => c.Args[0]));
+        Assert.Contains(@"C:\Apps\Docket\Docket.exe", _runner.XmlSeen);
+        Assert.Contains("--minimised", _runner.XmlSeen);
+        Assert.Contains(_logs.Lines, l => l.Contains(@"C:\Old\Docket\Docket.exe") && l.Contains(@"C:\Apps\Docket\Docket.exe"));
+    }
+
+    [Fact]
+    public async Task EnsureCurrentAsync_TaskAlreadyPointsAtThisProgram_ChangesNothing()
+    {
+        _runner.QueryXml = TaskXml(@"c:\apps\docket\docket.exe");
+
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: true, startMinimised: false);
+
+        Assert.Equal(StartupRepairOutcome.AlreadyCurrent, outcome);
+        Assert.Equal("/Query", Assert.Single(_runner.Calls).Args[0]);
+    }
+
+    [Fact]
+    public async Task EnsureCurrentAsync_TaskMissingAndSettingOn_CreatesIt()
+    {
+        _runner.ExitCodes.Enqueue(1); // query: not found
+
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: true, startMinimised: false);
+
+        Assert.Equal(StartupRepairOutcome.Repaired, outcome);
+        Assert.Equal("/Create", _runner.Calls[^1].Args[0]);
+    }
+
+    [Fact]
+    public async Task EnsureCurrentAsync_TaskMissingAndSettingOff_DoesNothing()
+    {
+        _runner.ExitCodes.Enqueue(1);
+
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: false, startMinimised: false);
+
+        Assert.Equal(StartupRepairOutcome.NotEnabled, outcome);
+        Assert.Equal("/Query", Assert.Single(_runner.Calls).Args[0]);
+    }
+
+    [Fact]
+    public async Task EnsureCurrentAsync_UnreadableDefinition_IsReplaced()
+    {
+        _runner.QueryXml = "not xml at all";
+
+        var outcome = await Create().EnsureCurrentAsync(enabledInSettings: false, startMinimised: false);
+
+        Assert.Equal(StartupRepairOutcome.Repaired, outcome);
+    }
+
+    [Fact]
+    public async Task EnsureCurrentAsync_WindowsRefusesTheNewTask_Throws()
+    {
+        _runner.QueryXml = TaskXml(@"C:\Old\Docket\Docket.exe");
+        _runner.ExitCodes.Enqueue(0); // query ok
+        _runner.ExitCodes.Enqueue(1); // create refused
+
+        await Assert.ThrowsAsync<StartupException>(() => Create().EnsureCurrentAsync(true, false));
+    }
+
     private sealed class FakeRunner : IProcessRunner
     {
         public List<(string File, string[] Args)> Calls { get; } = [];
@@ -97,6 +166,9 @@ public sealed class TaskSchedulerStartupRegistrationTests
         public ProcessResult? Next { get; set; }
         public Exception? Throw { get; set; }
         public string XmlSeen { get; private set; } = "";
+
+        /// <summary>What "schtasks /Query /XML" prints when the task exists.</summary>
+        public string QueryXml { get; set; } = "";
 
         public Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, CancellationToken cancellationToken)
         {
@@ -106,6 +178,9 @@ public sealed class TaskSchedulerStartupRegistrationTests
             Calls.Add((fileName, [.. arguments]));
             if (arguments.Count > 4 && arguments[0] == "/Create")
                 XmlSeen = File.ReadAllText(arguments[4], Encoding.Unicode); // the file is deleted once the call returns
+
+            if (arguments.Count > 3 && arguments[0] == "/Query" && arguments[3] == "/XML")
+                return Task.FromResult(new ProcessResult(ExitCodes.Count > 0 ? ExitCodes.Dequeue() : 0, QueryXml, ""));
 
             if (Next is { } next)
                 return Task.FromResult(next);

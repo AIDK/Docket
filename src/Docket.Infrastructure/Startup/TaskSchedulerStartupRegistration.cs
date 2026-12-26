@@ -63,6 +63,25 @@ public sealed class TaskSchedulerStartupRegistration(
         return result.ExitCode == 0;
     }
 
+    public async Task<StartupRepairOutcome> EnsureCurrentAsync(bool enabledInSettings, bool startMinimised, CancellationToken cancellationToken = default)
+    {
+        var query = await RunAsync(["/Query", "/TN", TaskName, "/XML"], cancellationToken).ConfigureAwait(false);
+        var exists = query.ExitCode == 0;
+        if (!exists && !enabledInSettings)
+            return StartupRepairOutcome.NotEnabled;
+
+        // An unreadable definition (null) counts as different, so it is replaced rather than trusted.
+        var registered = exists ? StartupTaskXml.ReadCommand(query.Output) : null;
+        if (exists && StartupProgramPath.IsSame(registered, executablePath))
+            return StartupRepairOutcome.AlreadyCurrent;
+
+        logger.LogWarning(
+            "Start-up task '{TaskName}' {State}; recreating it for {Executable} (before: {Before}).",
+            TaskName, exists ? "starts a different program" : "is missing although Start with Windows is on", executablePath, registered ?? "none");
+        await EnableAsync(startMinimised, cancellationToken).ConfigureAwait(false);
+        return StartupRepairOutcome.Repaired;
+    }
+
     private void RequireOwnProgram()
     {
         // Run through "dotnet Docket.dll" the program is dotnet.exe, which would start nothing useful at sign-in.

@@ -32,6 +32,8 @@ To move to another PC: copy a backup folder into the new PC's `Backups` folder, 
 ## Updating
 Close Docket (tray menu > Exit Docket), replace `Docket.exe` with the new one, start it. The database is upgraded automatically after a safety copy.
 
+If you unzip the new version into a different folder, start it from there once. When Start with Windows is on, Docket notices at start-up that the sign-in task still points at the old folder and fixes it by itself (the log says "recreating it"); you do not need to untick and save the setting. You can then delete the old folder.
+
 ## If something goes wrong
 - Docket will not start: the message points to the log in `Logs\`. Your data is not touched.
 - Notifications do not appear: check that Windows notifications and focus assist allow them; the bottom of the menu shows the state.

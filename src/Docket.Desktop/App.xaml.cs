@@ -104,6 +104,7 @@ public partial class App : Application
             services.AddSingleton<AppLifecycle>();
             services.AddSingleton<IAppLifecycle>(sp => sp.GetRequiredService<AppLifecycle>());
             services.AddSingleton<IProcessRunner, ProcessRunner>();
+            services.AddSingleton<StartupTaskRepairer>();
             services.AddSingleton<IStartupRegistration>(sp => new TaskSchedulerStartupRegistration(
                 Environment.ProcessPath ?? string.Empty,
                 $@"{Environment.UserDomainName}\{Environment.UserName}",
@@ -206,6 +207,12 @@ public partial class App : Application
                 window.Show();
 
             _toastRouter.MarkReady();
+
+            // Off the start-up path: schtasks takes a moment, and a failure only means trying again at the next start.
+            var shutdownToken = _services.GetRequiredService<AppShutdown>().Token;
+            var repairer = _services.GetRequiredService<StartupTaskRepairer>();
+            _ = Task.Run(() => repairer.RunAsync(shutdownToken));
+
             _log.LogInformation("Docket started. Notifications enabled in Windows: {Enabled}.", channel.Enabled);
         }
         catch (Exception ex)
