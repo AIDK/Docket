@@ -171,6 +171,57 @@
         <Setter Property="TextBlock.FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- VAT progress pill: set Tag to the VatStatus. Not started and VAT Captured are grey, Received blue, Captured violet. Defined once, used by the lists, the dashboard and the detail. -->
+    <Style x:Key="VatStatusPill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="11,3" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource ArchivedTintBrush}" />
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Ink2Brush}" />
+        <Setter Property="TextBlock.FontSize" Value="12.5" />
+        <Setter Property="TextBlock.FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Received">
+                <Setter Property="Background" Value="{DynamicResource VatReceivedTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource VatReceivedBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Captured">
+                <Setter Property="Background" Value="{DynamicResource VatCapturedTintBrush}" />
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource VatCapturedBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Neutral outlined button for an action inside a table row, so the pills carry the colour. -->
+    <Style x:Key="RowActionButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="12"
+                            BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1.5"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PanelBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ink2Brush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Filter button of the dashboard table. Tag is "on" for the active one: it is filled, the others are outlined. -->
     <Style x:Key="KindFilterButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="Padding" Value="14,5" />

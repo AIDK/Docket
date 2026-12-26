@@ -27,6 +27,11 @@
     <Color x:Key="DueTodayTintColor">#FCEBD6</Color>
     <Color x:Key="PaidTintColor">#DDF3EA</Color>
     <Color x:Key="ArchivedTintColor">#EDF0F2</Color>
+    <!-- VAT progress pills. Blue and violet only: green, amber and red already mean Upcoming, Due today and Overdue. -->
+    <Color x:Key="VatReceivedColor">#1B5FA6</Color>
+    <Color x:Key="VatReceivedTintColor">#DCEBFA</Color>
+    <Color x:Key="VatCapturedColor">#6A3FA0</Color>
+    <Color x:Key="VatCapturedTintColor">#EBE0F7</Color>
     <Color x:Key="HeaderBandColor">#EEF4F2</Color>   <!-- table header band -->
     <Color x:Key="RowHoverColor">#F5FAF9</Color>
     <Color x:Key="RowSelectedColor">#E6EEF5</Color>  <!-- blue-grey, so mint pills and buttons stay visible on a selected row -->
@@ -55,6 +60,10 @@
     <SolidColorBrush x:Key="DueTodayTintBrush" Color="{StaticResource DueTodayTintColor}" />
     <SolidColorBrush x:Key="PaidTintBrush" Color="{StaticResource PaidTintColor}" />
     <SolidColorBrush x:Key="ArchivedTintBrush" Color="{StaticResource ArchivedTintColor}" />
+    <SolidColorBrush x:Key="VatReceivedBrush" Color="{StaticResource VatReceivedColor}" />
+    <SolidColorBrush x:Key="VatReceivedTintBrush" Color="{StaticResource VatReceivedTintColor}" />
+    <SolidColorBrush x:Key="VatCapturedBrush" Color="{StaticResource VatCapturedColor}" />
+    <SolidColorBrush x:Key="VatCapturedTintBrush" Color="{StaticResource VatCapturedTintColor}" />
 
     <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource SidebarTopColor}" Offset="0" />

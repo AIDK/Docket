@@ -270,17 +270,22 @@
                                                 <Grid>
                                                     <TextBlock Text="{Binding Subject}" Style="{StaticResource TrimmedCell}"
                                                                Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}" />
-                                                    <Border Style="{StaticResource RecurringTag}" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
-                                                        <TextBlock Text="{Binding Tag}" />
-                                                    </Border>
+                                                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
+                                                        <Border Style="{StaticResource RecurringTag}">
+                                                            <TextBlock Text="{Binding Tag}" />
+                                                        </Border>
+                                                        <Border Style="{StaticResource VatStatusPill}" Tag="{Binding VatStatus}" Visibility="{Binding IsVat, Converter={StaticResource BoolToVisibility}}">
+                                                            <TextBlock Text="{Binding VatStatusText}" />
+                                                        </Border>
+                                                    </StackPanel>
                                                 </Grid>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="" Width="Auto">
+                                    <DataGridTemplateColumn Header="" Width="Auto" MinWidth="180">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Button Content="{Binding VatActionText}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5"
+                                                <Button Content="{Binding VatActionText}" Style="{StaticResource RowActionButton}"
                                                         HorizontalAlignment="Right" Margin="0,2"
                                                         Command="{Binding DataContext.AdvanceVatCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                         CommandParameter="{Binding}"

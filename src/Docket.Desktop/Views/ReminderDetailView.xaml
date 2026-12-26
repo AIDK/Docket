@@ -16,6 +16,10 @@
                         Visibility="{Binding IsVat, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="VAT" />
                 </Border>
+                <Border Style="{StaticResource VatStatusPill}" Tag="{Binding VatStatus}" Margin="0,0,10,0"
+                        Visibility="{Binding IsVat, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding VatStatusText}" />
+                </Border>
                 <Border Style="{StaticResource StatusPill}" Tag="{Binding Status}">
                     <TextBlock Text="{Binding StatusText}" />
                 </Border>

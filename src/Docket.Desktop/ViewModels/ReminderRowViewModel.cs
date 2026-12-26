@@ -51,6 +51,9 @@ public sealed class ReminderRowViewModel
     /// <summary>The dashboard button's label ("Mark as Received" ...); null for non-VAT rows.</summary>
     public string? VatActionText { get; }
     public bool HasVatAction => VatActionText is not null;
+
+    /// <summary>Text of the coloured VAT status pill ("Not started", "Received", ...).</summary>
+    public string VatStatusText => IsVat ? Core.Vat.VatTitle.StatusText(VatStatus) : string.Empty;
     public string Supplier { get; }
     public string Subject { get; }
     public string Received { get; }
