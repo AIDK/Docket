@@ -17,7 +17,7 @@ All milestones M0 to M8 and both Phase 2 items are built and merged to `main`. *
 | M7 Dashboard | Done; verified on the Classic Outlook machine (register, edit, open attachments and email, due dates, past-due shows overdue) |
 | M8 Testing and release | Built and merged (backup/restore, release build, icon and logo, install guide). Manual run of [docs/M8_TEST_CHECKLIST.md](docs/M8_TEST_CHECKLIST.md) pending |
 
-**Next:** the client pilot (started 2026-12-19, running v1.1.0; main is v1.5.3: recurring reminders in v1.4.0, VAT reminders in v1.5.0 to v1.5.3) also covers Windows toast pop-ups on the Outlook machine, which have not been tested there yet. Fixes from the pilot and from the M8 checklist go into follow-up PRs. Further ideas are listed, unscheduled, in [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md).
+**Next:** the client pilot (started 2026-12-19, running v1.1.0; main is v1.5.6: recurring reminders in v1.4.0, VAT reminders in v1.5.0 to v1.5.5, including Mark as Received on the VAT toast and opening a reminder from a toast) also covers Windows toast pop-ups on the Outlook machine, which have not been tested there yet. Fixes from the pilot and from the M8 checklist go into follow-up PRs. Further ideas are listed, unscheduled, in [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md).
 
 **Known limits:** the date picker on the detail form shows dates in the Windows short format (for example 2026/11/03) while lists show "3 Nov 2026" (user decision to leave it). Windows toasts use native styling without the Docket logo. Not run on Windows: attachment drag, Explorer file and 25 MB+ email imports (M3), sleep/wake, due-today by clock change and the 4+ digest (M5).
 
