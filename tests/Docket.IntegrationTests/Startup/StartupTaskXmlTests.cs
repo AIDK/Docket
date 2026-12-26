@@ -10,6 +10,18 @@ public sealed class StartupTaskXmlTests
     private static XElement Parse(string xml) => XDocument.Parse(xml).Root!;
 
     [Fact]
+    public void ReadCommand_TaskBuiltByBuild_ReturnsTheProgramPath()
+        => Assert.Equal(@"C:\Apps\Docket\Docket.exe", StartupTaskXml.ReadCommand(StartupTaskXml.Build(@"PC\Dana", @"C:\Apps\Docket\Docket.exe", true)));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ERROR: The system cannot find the file specified.")]
+    [InlineData("<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Broken")]
+    [InlineData("<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Actions/></Task>")]
+    public void ReadCommand_NoReadableCommand_ReturnsNull(string xml)
+        => Assert.Null(StartupTaskXml.ReadCommand(xml));
+
+    [Fact]
     public void Build_StartsDocketAtLogonForThisUserOnly()
     {
         var task = Parse(StartupTaskXml.Build(@"PC\Dana", @"C:\Apps\Docket\Docket.exe", startMinimised: false));

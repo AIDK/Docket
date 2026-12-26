@@ -99,7 +99,7 @@ _BASE = [
   steps=[
    ("Reminder time","In the Reminders card, set the time of day when reminders appear, on a 24-hour clock, for example 09:00."),
    ("Long-overdue prompt","Also under Reminders: how many days overdue before Docket asks if you still need to pay. The same card has a tick box to keep notices on screen until you act. Choose Send test notice to check that notices reach you. If Windows is blocking Docket's notices (or Do Not Disturb may be hiding them), Docket says so here and on the dashboard."),
-   ("Start with Windows","In the Starting Docket card, tick Start Docket when I sign in to Windows so reminders are always on. Add Start in the tray to keep the window closed."),
+   ("Start with Windows","In the Starting Docket card, tick Start Docket when I sign in to Windows so reminders are always on. Add Start in the tray to keep the window closed. If you move Docket to another folder, just start it from there once: Docket repairs the start-up entry itself."),
    ("Accent colour","In the Appearance card, pick one of six colours. It applies and saves at once."),
    ("Back up","In the Backup card, choose Back up now, or let Docket back up by itself once a week (Monday or Friday). To restore, pick a backup and choose Restore selected backup; it is applied the next time Docket starts."),
    ("Data folder and version","The Storage and about card shows where your data is kept and which version of Docket you have."),

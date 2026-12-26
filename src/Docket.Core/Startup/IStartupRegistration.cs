@@ -11,4 +11,11 @@ public interface IStartupRegistration
 
     /// <summary>Whether the sign-in task exists now.</summary>
     Task<bool> IsEnabledAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Run at start-up: makes sure the sign-in task starts the program that is running now. A task left pointing at an older
+    /// install folder is created again for this one (keeping <paramref name="startMinimised"/>); a missing task is created again
+    /// only when <paramref name="enabledInSettings"/> is on. Throws <see cref="StartupException"/> if Windows refuses.
+    /// </summary>
+    Task<StartupRepairOutcome> EnsureCurrentAsync(bool enabledInSettings, bool startMinimised, CancellationToken cancellationToken = default);
 }

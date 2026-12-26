@@ -1,6 +1,6 @@
 # Docket roadmap (visual)
 
-A picture of everything built so far and what could come next, as of v1.5.6 (2026-12-26, Phase 3 VAT reminders, PRs 41 to 46 plus this docs refresh, 47); the client pilot is still on v1.1.0. The text version, with all details, decisions and test notes, is [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+A picture of everything built so far and what could come next, as of v1.5.7 (2026-12-26, Phase 3 VAT reminders, PRs 41 to 46, the roadmap refresh 47 and the Start with Windows repair 48); the client pilot is still on v1.1.0. The text version, with all details, decisions and test notes, is [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ![Docket timeline: milestones M0 to M8, the pilot fixes, Phase 2 and the planned items](roadmap/roadmap-timeline.png)
 
