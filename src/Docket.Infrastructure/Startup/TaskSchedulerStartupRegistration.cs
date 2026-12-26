@@ -96,7 +96,8 @@ public sealed class TaskSchedulerStartupRegistration(
     {
         // Only when the saved setting is on: a copy of Docket run with its own data folder (a test or Debug build) must never
         // take over a task the person turned off, or one that belongs to the installed copy.
-        if (!enabledInSettings)
+        // Also nothing to do when run through "dotnet Docket.dll" (a developer's run): that could never be a valid task.
+        if (!enabledInSettings || !IsOwnProgram())
             return StartupRepairOutcome.NotEnabled;
 
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -125,11 +126,14 @@ public sealed class TaskSchedulerStartupRegistration(
         }
     }
 
+    private bool IsOwnProgram()
+        => !string.IsNullOrWhiteSpace(executablePath) &&
+           !Path.GetFileNameWithoutExtension(executablePath).Equals("dotnet", StringComparison.OrdinalIgnoreCase);
+
     private void RequireOwnProgram()
     {
         // Run through "dotnet Docket.dll" the program is dotnet.exe, which would start nothing useful at sign-in.
-        if (string.IsNullOrWhiteSpace(executablePath) ||
-            Path.GetFileNameWithoutExtension(executablePath).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        if (!IsOwnProgram())
         {
             throw new StartupException("Docket can only start with Windows when it is run from its own program file (Docket.exe).");
         }
