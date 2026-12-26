@@ -90,7 +90,7 @@ _BASE = [
   steps=[
    ("When they appear","On the reminder date, again on the due date, and then every day while the payment is overdue, at the reminder time you chose."),
    ("Several at once","If more than three are due together, Docket shows a single summary."),
-   ("Use the buttons","Snooze, Mark as paid (Done, for a repeating reminder) or Open Docket right from the notification, even if the Docket window is closed."),
+   ("Use the buttons","Snooze, Mark as paid (Done for a repeating reminder, Mark as Received for a VAT reminder) or Open Docket right from the notification, even if the Docket window is closed. Clicking a notice, or Open Docket, opens that reminder."),
    ("Nothing showing?","Check that Windows notifications and Focus assist allow them. The bottom of the menu in Docket tells you whether notifications are on."),
   ],
   tip=None, shot=None, mock="toast"),

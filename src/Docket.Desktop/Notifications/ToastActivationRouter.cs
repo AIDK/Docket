@@ -8,13 +8,14 @@ namespace Docket.Desktop.Notifications;
 
 /// <summary>
 /// Receives a click on a toast or one of its buttons. Windows delivers it to the running Docket, or starts Docket first
-/// (hidden in the tray) when it was closed. Mark as paid and Snooze are done without showing the window; Open Docket and a
-/// click on the toast itself bring the window forward.
+/// (hidden in the tray) when it was closed. Mark as paid, Mark as Received and Snooze are done without showing the window; Open Docket and a
+/// click on the toast itself bring the window forward and, for a notice about one reminder, open that reminder.
 /// </summary>
 public sealed class ToastActivationRouter(
     NotificationActionHandler handler,
     ToastNotificationSink toasts,
     IAppLifecycle lifecycle,
+    ReminderOpener opener,
     AppShutdown shutdown,
     ILogger<ToastActivationRouter> logger)
 {
@@ -55,7 +56,11 @@ public sealed class ToastActivationRouter(
 
             if (action.Kind == NotificationActionKind.Open)
             {
-                lifecycle.ShowMainWindow();
+                // A notice about one reminder opens that reminder; the summary notice (no reminder) just brings the window forward.
+                if (action.ReminderId is { } id)
+                    await opener.OpenAsync(id).ConfigureAwait(false);
+                else
+                    lifecycle.ShowMainWindow();
                 return;
             }
 

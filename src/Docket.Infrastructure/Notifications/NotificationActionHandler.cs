@@ -1,3 +1,4 @@
+using Docket.Core.Entities;
 using Docket.Core.Notifications;
 using Docket.Core.Reminders;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,7 @@ public sealed class NotificationActionHandler(IReminderService reminders, ILogge
         ArgumentNullException.ThrowIfNull(action);
 
         if (action.ReminderId is not { } id || action.Kind == NotificationActionKind.Open)
-            throw new ArgumentException("Only Mark as paid and Snooze on a single reminder are handled here.", nameof(action));
+            throw new ArgumentException("Only Mark as paid, Mark as Received and Snooze on a single reminder are handled here.", nameof(action));
 
         try
         {
@@ -24,6 +25,14 @@ public sealed class NotificationActionHandler(IReminderService reminders, ILogge
                 var changed = await reminders.MarkPaidAsync(id, action.ExpectedDue, cancellationToken).ConfigureAwait(false);
                 logger.LogInformation("Notification action: reminder {ReminderId} marked {Result}.", id, changed.IsRecurring ? "done" : "paid");
                 return new NotificationActionResult(NotificationActionOutcome.Done, changed.IsRecurring ? "Marked as done." : "Marked as paid.");
+            }
+
+            if (action.Kind == NotificationActionKind.MarkReceived)
+            {
+                // Strictly the first step: a stale notice (a status was already set, or the reminder was archived) is refused and changes nothing.
+                await reminders.SetVatStatusAsync(id, VatStatus.Received, cancellationToken).ConfigureAwait(false);
+                logger.LogInformation("Notification action: VAT reminder {ReminderId} marked Received.", id);
+                return new NotificationActionResult(NotificationActionOutcome.Done, "Marked as Received.");
             }
 
             var option = action.Snooze ?? SnoozeOption.Tomorrow;

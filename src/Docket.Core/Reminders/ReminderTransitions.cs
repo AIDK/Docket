@@ -173,6 +173,8 @@ public static class ReminderTransitions
     public static void Snooze(PaymentReminder reminder, DateTime untilUtc, DateTime nowUtc)
     {
         Require(reminder, ReminderStatus.Pending, "Only a pending reminder can be snoozed.");
+        if (reminder.IsVat && reminder.VatStatus != VatStatus.NotStarted)
+            throw new InvalidReminderOperationException("Notices for this VAT reminder have stopped, so there is nothing to snooze.");
         if (untilUtc <= nowUtc)
             throw new InvalidReminderOperationException("The snooze must end in the future.");
 

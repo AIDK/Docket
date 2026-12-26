@@ -292,6 +292,69 @@ public partial class ReminderListViewModel : PageViewModel
     /// <summary>Shows the detail of one reminder (used when another page, such as the dashboard, sends the person here).</summary>
     public Task OpenReminderAsync(Guid id) => OpenDetailAsync(id);
 
+    /// <summary>True while the detail of this reminder is on screen.</summary>
+    public bool IsShowing(Guid id) => Detail?.ReminderId == id;
+
+    /// <summary>
+    /// Shows a reminder even if the list has another detail or the recurring form open. The caller has already asked the person, because the open
+    /// screen is dropped without saving. The new reminder is loaded first and the old screen is dropped only once it is ready, so a reminder that
+    /// no longer exists leaves what was open untouched. Returns false when nothing changed (the list is busy, or the reminder could not be opened).
+    /// </summary>
+    public async Task<bool> ReplaceWithReminderAsync(Guid id)
+    {
+        if (IsBusy)
+        {
+            Message = "Docket was busy. Click the notification again to open the reminder.";
+            return false;
+        }
+
+        var reloadAfter = false;
+        _isWorking = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            var detail = new ReminderDetailViewModel(id, _services);
+            if (!await detail.LoadAsync())
+            {
+                Message = "That reminder no longer exists.";
+                reloadAfter = Detail is null && Creator is null; // drop its stale row, as OpenDetailAsync does (after _isWorking is cleared)
+                return false;
+            }
+
+            if (Detail is { } old)
+            {
+                old.Closed -= OnDetailClosed;
+                Detail = null;
+            }
+
+            if (Creator is { } creator)
+            {
+                creator.Closed -= OnCreatorClosed;
+                Creator = null;
+            }
+
+            detail.Closed += OnDetailClosed;
+            Message = string.Empty;
+            Detail = detail;
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening reminder {ReminderId} failed.", id);
+            ErrorMessage = "The reminder could not be opened. Details were written to the log.";
+            return false;
+        }
+        finally
+        {
+            _isWorking = false;
+            if (reloadAfter)
+                await LoadAsync();
+        }
+    }
+
+    /// <summary>True while the list is loading or a reminder or form on it is saving, so a screen must not be swapped out from under it.</summary>
+    public bool IsBusy => _isWorking || Detail is { IsIdle: false } || Creator is { IsBusy: true };
+
     private async Task OpenDetailAsync(Guid id)
     {
         if (_isWorking || Detail is not null || Creator is not null)

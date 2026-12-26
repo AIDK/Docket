@@ -61,6 +61,34 @@ public class VatReminderTests
         => Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.CreateVat(Input(code: code, name: name), Today, Now));
 
     [Theory]
+    [InlineData(VatStatus.Received)]
+    [InlineData(VatStatus.Captured)]
+    public void Snooze_VatReminderWithAStatus_IsRefused(VatStatus status)
+    {
+        var r = Vat(status);
+        var ex = Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.Snooze(r, Now.AddDays(1), Now));
+        Assert.False(ex.RefusedByRule); // a quiet no-op for a stale notice: RefusedByRule would show a failure notice
+        Assert.Null(r.SnoozedUntil);
+    }
+
+    [Fact]
+    public void Snooze_VatReminderNotStarted_Works()
+    {
+        var r = Vat();
+        ReminderTransitions.Snooze(r, Now.AddDays(1), Now);
+        Assert.Equal(Now.AddDays(1), r.SnoozedUntil);
+    }
+
+    [Fact]
+    public void AdvanceVat_Received_ClearsAnEarlierSnooze()
+    {
+        var r = Vat();
+        ReminderTransitions.Snooze(r, Now.AddDays(1), Now);
+        ReminderTransitions.AdvanceVat(r, VatStatus.Received, Now);
+        Assert.Null(r.SnoozedUntil);
+    }
+
+    [Theory]
     [InlineData(VatStatus.NotStarted, VatStatus.Received, "Mark as Received")]
     [InlineData(VatStatus.Received, VatStatus.Captured, "Mark as Captured")]
     [InlineData(VatStatus.Captured, VatStatus.VatCaptured, "Mark as VAT Captured")]
