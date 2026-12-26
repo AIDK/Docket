@@ -16,6 +16,7 @@ Persistent instructions for every Claude Code session on this repo. Read this fi
 8. If a requirement is infeasible, explain and propose alternatives; do not silently change the design.
 9. Free/OSS licences only. Do not use FluentValidation or FluentAssertions 8+ (see ADR-001); validation is plain code in Core.
 10. Before adding a NuGet package: check maintenance, target-framework compatibility and licence; record it in `docs/ARCHITECTURE.md` (dependency table).
+11. Every PR that bumps the version also refreshes the visual roadmap: `docs/roadmap/data.js` (version, test counts, PR count, items), both PNG exports, the README line and the `docs/ROADMAP.md` header (steps in `docs/ROADMAP.md`).
 
 ## Architecture rules
 - Projects: `Docket.Desktop` (WPF/MVVM, tray), `Docket.Core` (domain, rules, interfaces; **no** WPF/EF/Outlook/Win32 references), `Docket.Infrastructure` (EF Core SQLite, MSG import, storage, toasts, background service, startup), `Docket.UnitTests`, `Docket.IntegrationTests`.
