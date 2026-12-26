@@ -316,6 +316,8 @@ public partial class ReminderListViewModel : PageViewModel
             if (!await detail.LoadAsync())
             {
                 Message = "That reminder no longer exists.";
+                if (Detail is null && Creator is null)
+                    await LoadAsync(); // drop its stale row, as OpenDetailAsync does
                 return false;
             }
 
