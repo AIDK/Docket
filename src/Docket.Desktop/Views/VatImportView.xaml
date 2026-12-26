@@ -1,0 +1,58 @@
+<UserControl x:Class="Docket.Desktop.Views.VatImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="56,40,56,32" MaxWidth="900" HorizontalAlignment="Left" IsEnabled="{Binding IsIdle}">
+            <Button Content="← Back to Settings" Command="{Binding BackCommand}" Style="{StaticResource SecondaryButton}"
+                    Padding="16,7" FontSize="13.5" HorizontalAlignment="Left" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Border Style="{StaticResource RecurringTag}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="VAT" />
+                </Border>
+                <TextBlock Text="{Binding Heading}" Style="{StaticResource HeadingText}" FontSize="26" />
+            </StackPanel>
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" TextWrapping="Wrap"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Assertive" />
+
+            <StackPanel Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="SAME DUE DATE FOR EVERY CUSTOMER (OPTIONAL)" Style="{StaticResource LabelText}" Margin="0,24,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <DatePicker SelectedDate="{Binding DateForAll}" Width="200" AutomationProperties.Name="Due date for all customers" />
+                    <Button Content="Apply to all" Command="{Binding ApplyDateToAllCommand}" Style="{StaticResource SecondaryButton}"
+                            Padding="16,7" FontSize="13.5" Margin="10,0,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="REMIND ME" Style="{StaticResource LabelText}" Margin="0,20,0,6" />
+                <ComboBox ItemsSource="{Binding Preferences}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedPreference}"
+                          Width="260" HorizontalAlignment="Left" AutomationProperties.Name="When to remind me" />
+
+                <TextBlock Text="CUSTOMERS" Style="{StaticResource LabelText}" Margin="0,24,0,6" />
+                <TextBlock Style="{StaticResource CaptionText}" Margin="0,0,0,8" TextWrapping="Wrap"
+                           Text="Set the date VAT is due for each customer. Remove the customers you do not want a reminder for." />
+                <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource EmailInfoBlock}" Margin="0,0,0,6" Padding="14,8">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5" Margin="10,0,0,0"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="Remove this customer" />
+                                    <DatePicker DockPanel.Dock="Right" SelectedDate="{Binding DueDate}" Width="170" AutomationProperties.Name="VAT due date" />
+                                    <TextBlock Text="{Binding Display}" Style="{StaticResource BodyText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Content="Create reminders" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,20,0,0" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0" Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibility}}">
+                <Button Content="Show reminders" Command="{Binding ShowRemindersCommand}" Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

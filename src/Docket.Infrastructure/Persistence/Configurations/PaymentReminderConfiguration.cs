@@ -29,11 +29,18 @@ internal sealed class PaymentReminderConfiguration : IEntityTypeConfiguration<Pa
         builder.Property(r => r.Status).HasConversion<int>();
         builder.Property(r => r.Recurrence).HasConversion<int>().HasDefaultValue(RecurrenceType.None);
         builder.Property(r => r.MissedCount).HasDefaultValue(0);
+        builder.Property(r => r.VatCustomerCode).HasMaxLength(200);
+        builder.Property(r => r.VatCustomerName).HasMaxLength(800);
+        builder.Property(r => r.VatPeriod).HasMaxLength(20);
+        builder.Property(r => r.VatStatus).HasConversion<int>().HasDefaultValue(VatStatus.NotStarted);
+        builder.Ignore(r => r.IsVat);
 
         builder.HasIndex(r => new { r.Status, r.DueDate });
         builder.HasIndex(r => r.ReminderDate);
         builder.HasIndex(r => r.ContentHash).IsUnique();
         builder.HasIndex(r => r.MessageId);
+        // One VAT reminder per customer and period, archived ones included; this is also what the re-import checks.
+        builder.HasIndex(r => new { r.VatPeriod, r.VatCustomerCode }).IsUnique().HasFilter("\"VatPeriod\" IS NOT NULL");
 
         builder.HasMany(r => r.Attachments)
             .WithOne()

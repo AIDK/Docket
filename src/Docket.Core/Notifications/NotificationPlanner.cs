@@ -30,6 +30,8 @@ public static class NotificationPlanner
 
         if (reminder.Status != ReminderStatus.Pending)
             return null;
+        if (reminder.IsVat && reminder.VatStatus != VatStatus.NotStarted)
+            return null; // once the person has started on it (Received, Captured), the notices stop
         if (reminder.SnoozedUntil is { } snoozedUntil && snoozedUntil > nowUtc)
             return null;
 
@@ -90,8 +92,8 @@ public static class NotificationPlanner
 
     private static bool OverdueSlotAllowed(PaymentReminder reminder, DateOnly day, int longOverdueDays)
     {
-        if (reminder.IsRecurring || day.DayNumber - reminder.DueDate.DayNumber < longOverdueDays)
-            return true; // a repeating reminder keeps its daily overdue notices until the next occurrence replaces it
+        if (reminder.IsRecurring || reminder.IsVat || day.DayNumber - reminder.DueDate.DayNumber < longOverdueDays)
+            return true; // a repeating reminder keeps its daily overdue notices until the next occurrence replaces it; a VAT reminder keeps them until its VAT status is set or it is archived
 
         // Long overdue: quiet, unless the person chose Keep and that postponement is still running on that day.
         return reminder.OverduePromptSnoozedUntil is { } keepUntil && day < keepUntil;

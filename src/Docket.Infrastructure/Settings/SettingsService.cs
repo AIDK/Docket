@@ -38,8 +38,13 @@ public sealed class SettingsService : ISettingsService
         toSave.Id = AppSettings.SingletonId;
 
         await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var exists = await context.ApplicationSettings
-            .AnyAsync(s => s.Id == AppSettings.SingletonId, cancellationToken);
+        var stored = await context.ApplicationSettings.AsNoTracking()
+            .Where(s => s.Id == AppSettings.SingletonId)
+            .Select(s => new { s.VatWorkbookPath })
+            .FirstOrDefaultAsync(cancellationToken);
+        var exists = stored is not null;
+        // The workbook path has its own write (SetVatWorkbookPathAsync); a save of the form must never put an older value back.
+        toSave.VatWorkbookPath = stored?.VatWorkbookPath;
 
         if (exists)
             context.ApplicationSettings.Update(toSave);
@@ -47,6 +52,24 @@ public sealed class SettingsService : ISettingsService
             context.ApplicationSettings.Add(toSave);
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SetVatWorkbookPathAsync(string? path, CancellationToken cancellationToken = default)
+    {
+        var cleaned = string.IsNullOrWhiteSpace(path) ? null : path.Trim();
+        if (cleaned is { Length: > SettingsValidator.MaxPathLength })
+            throw new ArgumentException($"The path can be at most {SettingsValidator.MaxPathLength} characters.", nameof(path));
+
+        await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        var changed = await context.ApplicationSettings
+            .Where(s => s.Id == AppSettings.SingletonId)
+            .ExecuteUpdateAsync(u => u.SetProperty(s => s.VatWorkbookPath, cleaned), cancellationToken);
+
+        if (changed == 0)
+        {
+            context.ApplicationSettings.Add(new AppSettings { VatWorkbookPath = cleaned });
+            await context.SaveChangesAsync(cancellationToken);
+        }
     }
 
     public async Task SetAccentAsync(string accentId, CancellationToken cancellationToken = default)

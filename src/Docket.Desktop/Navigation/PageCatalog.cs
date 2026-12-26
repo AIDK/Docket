@@ -15,6 +15,7 @@ public static class PageCatalog
         PageId.Paid => "Paid",
         PageId.Archive => "Archive",
         PageId.Import => "Import email",
+        PageId.VatImport => "VAT reminders",
         PageId.Settings => "Settings",
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
     };
@@ -30,6 +31,7 @@ public static class PageCatalog
         PageId.Paid => "IconCheck",
         PageId.Archive => "IconArchive",
         PageId.Import => "IconImport",
+        PageId.VatImport => "IconImport",
         PageId.Settings => "IconGear",
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
     };

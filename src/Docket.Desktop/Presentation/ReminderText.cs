@@ -39,6 +39,11 @@ public static class ReminderText
     };
 
     public const string RecurringTag = "↻ Recurring";
+    public const string VatTag = "VAT";
+
+    /// <summary>"202611 · Received": the period and how far the VAT work has got, for the list column.</summary>
+    public static string VatLine(PaymentReminder reminder)
+        => $"{reminder.VatPeriod} · {Core.Vat.VatTitle.StatusText(reminder.VatStatus)}";
 
     /// <summary>"Every Monday" or "Monthly, 22nd": how a repeating reminder repeats, short enough for a list column.</summary>
     public static string RepeatShort(PaymentReminder reminder) => reminder.Recurrence switch

@@ -87,6 +87,10 @@ public sealed class ReminderService : IReminderService
             Recurrence = r.Recurrence,
             RecurrenceDay = r.RecurrenceDay,
             MissedCount = r.MissedCount,
+            VatCustomerCode = r.VatCustomerCode,
+            VatCustomerName = r.VatCustomerName,
+            VatPeriod = r.VatPeriod,
+            VatStatus = r.VatStatus,
         }).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -112,14 +116,14 @@ public sealed class ReminderService : IReminderService
 
         // Each source is cut to `count` newest first, so the merge below never holds more than 3 x count rows.
         var registered = await reminders.OrderByDescending(r => r.ImportedDate).Take(count)
-            .Select(r => new { r.Id, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.ImportedDate }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(r => new { r.Id, SupplierName = (r.Recurrence != RecurrenceType.None || r.VatPeriod != null) ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.ImportedDate }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var paid = await reminders.Where(r => r.Status == ReminderStatus.Paid && r.CompletedDate != null).OrderByDescending(r => r.CompletedDate).Take(count)
-            .Select(r => new { r.Id, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.CompletedDate!.Value }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(r => new { r.Id, SupplierName = (r.Recurrence != RecurrenceType.None || r.VatPeriod != null) ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = r.CompletedDate!.Value }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var sent = await (from n in db.NotificationHistory.AsNoTracking()
                           where n.Status == NotificationStatus.Sent && n.SentDate != null
                           join r in reminders on n.PaymentReminderId equals r.Id
                           orderby n.SentDate descending
-                          select new { n.PaymentReminderId, SupplierName = r.Recurrence != RecurrenceType.None ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = n.SentDate!.Value })
+                          select new { n.PaymentReminderId, SupplierName = (r.Recurrence != RecurrenceType.None || r.VatPeriod != null) ? r.Subject : r.SupplierName, r.SenderName, r.SenderEmail, At = n.SentDate!.Value })
             .Take(count).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         static string Who(string? supplier, string? name, string? email)
@@ -150,6 +154,8 @@ public sealed class ReminderService : IReminderService
     public Task<PaymentReminder> MarkPaidAsync(Guid id, DateOnly? expectedDueDate = null, CancellationToken cancellationToken = default)
         => ChangeAsync(id, "marked paid or done", (r, now, today) =>
         {
+            if (r.IsVat)
+                throw new InvalidReminderOperationException("A VAT reminder is finished by setting its VAT status, not by marking it paid.");
             if (r.IsRecurring)
             {
                 if (expectedDueDate is { } expected && r.DueDate != expected)
@@ -228,6 +234,9 @@ public sealed class ReminderService : IReminderService
         _logger.LogInformation("Reminder {ReminderId}: {Count} file(s) added. Title {Title}.", id, added.Count, L(reminder.Subject));
         return added;
     }
+
+    public Task<PaymentReminder> SetVatStatusAsync(Guid id, VatStatus status, CancellationToken cancellationToken = default)
+        => ChangeAsync(id, $"VAT status set to {status}", (r, now, _) => ReminderTransitions.AdvanceVat(r, status, now), cancellationToken);
 
     public Task<PaymentReminder> ReopenAsync(Guid id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, "reopened", (r, now, _) => ReminderTransitions.Reopen(r, now), cancellationToken);

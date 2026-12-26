@@ -45,8 +45,8 @@ public static class ReminderRules
     public static bool IsLongOverdue(PaymentReminder reminder, DateOnly today, int longOverdueDays)
     {
         ArgumentNullException.ThrowIfNull(reminder);
-        if (reminder.Status != ReminderStatus.Pending || reminder.IsRecurring)
-            return false; // a repeating reminder is never "long overdue": the next occurrence replaces it first
+        if (reminder.Status != ReminderStatus.Pending || reminder.IsRecurring || reminder.IsVat)
+            return false; // a repeating reminder is never "long overdue": the next occurrence replaces it first; a VAT reminder is finished by its VAT status, not by paying
         if (today.DayNumber - reminder.DueDate.DayNumber < longOverdueDays)
             return false;
         return reminder.OverduePromptSnoozedUntil is not { } until || today >= until;

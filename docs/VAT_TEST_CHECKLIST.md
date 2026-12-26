@@ -1,0 +1,30 @@
+# VAT reminders: Windows test checklist
+
+**Status: not yet run on Windows.** The screens were only compile-checked. Use a COPY of the real workbook or a made-up one, and fake data where you can.
+
+## Settings and import
+1. Settings has a **VAT workbook** card (left column, under Starting Docket). It says "No workbook chosen yet." *Import VAT customers* is greyed out.
+2. *Browse...*: pick the workbook (.xlsm). The path shows, "Saved..." appears, *Import* is now enabled. Leave Settings and come back: the path is still there. Change another setting and Save: the path is unchanged.
+3. Open the workbook in Excel and leave it open. Choose *Import VAT customers*: the review screen opens (no "file in use" error). Check the original file's modified time did not change.
+4. `<data folder>\Vat\` contains `vat-workbook.xlsm` (a copy).
+5. The review screen shows "VAT period <the period in control!C6>" and "(code) name" rows. Compare the count with the workbook (rows of that period in schedule, from row 17). No amounts anywhere.
+
+## Create
+6. Choose *Create reminders* with no dates: the message names the first customer without a date. Nothing is created.
+7. Pick a date, *Apply to all*: every row gets it. Change one row's date. *Remove* two rows. Choose Remind me "One day before". *Create reminders*: "N VAT reminders created."
+8. *Show reminders*: All Reminders lists them with a **VAT** tag, the title "(A101) Name", "202611 · Not started" in the Received column, the due dates you chose. Tick **VAT only**: only they remain. The Dashboard shows them too.
+9. Open one: VAT tag, "Period 202611", "VAT status: Not started", notes box works (save), no supplier box, no From the email box, **no Mark as paid**, button **Mark as Received**.
+
+## Re-import
+10. Import again, same workbook: "Every customer for this period already has a reminder." and no rows. Archive one VAT reminder and import again: still skipped.
+11. Add a new customer row (same period) to a COPY of the workbook, point Settings at it, import: only the new customer is listed, "N already have one and were skipped".
+12. Change control!C6 on a copy to a period with no rows: a clear message with the period. Point Settings at a file without the `schedule` sheet: a clear message.
+
+## Statuses
+13. On one reminder press **Mark as Received**: the status line shows Received, only **Mark as Captured** is offered, it stays in its list.
+14. **Mark as Captured**, then **Mark as VAT Captured...**: a confirmation appears; choose it: you are back at the list with "VAT Captured. The reminder is in the Archive." and it is in the Archive (restore keeps it VAT Captured; delete works).
+15. Statuses never offer a step back or a skip.
+
+## Notices
+16. A VAT reminder that is not started and due today or overdue produces a toast titled **VAT reminder** with **Snooze** and **Open Docket** only (no Mark as paid).
+17. After Mark as Received, no further toast arrives for that reminder (also not overdue ones the next day). Other reminders still notify.

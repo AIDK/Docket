@@ -73,6 +73,8 @@
                 </Grid>
                 <Button Grid.Column="1" Content="Clear" Command="{Binding ClearSearchCommand}" Style="{StaticResource SecondaryButton}"
                         Padding="14,6" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <CheckBox Grid.Column="2" Content="VAT only" IsChecked="{Binding VatOnly}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                          AutomationProperties.Name="Show only VAT reminders" />
                 <TextBlock Grid.Column="3" Text="Sort:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="16,0,8,0" />
                 <ComboBox Grid.Column="4" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="150" VerticalAlignment="Center"
                           AutomationProperties.Name="Sort by" />
@@ -118,7 +120,7 @@
                                             <TextBlock Text="{Binding Supplier}" Style="{StaticResource TrimmedCell}"
                                                        Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}" />
                                             <!-- The tag that tells a repeating reminder apart from an email reminder. -->
-                                            <Border Style="{StaticResource RecurringTag}" Visibility="{Binding IsRecurring, Converter={StaticResource BoolToVisibility}}">
+                                            <Border Style="{StaticResource RecurringTag}" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="{Binding Supplier}" />
                                             </Border>
                                         </Grid>

@@ -118,6 +118,25 @@
 
                 <Border Style="{StaticResource SettingsCard}">
                     <StackPanel>
+                        <TextBlock Text="VAT workbook" Style="{StaticResource HeadingText}" />
+                        <TextBlock Text="The Excel file that lists the customers who must pay VAT for the period." Style="{StaticResource CaptionText}" Margin="0,4,0,16" />
+                        <TextBlock Text="WORKBOOK" Style="{StaticResource LabelText}" />
+                        <TextBox Text="{Binding Vat.PathDisplay, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource FieldTextBox}"
+                                 AutomationProperties.Name="VAT workbook path" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="Browse…" Command="{Binding Vat.BrowseCommand}" Style="{StaticResource SecondaryButton}" />
+                            <Button Content="Import VAT customers" Command="{Binding Vat.ImportCommand}" Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Vat.Message}" Style="{StaticResource SettingsMessage}" AutomationProperties.LiveSetting="Polite" />
+                        <Border Style="{StaticResource EmailInfoBlock}" Margin="0,12,0,0" Padding="14,10">
+                            <TextBlock Style="{StaticResource CaptionText}"
+                                       Text="Docket copies the file into its own folder and reads only the copy. The original is never changed, and amounts are never read." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
                         <TextBlock Text="Appearance" Style="{StaticResource HeadingText}" />
                         <TextBlock Text="Applies straight away; no need to save. Status colours (overdue, due today, paid) never change."
                                    Style="{StaticResource CaptionText}" Margin="0,4,0,16" />

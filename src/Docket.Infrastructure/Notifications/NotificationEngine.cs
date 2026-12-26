@@ -219,7 +219,8 @@ public sealed class NotificationEngine(
             b.Reminder.DueDate,
             b.Reminder.DueDate.DayNumber - today.DayNumber,
             b.Reminder.IsRecurring,
-            b.Reminder.Recurrence == RecurrenceType.Weekly)).ToList();
+            b.Reminder.Recurrence == RecurrenceType.Weekly,
+            b.Reminder.IsVat)).ToList();
 
         NotificationStatus status;
         string? detail;

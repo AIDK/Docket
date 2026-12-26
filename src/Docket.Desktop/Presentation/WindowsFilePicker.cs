@@ -17,4 +17,10 @@ public sealed class WindowsFilePicker : IFilePicker
         };
         return dialog.ShowDialog(Application.Current?.MainWindow) == true ? dialog.FileNames : [];
     }
+
+    public string? PickFile(string title, string filter)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = filter, Multiselect = false, CheckFileExists = true };
+        return dialog.ShowDialog(Application.Current?.MainWindow) == true ? dialog.FileName : null;
+    }
 }

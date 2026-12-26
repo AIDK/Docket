@@ -165,10 +165,24 @@ recurring=dict(id="recurring",title="Recurring reminders",kicker="Things that co
  ],
  tip="A repeating reminder is never marked as paid and never appears in the Paid list. Done is just your own note for that date.",
  shot=None, mock="recurring")
+vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon="clock",
+ lead="Docket reads your VAT workbook once a period and makes one reminder for each customer, so you can follow each one from Received to VAT Captured.",
+ steps=[
+  ("Choose the workbook","Open Settings and, in the VAT workbook card, choose Browse and pick your VAT Excel file. Docket never changes that file: it copies it into its own folder and reads only the copy. It reads customer codes and names, never amounts."),
+  ("Import the customers","Choose Import VAT customers. Docket shows the VAT period from the workbook and the customers listed for it."),
+  ("Pick the ones you need","Remove the customers you do not want a reminder for. Type a due date for each one, or choose one date and Apply to all. Choose when you want to be reminded, then Create reminders."),
+  ("Next period","When the workbook has a new period, choose Import VAT customers again. Customers that already have a reminder for that period are skipped; only new customers are shown."),
+  ("Spot them","VAT reminders have a VAT tag in the lists and show the period and VAT status. Tick VAT only above a list to see just those."),
+  ("Follow the steps","Open a reminder and choose Mark as Received, then Mark as Captured, then Mark as VAT Captured. The steps go in that order and cannot be undone. Once you mark Received, Docket stops sending notices for that customer."),
+  ("Finish","Mark as VAT Captured finishes the reminder and moves it straight to the Archive. Reminders from earlier periods that are not finished are left as they are."),
+  ("Notes","Use the Notes box on the reminder for anything you want to remember about the customer."),
+ ],
+ tip="A VAT reminder is never marked as paid. Its own status (Received, Captured, VAT Captured) is how you finish it.",
+ shot=None, mock="vat")
 order=["start","register","remind","find","view","edit","snooze","paid"]
 out=[S[i] for i in order]
 out[1]=register; out[6]=snooze; out[7]=paid
-out+= [recurring,archive,restore,S["notify"],S["settings"],S["help"]]
+out+= [recurring,vat,archive,restore,S["notify"],S["settings"],S["help"]]
 for i,s in enumerate(out,1): s["n"]=i
 SECTIONS=out
 # rects as fractions of each screenshot (dashboard/all 1920x1080, detail 1920x1200, settings 1920x1300)

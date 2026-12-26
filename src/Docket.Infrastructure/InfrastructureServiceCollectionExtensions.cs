@@ -4,6 +4,8 @@ using Docket.Core.Notifications;
 using Docket.Core.Reminders;
 using Docket.Core.Settings;
 using Docket.Core.Storage;
+using Docket.Core.Vat;
+using Docket.Infrastructure.Vat;
 using Docket.Infrastructure.Import;
 using Docket.Infrastructure.Maintenance;
 using Docket.Infrastructure.Notifications;
@@ -42,6 +44,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<RecurrenceRoller>();
         services.AddSingleton<IEmailImportService, EmailImportService>();
         services.AddSingleton<IReminderService, ReminderService>();
+        services.AddSingleton<IVatWorkbookReader, VatWorkbookReader>();
+        services.AddSingleton<IVatService, VatService>();
 #if DEBUG
         // Testing aid only: not registered in Release builds, so a production user cannot wipe their data from Settings.
         services.AddSingleton<IDataResetService, DataResetService>();

@@ -23,7 +23,9 @@ public sealed class DataPaths
     public string OrphanedDirectory => Path.Combine(Root, "Orphaned");
     public string BackupsDirectory => Path.Combine(Root, "Backups");
     public string LogsDirectory => Path.Combine(Root, "Logs");
+    /// <summary>Docket's own copy of the VAT workbook. Only this copy is ever read; the original is never opened for writing.</summary>
+    public string VatDirectory => Path.Combine(Root, "Vat");
 
     public IReadOnlyList<string> AllDirectories =>
-        [Root, DatabaseDirectory, EmailsDirectory, StagingDirectory, BackupsDirectory, LogsDirectory];
+        [Root, DatabaseDirectory, EmailsDirectory, StagingDirectory, BackupsDirectory, LogsDirectory, VatDirectory];
 }

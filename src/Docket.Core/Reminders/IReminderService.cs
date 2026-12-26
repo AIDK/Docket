@@ -32,6 +32,12 @@ public interface IReminderService
     /// <param name="expectedDueDate">The due date the caller's screen shows; when the reminder has since moved on, nothing is marked and an error is thrown.</param>
     Task<PaymentReminder> MarkDoneAsync(Guid id, DateOnly? expectedDueDate = null, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Moves a VAT reminder forward to Received, Captured or VAT Captured. Never backwards. VAT Captured archives it at once.
+    /// Throws <see cref="InvalidReminderOperationException"/> for a reminder that is not a VAT reminder, is archived, or would move backwards.
+    /// </summary>
+    Task<PaymentReminder> SetVatStatusAsync(Guid id, VatStatus status, CancellationToken cancellationToken = default);
+
     /// <summary>Marks a reminder paid, or done when it repeats (what the notification button does, since it cannot know which one it is).</summary>
     /// <param name="expectedDueDate">For a repeating reminder only (see <see cref="MarkDoneAsync"/>); ignored otherwise.</param>
     Task<PaymentReminder> MarkPaidAsync(Guid id, DateOnly? expectedDueDate = null, CancellationToken cancellationToken = default);

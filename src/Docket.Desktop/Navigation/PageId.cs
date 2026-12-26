@@ -10,5 +10,6 @@ public enum PageId
     Paid,
     Archive,
     Import,
+    VatImport,
     Settings,
 }
