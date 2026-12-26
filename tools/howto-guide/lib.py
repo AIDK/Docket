@@ -3,7 +3,9 @@ from content import SECTIONS, ICONS
 import os
 from PIL import Image
 SRC=os.environ.get("GUIDE_SHOTS",os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","docs","howto-guide","screenshots")+os.sep)
-SHOTS = {"dashboard":"dashboard","all":"all-reminders","detail":"detail","settings":"settings","archive":"archive","detail_archived":"detail-archived"}
+SHOTS = {"dashboard":"dashboard","all":"all-reminders","detail":"detail","settings":"settings","archive":"archive","detail_archived":"detail-archived",
+         "vat_dashboard":"vat-dashboard","vat_all":"vat-all","vat_detail":"vat-detail","vat_settings":"vat-settings","vat_review":"vat-review",
+         "rec_dashboard":"rec-dashboard","rec_new":"rec-new","rec_all":"rec-all","rec_detail":"rec-detail"}
 SHOTDIM={k:Image.open(SRC+f+".png").size for k,f in SHOTS.items() if os.path.exists(SRC+f+".png")}
 SHOTS={k:f for k,f in SHOTS.items() if k in SHOTDIM}
 LOGO=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","assets","branding","docket-icon.svg"),encoding="utf-8").read()
@@ -40,22 +42,6 @@ def mock(kind):
                 '<div class="mr-hint">You will be reminded on Friday 25 December 2026.</div>'
                 '<div class="mr-l">NOTES</div><div class="mr-f mr-n">Pay from the business account.</div>'
                 '<div class="mr-btns"><span class="mr-p">Save reminder</span><span class="mr-s">Skip this email</span></div></div></div>')
-    if kind=="recurring":
-        return ('<div class="mock-reg"><div class="mr-cap">What you will see when you create one (example)</div><div class="mr-card"><div class="mr-h">New recurring reminder</div>'
-                '<div class="mr-l">TITLE</div><div class="mr-f">Pay the monthly rent</div>'
-                '<div class="mr-grid"><div><div class="mr-l">REPEATS</div><div class="mr-f">Every month ⌄</div></div>'
-                '<div><div class="mr-l">ON DAY</div><div class="mr-f">25th ⌄</div></div>'
-                '<div><div class="mr-l">REMIND ME</div><div class="mr-f">One day before ⌄</div></div></div>'
-                '<div class="mr-hint">Next due Friday 25 December 2026. You will be reminded on Thursday 24 December 2026.</div>'
-                '<div class="mr-l">FILES (OPTIONAL)</div><div class="mr-f">lease-agreement.pdf</div>'
-                '<div class="mr-btns"><span class="mr-p">Save reminder</span><span class="mr-s">Cancel</span></div></div></div>')
-    if kind=="vat":
-        return ('<div class="mock-reg"><div class="mr-cap">What you will see after importing (example)</div><div class="mr-card"><div class="mr-h">VAT period 202611</div>'
-                '<div class="mr-hint">2 customers need a reminder.</div>'
-                '<div class="mr-l">SAME DUE DATE FOR EVERY CUSTOMER (OPTIONAL)</div><div class="mr-f">25 Dec 2026 &nbsp; Apply to all</div>'
-                '<div class="mr-l">CUSTOMERS</div><div class="mr-f">(A101) Example Traders (Pty) Ltd &nbsp; 25 Dec 2026 &nbsp; Remove</div>'
-                '<div class="mr-f">(B202) Sample Supplies CC &nbsp; 25 Dec 2026 &nbsp; Remove</div>'
-                '<div class="mr-btns"><span class="mr-p">Create reminders</span></div></div></div>')
     if kind=="faq":
         return ('<div class="mock-faq"><div class="mf-q">Where is my data?</div><div class="mf-a">In the data folder shown in Settings. It never leaves your PC.</div></div>')
     return ""

@@ -164,7 +164,9 @@ recurring=dict(id="recurring",title="Recurring reminders",kicker="Things that co
   ("Stop repeating","Open the reminder and choose Stop repeating. Docket warns you first, then moves it to the Archive. From the Archive you can delete it for good, or restore it to make it repeat again. Archiving it from a list does the same."),
  ],
  tip="A repeating reminder is never marked as paid and never appears in the Paid list. Done is just your own note for that date.",
- shot=None, mock="recurring")
+ shot=("rec_dashboard",0,0,1,1),
+ more=[("rec_new","Creating one: + New recurring reminder"),("rec_all","All Reminders: how each one repeats and what you missed"),
+       ("rec_detail","A recurring reminder opened: History, Done and Stop repeating")])
 vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon="clock",
  lead="Docket reads your VAT workbook once a period and makes one reminder for each customer, so you can follow each one from Received to VAT Captured.",
  steps=[
@@ -178,7 +180,9 @@ vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon
   ("Notes","Use the Notes box on the reminder for anything you want to remember about the customer."),
  ],
  tip="A VAT reminder is never marked as paid. Its own status (Received, Captured, VAT Captured) is how you finish it.",
- shot=None, mock="vat")
+ shot=("vat_dashboard",0,0,1,1),
+ more=[("vat_settings","Settings: the VAT workbook card"),("vat_review","After Import VAT customers: the review screen"),
+       ("vat_all","All Reminders with VAT only ticked"),("vat_detail","A VAT reminder opened")])
 order=["start","register","remind","find","view","edit","snooze","paid"]
 out=[S[i] for i in order]
 out[1]=register; out[6]=snooze; out[7]=paid
