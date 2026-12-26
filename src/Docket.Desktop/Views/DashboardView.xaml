@@ -120,6 +120,8 @@
                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
             </StackPanel>
             <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="Import VAT customers" Command="{Binding ImportVatCommand}" Style="{StaticResource SecondaryButton}"
+                        Padding="16,8" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,12,0" />
                 <Button Content="+ New recurring reminder" Command="{Binding NewRecurringCommand}" Style="{StaticResource PrimaryButton}"
                         Padding="16,8" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,12,0" />
                 <Grid Width="196">

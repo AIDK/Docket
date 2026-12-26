@@ -169,7 +169,7 @@ vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon
  lead="Docket reads your VAT workbook once a period and makes one reminder for each customer, so you can follow each one from Received to VAT Captured.",
  steps=[
   ("Choose the workbook","Open Settings and, in the VAT workbook card, choose Browse and pick your VAT Excel file. Docket never changes that file: it copies it into its own folder and reads only the copy. It reads customer codes and names, never amounts."),
-  ("Import the customers","Choose Import VAT customers. Docket shows the VAT period from the workbook and the customers listed for it."),
+  ("Import the customers","Choose Import VAT customers, here or at the top of the Dashboard. Docket shows the VAT period from the workbook and the customers listed for it."),
   ("Pick the ones you need","Remove the customers you do not want a reminder for. Type a due date for each one, or choose one date and Apply to all. Choose when you want to be reminded, then Create reminders."),
   ("Next period","When the workbook has a new period, choose Import VAT customers again. Customers that already have a reminder for that period are skipped; only new customers are shown."),
   ("Spot them","VAT reminders have a VAT tag in the lists and show the period and VAT status. Tick VAT only above a list to see just those."),
