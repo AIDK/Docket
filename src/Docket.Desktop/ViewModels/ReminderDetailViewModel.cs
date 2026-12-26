@@ -144,6 +144,9 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     /// <summary>Snoozing only delays notices, and a VAT reminder that has been started sends none.</summary>
     public bool CanSnooze => IsOpen && !_noticesStopped;
 
+    /// <summary>The Snooze row shows while any snooze button applies, including Remove snooze.</summary>
+    public bool ShowSnoozeRow => CanSnooze || HasSnooze;
+
     /// <summary>A weekly reminder cannot be snoozed for a week: that would skip its next occurrence.</summary>
     public bool CanSnoozeWeek => IsOpen && !_noticesStopped && _recurrenceType != RecurrenceType.Weekly;
     public bool CanReopen => Status == EffectiveStatus.Paid;
@@ -180,6 +183,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         Form.SetNoticesStopped(_noticesStopped);
         OnPropertyChanged(nameof(CanSnooze));
         OnPropertyChanged(nameof(CanSnoozeWeek));
+        OnPropertyChanged(nameof(ShowSnoozeRow));
         VatStatusText = reminder.IsVat ? VatTitle.StatusText(reminder.VatStatus) : string.Empty;
         VatPeriodText = reminder.IsVat ? $"Period {reminder.VatPeriod}" : string.Empty;
         _recurrenceType = reminder.Recurrence;
@@ -204,6 +208,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
             ? $"Snoozed until {until.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.CurrentCulture)}"
             : string.Empty;
 
+        OnPropertyChanged(nameof(ShowSnoozeRow)); // after Status and SnoozeText are known
         IsLongOverdue = ReminderRules.IsLongOverdue(reminder, today, _longOverdueDays);
         LongOverdueText = $"This reminder is {ReminderRules.DaysOverdue(reminder, today)} days overdue. Do you still need to pay it?";
 

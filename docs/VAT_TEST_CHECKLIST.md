@@ -11,6 +11,12 @@
 
 5a. The **Dashboard** header has **Import VAT customers**. With no workbook chosen (try it before step 2, or clear the path) it opens a screen saying "Choose the VAT workbook in Settings first." and *Back to Settings* goes to Settings. With a workbook chosen it opens the same review screen as step 3.
 
+## v1.5.1 polish
+a. In every list and on the dashboard table, a VAT or Recurring reminder shows its title under **Supplier** and the **VAT** / **↻ Recurring** tag under **Subject / title** (Email subject on the dashboard). Email reminders look as before.
+b. On a reminder detail the Snooze buttons are smaller and sit in their own **SNOOZE** row below the main buttons (Mark as Received, Archive, ...). The row is gone once a VAT status is set.
+c. The dashboard table lists **all** open reminders (overdue first, then by due date) and scrolls inside its card when long. Above it are **VAT**, **Recurring**, **Standard** buttons: clicking one fills it and filters; clicking another switches (only one is ever filled); clicking the filled one again clears it. Standard = neither VAT nor recurring. Search and clicking a calendar day still narrow the table.
+d. Choose a filter, open another page (e.g. Upcoming) and come back: the filter is still selected. (It is forgotten when Docket restarts.)
+
 ## Create
 6. Choose *Create reminders* with no dates: the message names the first customer without a date. Nothing is created.
 7. Pick a date, *Apply to all*: every row gets it. Change one row's date. *Remove* two rows. Choose Remind me "One day before". *Create reminders*: "N VAT reminders created."

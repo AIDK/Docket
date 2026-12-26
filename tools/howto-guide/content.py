@@ -172,7 +172,7 @@ vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon
   ("Import the customers","Choose Import VAT customers, here or at the top of the Dashboard. Docket shows the VAT period from the workbook and the customers listed for it."),
   ("Pick the ones you need","Remove the customers you do not want a reminder for. Type a due date for each one, or choose one date and Apply to all. Choose when you want to be reminded, then Create reminders."),
   ("Next period","When the workbook has a new period, choose Import VAT customers again. Customers that already have a reminder for that period are skipped; only new customers are shown."),
-  ("Spot them","VAT reminders have a VAT tag in the lists and show the period and VAT status. Tick VAT only above a list to see just those."),
+  ("Spot them","VAT reminders show their title where the supplier would be, with a VAT tag beside it, and the period and VAT status. Tick VAT only above a list to see just those. On the Dashboard, the VAT, Recurring and Standard buttons above the table narrow it to one kind; click the active one again to show everything."),
   ("Follow the steps","Open a reminder and choose Mark as Received, then Mark as Captured, then Mark as VAT Captured. The steps go in that order and cannot be undone. Once you mark Received, Docket stops sending notices for that customer."),
   ("Finish","Mark as VAT Captured finishes the reminder and moves it straight to the Archive. Reminders from earlier periods that are not finished are left as they are."),
   ("Notes","Use the Notes box on the reminder for anything you want to remember about the customer."),

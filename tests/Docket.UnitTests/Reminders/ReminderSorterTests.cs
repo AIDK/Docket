@@ -47,4 +47,16 @@ public sealed class ReminderSorterTests
         var second = Subjects(ReminderSorter.Sort(items.Reverse(), r => r, ReminderSortKey.DueDate, false));
         Assert.Equal(first, second);
     }
+
+    [Fact]
+    public void Sort_Supplier_VatAndRecurringRemindersSortByTheirTitle()
+    {
+        var vat = R("(B1) Beta", new DateOnly(2026, 1, 1)); vat.VatPeriod = "202611";
+        var rec = R("Annual fee", new DateOnly(2026, 1, 1)); rec.Recurrence = RecurrenceType.Monthly;
+        var email = R("Fwd: statement", new DateOnly(2026, 1, 1), supplier: "Charlie Co");
+
+        var sorted = ReminderSorter.Sort(new[] { email, vat, rec }, r => r, ReminderSortKey.Supplier, false);
+
+        Assert.Equal(["(B1) Beta", "Annual fee", "Fwd: statement"], Subjects(sorted));
+    }
 }

@@ -113,6 +113,9 @@ Built on the client's request: reminders created by hand that repeat weekly (Mon
 ### VAT reminders (2026-12-26, Phase 3) (v1.5.0)
 Built on the client's request: Settings gets a VAT workbook card (Browse, Import). Import copies the workbook into `<data>\Vat` and reads only the copy (DocumentFormat.OpenXml; macros never run; the original is never written; amounts are never read). A review screen lists the period's customers (control!C6 = period; schedule from row 17: B code, C name, D period) to remove, date and create as **VAT** reminders titled "(A101) Name"; a re-import skips customers that already have one for the period (archived included). Statuses Received, then Captured, then VAT Captured, forward-only and in order; any of them stops notices; VAT Captured archives at once. VAT only filter on the lists. Import can also be started from the dashboard. Migration `AddVatReminders`. Design: [docs/VAT_REMINDERS_DESIGN.md](VAT_REMINDERS_DESIGN.md). 425 unit + 277 integration tests. **Windows check not yet run** (screens compile-checked only): [docs/VAT_TEST_CHECKLIST.md](VAT_TEST_CHECKLIST.md). Defaults chosen by Claude and flagged in the PR: only the next status is offered (no skipping); overdue VAT notices are exempt from the long-overdue cut-off.
 
+### VAT list polish (2026-12-26, v1.5.1)
+After the first Windows run: VAT and recurring reminders show their title under Supplier and the tag under Subject / title (lists and dashboard); Snooze buttons are smaller and in their own row on the detail; the dashboard table shows all open reminders (scrolls inside its card) with single-select VAT / Recurring / Standard filter buttons that are remembered while the app runs (`DashboardFilterState`, `ReminderKinds`). 434 unit + 277 integration tests. Checklist: [docs/VAT_TEST_CHECKLIST.md](VAT_TEST_CHECKLIST.md) section "v1.5.1 polish".
+
 ## Risk register
 | # | Risk | Likelihood | Impact | Plan |
 |---|---|---|---|---|
