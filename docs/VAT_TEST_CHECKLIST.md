@@ -22,13 +22,13 @@ e. On the dashboard table, every **VAT** row has a button beside the due date; R
 f. Click **Mark as VAT Captured**: the same confirmation as on the detail appears. Choose No: nothing changes. Choose Yes: the row leaves the dashboard and the reminder is in the Archive. The detail screen buttons still work as before (and show the same status).
 
 ## v1.5.3 status colours
-g. Beside the **VAT** tag, every VAT row (dashboard, All Reminders / Upcoming / Due Today / Overdue / Archive, and the reminder detail) shows a coloured status pill: **Not started** grey, **Received** blue, **Captured** violet. No green, amber or red is used for them (those stay for Upcoming, Due today, Overdue). Click "Mark as Received" on a row: its pill turns blue; "Mark as Captured": violet.
+g. Beside the **VAT** tag, every VAT row (dashboard, All Reminders / Upcoming / Due Today / Overdue / Archive, and the reminder detail) shows a coloured status pill: **Not started** grey, **Received** blue, **Captured** violet, **VAT Captured** (archived) grey like Not started, by design since the reminder has left the list. No green, amber or red is used for them (those stay for Upcoming, Due today, Overdue). Click "Mark as Received" on a row: its pill turns blue; "Mark as Captured": violet.
 h. The dashboard button is a neutral grey outline (not teal) and "Mark as VAT Captured" shows in full, not cut off, also on a narrow window (1280 wide). Check the pills read clearly on a selected row.
 
 ## Create
 6. Choose *Create reminders* with no dates: the message names the first customer without a date. Nothing is created.
 7. Pick a date, *Apply to all*: every row gets it. Change one row's date. *Remove* two rows. Choose Remind me "One day before". *Create reminders*: "N VAT reminders created."
-8. *Show reminders*: All Reminders lists them with a **VAT** tag, the title "(A101) Name", "202611 · Not started" in the Received column, the due dates you chose. Tick **VAT only**: only they remain. The Dashboard shows them too.
+8. *Show reminders*: All Reminders lists them with a **VAT** tag, the title "(A101) Name", "202611" (the period) in the Received column, the due dates you chose. Tick **VAT only**: only they remain. The Dashboard shows them too.
 9. Open one: VAT tag, "Period 202611", "VAT status: Not started", notes box works (save), no supplier box, no From the email box, **no Mark as paid**, button **Mark as Received**.
 
 ## Re-import

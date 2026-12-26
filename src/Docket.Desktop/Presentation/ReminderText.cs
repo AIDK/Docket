@@ -46,9 +46,8 @@ public static class ReminderText
     public const string VatCapturedMessage = "This finishes the reminder and moves it to the Archive straight away. The status cannot be taken back. Is the VAT captured?";
     public const string VatCapturedConfirmLabel = "mark it VAT Captured";
 
-    /// <summary>"202611 · Received": the period and how far the VAT work has got, for the list column.</summary>
-    public static string VatLine(PaymentReminder reminder)
-        => $"{reminder.VatPeriod} · {Core.Vat.VatTitle.StatusText(reminder.VatStatus)}";
+    /// <summary>"202611": the VAT period, for the list column. The status is shown by the coloured pill.</summary>
+    public static string VatLine(PaymentReminder reminder) => reminder.VatPeriod ?? string.Empty;
 
     /// <summary>"Every Monday" or "Monthly, 22nd": how a repeating reminder repeats, short enough for a list column.</summary>
     public static string RepeatShort(PaymentReminder reminder) => reminder.Recurrence switch
