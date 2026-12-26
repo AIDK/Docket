@@ -44,12 +44,24 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
             return;
         }
 
-        if (current is { HasUnsavedWork: true } && !confirmation.Confirm(
-                "Open reminder",
-                "You opened this from a notification. Changes you have not saved on this page will be lost if you open that reminder now.",
-                "open the reminder"))
+        if (current is { HasUnsavedWork: true })
         {
-            return;
+            // Docket cannot tell an edited screen from one that is only being read, so it asks whenever something is open.
+            if (!confirmation.Confirm(
+                    "Open reminder",
+                    "You opened this from a notification. Docket will leave the screen you have open and show that reminder instead. Anything you changed there and have not saved will be lost.",
+                    "open the reminder"))
+            {
+                return;
+            }
+
+            // The dialog was modal: the page may have changed while it was open.
+            current = navigation.Current;
+            if (current is ReminderListViewModel { IsBusy: true })
+            {
+                logger.LogInformation("Notification click for reminder {ReminderId} ignored: the list became busy.", reminderId);
+                return;
+            }
         }
 
         if (navigation.CurrentId != PageId.AllReminders || navigation.Current is null)

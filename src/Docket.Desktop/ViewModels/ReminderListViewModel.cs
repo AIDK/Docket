@@ -303,7 +303,10 @@ public partial class ReminderListViewModel : PageViewModel
     public async Task<bool> ReplaceWithReminderAsync(Guid id)
     {
         if (IsBusy)
+        {
+            Message = "Docket was busy. Click the notification again to open the reminder.";
             return false;
+        }
 
         _isWorking = true;
         ErrorMessage = string.Empty;
