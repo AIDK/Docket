@@ -18,7 +18,23 @@ public sealed class TaskSchedulerStartupRegistration(
 
     private const string SchTasks = "schtasks.exe";
 
+    // The start-up check runs in the background while Settings may be saving: one change to the task at a time.
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
     public async Task EnableAsync(bool startMinimised, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await EnableCoreAsync(startMinimised, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task EnableCoreAsync(bool startMinimised, CancellationToken cancellationToken)
     {
         RequireOwnProgram();
 
@@ -40,6 +56,19 @@ public sealed class TaskSchedulerStartupRegistration(
     }
 
     public async Task DisableAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await DisableCoreAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task DisableCoreAsync(CancellationToken cancellationToken)
     {
         // Delete first and look only if that failed: schtasks' "not found" wording is translated, so the exit code of a
         // second query is what tells "there was no task" (fine) from "the task is still there" (an error).
@@ -65,21 +94,35 @@ public sealed class TaskSchedulerStartupRegistration(
 
     public async Task<StartupRepairOutcome> EnsureCurrentAsync(bool enabledInSettings, bool startMinimised, CancellationToken cancellationToken = default)
     {
-        var query = await RunAsync(["/Query", "/TN", TaskName, "/XML"], cancellationToken).ConfigureAwait(false);
-        var exists = query.ExitCode == 0;
-        if (!exists && !enabledInSettings)
+        // Only when the saved setting is on: a copy of Docket run with its own data folder (a test or Debug build) must never
+        // take over a task the person turned off, or one that belongs to the installed copy.
+        if (!enabledInSettings)
             return StartupRepairOutcome.NotEnabled;
 
-        // An unreadable definition (null) counts as different, so it is replaced rather than trusted.
-        var registered = exists ? StartupTaskXml.ReadCommand(query.Output) : null;
-        if (exists && StartupProgramPath.IsSame(registered, executablePath))
-            return StartupRepairOutcome.AlreadyCurrent;
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var query = await RunAsync(["/Query", "/TN", TaskName, "/XML"], cancellationToken).ConfigureAwait(false);
+            var exists = query.ExitCode == 0;
 
-        logger.LogWarning(
-            "Start-up task '{TaskName}' {State}; recreating it for {Executable} (before: {Before}).",
-            TaskName, exists ? "starts a different program" : "is missing although Start with Windows is on", executablePath, registered ?? "none");
-        await EnableAsync(startMinimised, cancellationToken).ConfigureAwait(false);
-        return StartupRepairOutcome.Repaired;
+            // An unreadable definition (null) counts as different, so it is replaced rather than trusted.
+            var registered = exists ? StartupTaskXml.ReadCommand(query.Output) : null;
+            if (exists && StartupProgramPath.IsSame(registered, executablePath))
+                return StartupRepairOutcome.AlreadyCurrent;
+
+            logger.LogWarning(
+                "Start-up task '{TaskName}' {State}; recreating it for {Executable} (before: {Before}).",
+                TaskName,
+                exists ? "starts a different program" : $"was not found (schtasks exit code {query.ExitCode}: {FirstLine(query.Error) ?? FirstLine(query.Output) ?? "no message"}) although Start with Windows is on",
+                executablePath,
+                registered ?? "none");
+            await EnableCoreAsync(startMinimised, cancellationToken).ConfigureAwait(false);
+            return StartupRepairOutcome.Repaired;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private void RequireOwnProgram()
