@@ -69,10 +69,7 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
 
         if (navigation.Current is ReminderListViewModel list)
         {
-            // A list that has just opened may still be finishing a load; give it a moment rather than dropping the click.
-            for (var wait = 0; wait < 20 && list.IsBusy; wait++)
-                await Task.Delay(100);
-
+            // NavigateToAsync returns only after the page has loaded. The list explains on screen (its message line) when it could not open the reminder.
             if (!await list.ReplaceWithReminderAsync(reminderId))
                 logger.LogInformation("Notification click for reminder {ReminderId} did not open it (busy or no longer there).", reminderId);
         }
