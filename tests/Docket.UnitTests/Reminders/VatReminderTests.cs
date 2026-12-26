@@ -66,7 +66,8 @@ public class VatReminderTests
     public void Snooze_VatReminderWithAStatus_IsRefused(VatStatus status)
     {
         var r = Vat(status);
-        Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.Snooze(r, Now.AddDays(1), Now));
+        var ex = Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.Snooze(r, Now.AddDays(1), Now));
+        Assert.False(ex.RefusedByRule); // a quiet no-op for a stale notice: RefusedByRule would show a failure notice
         Assert.Null(r.SnoozedUntil);
     }
 

@@ -15,13 +15,13 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
 {
     public async Task OpenAsync(Guid reminderId)
     {
-        lifecycle.ShowMainWindow();
-        var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.HasShutdownStarted)
-            return;
-
         try
         {
+            lifecycle.ShowMainWindow();
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is null || dispatcher.HasShutdownStarted)
+                return;
+
             await dispatcher.InvokeAsync(() => OpenOnUiThreadAsync(reminderId)).Task.Unwrap().ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -56,6 +56,13 @@ public sealed class ReminderOpener(INavigationService navigation, IAppLifecycle 
             await navigation.NavigateToAsync(PageId.AllReminders);
 
         if (navigation.Current is ReminderListViewModel list)
-            await list.ReplaceWithReminderAsync(reminderId);
+        {
+            // A list that has just opened may still be finishing a load; give it a moment rather than dropping the click.
+            for (var wait = 0; wait < 20 && list.IsBusy; wait++)
+                await Task.Delay(100);
+
+            if (!await list.ReplaceWithReminderAsync(reminderId))
+                logger.LogInformation("Notification click for reminder {ReminderId} did not open it (busy or no longer there).", reminderId);
+        }
     }
 }

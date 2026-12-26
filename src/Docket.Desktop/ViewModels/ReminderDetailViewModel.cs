@@ -17,14 +17,14 @@ namespace Docket.Desktop.ViewModels;
 public sealed partial class ReminderDetailViewModel : ObservableObject
 {
     private readonly Guid _id;
-
-    /// <summary>The reminder this screen shows.</summary>
-    public Guid ReminderId => _id;
     private readonly ReminderPageServices _services;
     private readonly ILogger _logger;
     private PaymentReminder? _reminder;
     private int _longOverdueDays = 30;
     private RecurrenceType _recurrenceType;
+
+    /// <summary>The reminder this screen shows.</summary>
+    public Guid ReminderId => _id;
 
     public ReminderDetailViewModel(Guid id, ReminderPageServices services)
     {

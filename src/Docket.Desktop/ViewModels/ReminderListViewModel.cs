@@ -297,26 +297,52 @@ public partial class ReminderListViewModel : PageViewModel
 
     /// <summary>
     /// Shows a reminder even if the list has another detail or the recurring form open. The caller has already asked the person, because the open
-    /// screen is dropped without saving. Does nothing while the list is busy.
+    /// screen is dropped without saving. The new reminder is loaded first and the old screen is dropped only once it is ready, so a reminder that
+    /// no longer exists leaves what was open untouched. Returns false when nothing changed (the list is busy, or the reminder could not be opened).
     /// </summary>
-    public Task ReplaceWithReminderAsync(Guid id)
+    public async Task<bool> ReplaceWithReminderAsync(Guid id)
     {
         if (IsBusy)
-            return Task.CompletedTask;
+            return false;
 
-        if (Detail is { } detail)
+        _isWorking = true;
+        ErrorMessage = string.Empty;
+        try
         {
-            detail.Closed -= OnDetailClosed;
-            Detail = null;
-        }
+            var detail = new ReminderDetailViewModel(id, _services);
+            if (!await detail.LoadAsync())
+            {
+                Message = "That reminder no longer exists.";
+                return false;
+            }
 
-        if (Creator is { } creator)
+            if (Detail is { } old)
+            {
+                old.Closed -= OnDetailClosed;
+                Detail = null;
+            }
+
+            if (Creator is { } creator)
+            {
+                creator.Closed -= OnCreatorClosed;
+                Creator = null;
+            }
+
+            detail.Closed += OnDetailClosed;
+            Message = string.Empty;
+            Detail = detail;
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            creator.Closed -= OnCreatorClosed;
-            Creator = null;
+            _logger.LogError(ex, "Opening reminder {ReminderId} failed.", id);
+            ErrorMessage = "The reminder could not be opened. Details were written to the log.";
+            return false;
         }
-
-        return OpenDetailAsync(id);
+        finally
+        {
+            _isWorking = false;
+        }
     }
 
     /// <summary>True while the list is loading or a reminder or form on it is saving, so a screen must not be swapped out from under it.</summary>
