@@ -308,6 +308,7 @@ public partial class ReminderListViewModel : PageViewModel
             return false;
         }
 
+        var reloadAfter = false;
         _isWorking = true;
         ErrorMessage = string.Empty;
         try
@@ -316,8 +317,7 @@ public partial class ReminderListViewModel : PageViewModel
             if (!await detail.LoadAsync())
             {
                 Message = "That reminder no longer exists.";
-                if (Detail is null && Creator is null)
-                    await LoadAsync(); // drop its stale row, as OpenDetailAsync does
+                reloadAfter = Detail is null && Creator is null; // drop its stale row, as OpenDetailAsync does (after _isWorking is cleared)
                 return false;
             }
 
@@ -347,6 +347,8 @@ public partial class ReminderListViewModel : PageViewModel
         finally
         {
             _isWorking = false;
+            if (reloadAfter)
+                await LoadAsync();
         }
     }
 
