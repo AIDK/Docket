@@ -42,6 +42,15 @@ public partial class ReminderFormViewModel : ObservableObject
 
     public bool ShowSupplier => IsOneOff && !IsVat;
 
+    private bool _noticesStopped;
+
+    /// <summary>A VAT reminder past "not started" sends no more notices, so the form no longer says when the person will be reminded.</summary>
+    public void SetNoticesStopped(bool stopped)
+    {
+        _noticesStopped = stopped;
+        OnPropertyChanged(nameof(ReminderPreview));
+    }
+
     // A separate choice from SelectedPreference, because its list has no "Custom date": one ComboBox cannot hold a value its list lacks.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReminderPreview))]
@@ -105,6 +114,8 @@ public partial class ReminderFormViewModel : ObservableObject
     {
         get
         {
+            if (_noticesStopped)
+                return string.Empty;
             if (IsRecurring)
             {
                 var due = _loadedDue is { } saved && _loadedRecurrence == SelectedRecurrence.Value && _loadedDay == SelectedDay
