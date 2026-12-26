@@ -60,6 +60,25 @@ public class VatReminderTests
     public void CreateVat_MissingCodeOrName_Throws(string code, string name)
         => Assert.Throws<InvalidReminderOperationException>(() => ReminderTransitions.CreateVat(Input(code: code, name: name), Today, Now));
 
+    [Theory]
+    [InlineData(VatStatus.NotStarted, VatStatus.Received, "Mark as Received")]
+    [InlineData(VatStatus.Received, VatStatus.Captured, "Mark as Captured")]
+    [InlineData(VatStatus.Captured, VatStatus.VatCaptured, "Mark as VAT Captured")]
+    public void VatTitle_NextStatusAndActionText_OfferOnlyTheNextStep(VatStatus current, VatStatus next, string text)
+    {
+        Assert.Equal(next, VatTitle.NextStatus(current));
+        Assert.Equal(text, VatTitle.ActionText(current));
+        var r = Vat(current);
+        ReminderTransitions.AdvanceVat(r, next, Now); // the offered step is always accepted
+    }
+
+    [Fact]
+    public void VatTitle_NextStatusAndActionText_VatCaptured_HasNoNextStep()
+    {
+        Assert.Null(VatTitle.NextStatus(VatStatus.VatCaptured));
+        Assert.Null(VatTitle.ActionText(VatStatus.VatCaptured));
+    }
+
     [Fact]
     public void VatTitle_For_TrimsParts()
         => Assert.Equal("(A1) Acme", VatTitle.For(" A1 ", " Acme "));

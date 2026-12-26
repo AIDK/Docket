@@ -277,6 +277,17 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="" Width="Auto" MinWidth="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding VatActionText}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5"
+                                                        HorizontalAlignment="Right" Margin="0,2"
+                                                        Command="{Binding DataContext.AdvanceVatCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding HasVatAction, Converter={StaticResource BoolToVisibility}}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="Due date" Binding="{Binding Due}" Width="Auto" MinWidth="104" ElementStyle="{StaticResource TrimmedCell}" />
                                     <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="90">
                                         <DataGridTemplateColumn.CellTemplate>
