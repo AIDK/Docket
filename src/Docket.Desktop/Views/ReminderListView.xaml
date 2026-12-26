@@ -121,9 +121,14 @@
                                             <TextBlock Text="{Binding Subject}" Style="{StaticResource TrimmedCell}"
                                                        Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}" />
                                             <!-- The tag that tells a VAT or repeating reminder apart from an email reminder. -->
-                                            <Border Style="{StaticResource RecurringTag}" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="{Binding Tag}" />
-                                            </Border>
+                                            <StackPanel Orientation="Horizontal" Visibility="{Binding HasTag, Converter={StaticResource BoolToVisibility}}">
+                                                <Border Style="{StaticResource RecurringTag}">
+                                                    <TextBlock Text="{Binding Tag}" />
+                                                </Border>
+                                                <Border Style="{StaticResource VatStatusPill}" Tag="{Binding VatStatus}" Visibility="{Binding IsVat, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="{Binding VatStatusText}" />
+                                                </Border>
+                                            </StackPanel>
                                         </Grid>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
