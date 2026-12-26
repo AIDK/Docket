@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 $('#stats').innerHTML=D.stats.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span>${s[2]?`<i>${esc(s[2])}</i>`:''}</div>`).join('');
 $('#legend').innerHTML=[["Shipped","#00a991",""],["In progress","#f0a43a","now"],["Planned","#9fb0ad","plan"]].map(l=>`<span><u class="${l[2]}" style="background:${l[1]}"></u>${l[0]}</span>`).join('');
 // gantt
-let h=`<div class="corner"></div>`+D.days.map((d,i)=>`<div class="dh ${i==6?'today':''}">${d}${i==6?'<small>today</small>':''}</div>`).join('');
+let h=`<div class="corner"></div>`+D.days.map((d,i)=>`<div class="dh ${i==8?'today':''}">${d}${i==8?'<small>today</small>':''}</div>`).join('');
 D.lanes.forEach((l,li)=>{
   const its=D.items.filter(i=>i.lane===li);
   const rows=[];its.forEach(i=>{let r=rows.findIndex(row=>row.every(o=>o.e<i.s||o.s>i.e));if(r<0){rows.push([i]);}else rows[r].push(i);i.row=r<0?rows.length-1:r;});

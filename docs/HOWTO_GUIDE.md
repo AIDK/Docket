@@ -35,7 +35,7 @@ The page was checked in a desktop browser (light and dark, hover rings, enlarge,
 
 
 ## VAT reminders chapter (v1.5.0)
-A "VAT reminders" chapter (after Recurring reminders; 15 chapters now) uses a drawn mock-up with made-up data (`mock("vat")` in `tools/howto-guide/lib.py`). The guide was rebuilt with `python tools/howto-guide/build_guide.py` in the cloud thread (Python is not installed on the user's PC); the output differs from the old file only by the new chapter and the chapter numbers. Replace the mock-up with a real screenshot when convenient.
+A "VAT reminders" chapter (after Recurring reminders; 15 chapters now) now uses five real full-window screenshots (`vat-*.png`, 1920x1080, taken from the v1.5.3 build with a made-up workbook and customers kept in `tools/howto-guide/samples/`; the dashboard badge was set to the same "JD" as the older shots) instead of a drawn mock-up. See `tools/howto-guide/samples/README.md` to retake them. The guide was rebuilt with `python tools/howto-guide/build_guide.py` in the cloud thread (Python is not installed on the user's PC); the output differs from the old file only by the new chapter and the chapter numbers. Replace the mock-up with a real screenshot when convenient.
 
 ## Recurring reminders chapter (v1.4.0)
 The guide has 14 chapters; the new "Recurring reminders" chapter (after Paid) uses a drawn mock-up with made-up data (`mock("recurring")` in `tools/howto-guide/lib.py`) because no real screenshot could be taken in the cloud. Replace it with a real screenshot when convenient.
