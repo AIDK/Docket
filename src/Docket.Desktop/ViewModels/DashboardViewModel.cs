@@ -208,7 +208,10 @@ public partial class DashboardViewModel : PageViewModel
         for (var i = 0; i < wanted.Count; i++)
         {
             if (i < Rows.Count && Rows[i].Id == wanted[i].Id)
-                Rows[i] = wanted[i];
+            {
+                if (Rows[i].Signature != wanted[i].Signature)
+                    Rows[i] = wanted[i]; // an unchanged row keeps its instance, so the selection survives
+            }
             else
             {
                 var existing = -1;
@@ -319,8 +322,8 @@ public partial class DashboardViewModel : PageViewModel
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Setting VAT status {Status} on reminder {ReminderId} from the dashboard failed.", next, row.Id);
+            await LoadAsync(CancellationToken.None); // a successful reload clears the message, so set it afterwards
             ErrorMessage = "The status could not be changed. Details were written to the log.";
-            await LoadAsync(CancellationToken.None);
         }
         finally
         {

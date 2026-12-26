@@ -33,6 +33,9 @@ public sealed class ReminderRowViewModel
     }
 
     public Guid Id { get; }
+
+    /// <summary>Everything the row displays, to tell whether a refreshed row differs from the one shown.</summary>
+    public string Signature => $"{Supplier}|{Subject}|{Received}|{Due}|{Reminder}|{Status}|{VatStatus}";
     public bool IsRecurring { get; }
     public bool IsVat { get; }
     public bool IsOneOff => !IsRecurring && !IsVat;

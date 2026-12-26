@@ -277,7 +277,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="" Width="Auto" MinWidth="150">
+                                    <DataGridTemplateColumn Header="" Width="Auto">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="{Binding VatActionText}" Style="{StaticResource SecondaryButton}" Padding="12,4" FontSize="12.5"
