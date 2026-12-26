@@ -12,6 +12,7 @@ public static class SettingsValidator
     public const int MaxCheckIntervalSeconds = 3600;
     public const int MinBackupRetention = 1;
     public const int MaxBackupRetention = 100;
+    public const int MaxPathLength = 1000;
 
     public static IReadOnlyList<string> Validate(AppSettings settings)
     {
@@ -32,6 +33,9 @@ public static class SettingsValidator
 
         if (!AccentPalette.IsKnown(settings.AccentId))
             errors.Add("The accent colour is not one of the available colours.");
+
+        if (settings.VatWorkbookPath is { Length: > MaxPathLength })
+            errors.Add($"The VAT workbook path can be at most {MaxPathLength} characters.");
 
         if (!Enum.IsDefined(settings.DefaultReminderPreference))
             errors.Add("Default reminder preference is not a known value.");

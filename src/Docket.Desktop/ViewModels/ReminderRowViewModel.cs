@@ -12,10 +12,12 @@ public sealed class ReminderRowViewModel
     {
         Id = reminder.Id;
         IsRecurring = reminder.IsRecurring;
-        Supplier = IsRecurring ? ReminderText.RecurringTag : SafeFileName.ForDisplay(ReminderText.Supplier(reminder));
+        IsVat = reminder.IsVat;
+        Supplier = IsRecurring ? ReminderText.RecurringTag : IsVat ? ReminderText.VatTag : SafeFileName.ForDisplay(ReminderText.Supplier(reminder));
         Subject = SafeFileName.ForDisplay(reminder.Subject);
         // A repeating reminder has no email: the column that shows the received date says how it repeats instead.
-        Received = IsRecurring ? ReminderText.RepeatShort(reminder) : ReminderText.ReceivedDate(reminder.EmailReceivedDate);
+        // A VAT reminder has no email either: the column shows its period and VAT status.
+        Received = IsRecurring ? ReminderText.RepeatShort(reminder) : IsVat ? ReminderText.VatLine(reminder) : ReminderText.ReceivedDate(reminder.EmailReceivedDate);
         Due = ReminderText.Date(reminder.DueDate);
         Reminder = IsRecurring && reminder.MissedCount > 0
             ? ReminderText.Missed(reminder.MissedCount)
@@ -28,7 +30,11 @@ public sealed class ReminderRowViewModel
 
     public Guid Id { get; }
     public bool IsRecurring { get; }
-    public bool IsOneOff => !IsRecurring;
+    public bool IsVat { get; }
+    public bool IsOneOff => !IsRecurring && !IsVat;
+
+    /// <summary>True when the supplier column shows a tag (Recurring, VAT) instead of a supplier name.</summary>
+    public bool HasTag => IsRecurring || IsVat;
     public string Supplier { get; }
     public string Subject { get; }
     public string Received { get; }

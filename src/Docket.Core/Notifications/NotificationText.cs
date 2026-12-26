@@ -11,6 +11,7 @@ public static class NotificationText
 {
     public const string FallbackTitle = "Payment reminder";
     public const string RecurringTitle = "Recurring reminder";
+    public const string VatTitle = "VAT reminder";
 
     /// <summary>The first line: who the payment is for.</summary>
     public static string Title(NotificationItem item)
@@ -18,6 +19,8 @@ public static class NotificationText
         ArgumentNullException.ThrowIfNull(item);
         if (item.IsRecurring)
             return RecurringTitle;
+        if (item.IsVat)
+            return VatTitle;
         return string.IsNullOrWhiteSpace(item.Supplier) ? FallbackTitle : item.Supplier.Trim();
     }
 

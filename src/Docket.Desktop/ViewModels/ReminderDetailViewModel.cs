@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Docket.Core.Entities;
 using Docket.Core.Import;
 using Docket.Core.Reminders;
+using Docket.Core.Vat;
 using Docket.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
@@ -51,6 +52,26 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanAddFiles))]
     private bool _isRecurring;
 
+    // VAT reminders: customer and period, and how far the VAT work has got.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmailBased))]
+    [NotifyPropertyChangedFor(nameof(CanMarkPaid))]
+    private bool _isVat;
+
+    [ObservableProperty] private string _vatPeriodText = string.Empty;
+    [ObservableProperty] private string _vatStatusText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSetReceived))]
+    [NotifyPropertyChangedFor(nameof(CanSetCaptured))]
+    [NotifyPropertyChangedFor(nameof(CanSetVatCaptured))]
+    private VatStatus _vatStatus;
+
+    /// <summary>Each step is offered only when it is the next one, so the order Received, Captured, VAT Captured cannot be broken.</summary>
+    public bool CanSetReceived => IsVat && IsOpen && VatStatus == VatStatus.NotStarted;
+    public bool CanSetCaptured => IsVat && IsOpen && VatStatus == VatStatus.Received;
+    public bool CanSetVatCaptured => IsVat && IsOpen && VatStatus == VatStatus.Captured;
+
     [ObservableProperty] private string _repeatText = string.Empty;
 
     [ObservableProperty]
@@ -61,7 +82,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasHistory))]
     private IReadOnlyList<OccurrenceItemViewModel> _history = [];
 
-    public bool IsEmailBased => !IsRecurring;
+    public bool IsEmailBased => !IsRecurring && !IsVat;
     public bool HasMissed => MissedText.Length > 0;
     public bool HasHistory => History.Count > 0;
 
@@ -77,6 +98,9 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanMarkDone))]
     [NotifyPropertyChangedFor(nameof(CanStopRepeating))]
     [NotifyPropertyChangedFor(nameof(CanAddFiles))]
+    [NotifyPropertyChangedFor(nameof(CanSetReceived))]
+    [NotifyPropertyChangedFor(nameof(CanSetCaptured))]
+    [NotifyPropertyChangedFor(nameof(CanSetVatCaptured))]
     private EffectiveStatus _status;
 
     [ObservableProperty] private string _statusText = string.Empty;
@@ -113,7 +137,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
 
     public bool CanEdit => Status != EffectiveStatus.Archived;
     private bool IsOpen => Status is EffectiveStatus.Pending or EffectiveStatus.DueToday or EffectiveStatus.Overdue;
-    public bool CanMarkPaid => IsOpen && !IsRecurring;
+    public bool CanMarkPaid => IsOpen && !IsRecurring && !IsVat;
     public bool CanMarkDone => IsOpen && IsRecurring;
     public bool CanSnooze => IsOpen;
 
@@ -147,6 +171,10 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         var today = Today();
 
         IsRecurring = reminder.IsRecurring;
+        IsVat = reminder.IsVat;
+        VatStatus = reminder.VatStatus;
+        VatStatusText = reminder.IsVat ? VatTitle.StatusText(reminder.VatStatus) : string.Empty;
+        VatPeriodText = reminder.IsVat ? $"Period {reminder.VatPeriod}" : string.Empty;
         _recurrenceType = reminder.Recurrence;
         OnPropertyChanged(nameof(CanSnoozeWeek));
         RepeatText = RecurrenceSchedule.Describe(reminder.Recurrence, reminder.RecurrenceDay);
@@ -232,6 +260,32 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     {
         var updated = await _services.Reminders.MarkDoneAsync(_id, _reminder?.DueDate, _services.Shutdown.Token);
         Close($"Done. It comes back on {ReminderText.LongDate(updated.DueDate)}.");
+        return true;
+    });
+
+    [RelayCommand]
+    private Task SetReceivedAsync() => SetVatStatusAsync(VatStatus.Received, "Marked as Received. Notices for this reminder have stopped.");
+
+    [RelayCommand]
+    private Task SetCapturedAsync() => SetVatStatusAsync(VatStatus.Captured, "Marked as Captured.");
+
+    [RelayCommand]
+    private Task SetVatCapturedAsync() => RunAsync(null, async () =>
+    {
+        if (!_services.Confirmation.Confirm(
+                "VAT Captured",
+                "This finishes the reminder and moves it to the Archive straight away. The status cannot be taken back. Is the VAT captured?",
+                "VAT Captured"))
+            return false;
+
+        await _services.Reminders.SetVatStatusAsync(_id, VatStatus.VatCaptured, _services.Shutdown.Token);
+        Close("VAT Captured. The reminder is in the Archive.");
+        return true;
+    });
+
+    private Task SetVatStatusAsync(VatStatus status, string message) => RunAsync(message, async () =>
+    {
+        Apply(await _services.Reminders.SetVatStatusAsync(_id, status, _services.Shutdown.Token), reloadForm: false);
         return true;
     });
 

@@ -45,6 +45,17 @@ public class PaymentReminder
     /// <summary>How many occurrences were missed since this reminder was last marked done. Reset by "Done".</summary>
     public int MissedCount { get; set; }
 
+    /// <summary>Customer code of a VAT reminder (for example "A101"); null for every other reminder.</summary>
+    public string? VatCustomerCode { get; set; }
+
+    public string? VatCustomerName { get; set; }
+
+    /// <summary>VAT period of a VAT reminder as the workbook writes it (for example "202611"). Set exactly when this is a VAT reminder.</summary>
+    public string? VatPeriod { get; set; }
+
+    /// <summary>Progress of a VAT reminder. Always <see cref="Entities.VatStatus.NotStarted"/> for other reminders.</summary>
+    public VatStatus VatStatus { get; set; }
+
     public string? Notes { get; set; }
 
     public DateTime ImportedDate { get; set; }
@@ -54,6 +65,9 @@ public class PaymentReminder
 
     /// <summary>True for a reminder that repeats. Computed; not stored.</summary>
     public bool IsRecurring => Recurrence != RecurrenceType.None;
+
+    /// <summary>True for a reminder created from the VAT workbook. Computed; not stored.</summary>
+    public bool IsVat => VatPeriod is not null;
 
     public List<Attachment> Attachments { get; set; } = [];
     public List<RecurrenceOccurrence> Occurrences { get; set; } = [];

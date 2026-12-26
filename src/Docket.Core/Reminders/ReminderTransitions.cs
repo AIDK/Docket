@@ -12,6 +12,8 @@ public static class ReminderTransitions
     public static void MarkPaid(PaymentReminder reminder, DateTime nowUtc)
     {
         Require(reminder, ReminderStatus.Pending, "Only a pending reminder can be marked as paid.");
+        if (reminder.IsVat)
+            throw new InvalidReminderOperationException("A VAT reminder is finished by setting its VAT status, not by marking it paid.");
         if (reminder.IsRecurring)
             throw new InvalidReminderOperationException("A repeating reminder is marked as done, not paid.");
         reminder.Status = ReminderStatus.Paid;
@@ -71,6 +73,61 @@ public static class ReminderTransitions
             CreatedDate = nowUtc,
             ModifiedDate = nowUtc,
         };
+    }
+
+    /// <summary>Builds a VAT reminder for one customer and period. Its title is "(code) name".</summary>
+    public static PaymentReminder CreateVat(VatReminderInput input, DateOnly today, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var errors = ReminderValidator.ValidateVat(input);
+        if (errors.Count > 0)
+            throw new InvalidReminderOperationException(string.Join(" ", errors));
+
+        var due = input.DueDate!.Value;
+        return new PaymentReminder
+        {
+            Id = Guid.NewGuid(),
+            Subject = Vat.VatTitle.For(input.Code, input.Name),
+            VatCustomerCode = input.Code.Trim(),
+            VatCustomerName = input.Name.Trim(),
+            VatPeriod = input.Period.Trim(),
+            VatStatus = VatStatus.NotStarted,
+            DueDate = due,
+            ReminderPreference = input.Preference,
+            ReminderDate = ReminderRules.ResolveReminderDate(due, input.Preference, null, today),
+            Status = ReminderStatus.Pending,
+            ImportedDate = nowUtc,
+            CreatedDate = nowUtc,
+            ModifiedDate = nowUtc,
+        };
+    }
+
+    /// <summary>
+    /// Moves a VAT reminder to the next status: Received, then Captured, then VAT Captured. Never backwards, never to the same status, and no step is skipped.
+    /// A step past "not started" ends the notices (see <c>NotificationPlanner</c>); VAT Captured also archives the reminder at once.
+    /// </summary>
+    public static void AdvanceVat(PaymentReminder reminder, VatStatus target, DateTime nowUtc)
+    {
+        ArgumentNullException.ThrowIfNull(reminder);
+        if (!reminder.IsVat)
+            throw new InvalidReminderOperationException("Only a VAT reminder has a VAT status.");
+        Require(reminder, ReminderStatus.Pending, "Only a reminder that is not archived can change its VAT status.");
+        if (!Enum.IsDefined(target) || target == VatStatus.NotStarted)
+            throw new InvalidReminderOperationException("Choose Received, Captured or VAT Captured.");
+        if (target <= reminder.VatStatus)
+            throw new InvalidReminderOperationException("The VAT status can only move forward.");
+        if (target != reminder.VatStatus + 1)
+            throw new InvalidReminderOperationException($"The next step is {Vat.VatTitle.StatusText(reminder.VatStatus + 1)}.");
+
+        reminder.VatStatus = target;
+        reminder.SnoozedUntil = null;
+        if (target == VatStatus.VatCaptured)
+        {
+            Archive(reminder, nowUtc); // CompletedDate stays empty: Restore then brings it back as pending, never as Paid
+            return;
+        }
+
+        Touch(reminder, nowUtc);
     }
 
     public static void Reopen(PaymentReminder reminder, DateTime nowUtc)
@@ -178,7 +235,8 @@ public static class ReminderTransitions
 
         reminder.DueDate = due;
         reminder.ReminderPreference = input.Preference;
-        reminder.SupplierName = Clean(input.SupplierName);
+        if (!reminder.IsVat)
+            reminder.SupplierName = Clean(input.SupplierName);
         reminder.Notes = Clean(input.Notes);
         Touch(reminder, nowUtc);
     }

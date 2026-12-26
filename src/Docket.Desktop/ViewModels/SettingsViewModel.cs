@@ -29,8 +29,9 @@ public partial class SettingsViewModel : PageViewModel
     private readonly ILogger<SettingsViewModel> _logger;
     private AppSettings _current = new();
 
-    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, IAutomaticBackupStatus autoStatus, NotificationChannelStatus notifications, INoticeMessenger noticeMessenger, DataPaths paths, ILogger<SettingsViewModel> logger, IDataResetService? reset = null)
+    public SettingsViewModel(ISettingsService settingsService, IStartupRegistration startup, IBackupService backups, IAppLifecycle lifecycle, ImportViewModel import, IConfirmationService confirmation, IThemeService theme, IAutomaticBackupStatus autoStatus, NotificationChannelStatus notifications, INoticeMessenger noticeMessenger, DataPaths paths, ILogger<SettingsViewModel> logger, VatWorkbookSettingsViewModel vat, IDataResetService? reset = null)
     {
+        Vat = vat;
         _settingsService = settingsService;
         _startup = startup;
         _reset = reset;
@@ -61,6 +62,9 @@ public partial class SettingsViewModel : PageViewModel
             || BackupsToKeepText != _savedBackupsToKeep);
 
     public string DataFolder { get; }
+
+    /// <summary>The VAT workbook card. It saves its own path at once, so it takes no part in the Save bar.</summary>
+    public VatWorkbookSettingsViewModel Vat { get; }
 
     /// <summary>Whether Windows blocks (or may hide) Docket's notices; drives the warning in the Reminders card.</summary>
     public NotificationChannelStatus Notifications { get; }
@@ -315,6 +319,7 @@ public partial class SettingsViewModel : PageViewModel
         {
             _current = await _settingsService.GetAsync(cancellationToken);
             _committedAccent = _current.AccentId;
+            Vat.Load(_current);
             ShowAccent(_committedAccent);
         }
         finally

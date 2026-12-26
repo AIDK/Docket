@@ -42,6 +42,32 @@ public static class ReminderValidator
         return errors;
     }
 
+    public const int MaxVatPartLength = 200;
+
+    /// <summary>Validation for a VAT reminder created from the workbook. A custom reminder date is not offered there, because one choice covers a whole batch.</summary>
+    public static IReadOnlyList<string> ValidateVat(VatReminderInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var errors = new List<string>();
+        if (string.IsNullOrWhiteSpace(input.Code))
+            errors.Add("A customer code is missing.");
+        else if (input.Code.Trim().Length > MaxVatPartLength)
+            errors.Add($"A customer code can be at most {MaxVatPartLength} characters.");
+        if (string.IsNullOrWhiteSpace(input.Name))
+            errors.Add("A customer name is missing.");
+        else if (input.Name.Trim().Length > MaxTitleLength - MaxVatPartLength - 10)
+            errors.Add("A customer name is too long.");
+        if (string.IsNullOrWhiteSpace(input.Period) || input.Period.Trim().Length > 20)
+            errors.Add("The VAT period is missing or too long.");
+        if (input.DueDate is null)
+            errors.Add($"Enter the due date for {Describe(input)}.");
+        if (!Enum.IsDefined(input.Preference) || input.Preference == ReminderPreference.Custom)
+            errors.Add("Choose when to be reminded (not a custom date).");
+        return errors;
+    }
+
+    private static string Describe(VatReminderInput input) => $"({input.Code?.Trim()}) {input.Name?.Trim()}";
+
     private static List<string> ValidateRecurring(ReminderInput input)
     {
         var errors = new List<string>();

@@ -62,6 +62,12 @@ public partial class ReminderListViewModel : PageViewModel
     public bool CanChooseDirection => SelectedSort.Key != ReminderSortKey.Default;
     public string DirectionLabel => SortDescending ? "\u2193 Descending" : "\u2191 Ascending";
 
+    /// <summary>Shows only VAT reminders.</summary>
+    [ObservableProperty]
+    private bool _vatOnly;
+
+    partial void OnVatOnlyChanged(bool value) => ApplyFilter();
+
     partial void OnSearchTextChanged(string value) => ApplyFilter();
     partial void OnSelectedSortChanged(SortOption value) => ApplyFilter();
     partial void OnSortDescendingChanged(bool value) => ApplyFilter();
@@ -73,11 +79,11 @@ public partial class ReminderListViewModel : PageViewModel
     private void ClearSearch() => SearchText = string.Empty;
 
     /// <summary>Text shown when the table is empty: a search that found nothing reads differently from an empty list.</summary>
-    public string EmptyDisplayText => _loaded.Count > 0 ? "No reminders match your search." : EmptyText;
+    public string EmptyDisplayText => _loaded.Count > 0 ? (VatOnly ? "No VAT reminders match." : "No reminders match your search.") : EmptyText;
 
     private void ApplyFilter()
     {
-        var shown = ReminderSorter.Sort(_loaded.Where(r => ReminderSearch.Matches(r, SearchText)), r => r, SelectedSort.Key, SortDescending);
+        var shown = ReminderSorter.Sort(_loaded.Where(r => (!VatOnly || r.IsVat) && ReminderSearch.Matches(r, SearchText)), r => r, SelectedSort.Key, SortDescending);
         Items.Clear();
         foreach (var reminder in shown)
             Items.Add(new ReminderRowViewModel(reminder, _today));

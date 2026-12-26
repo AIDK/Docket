@@ -27,13 +27,15 @@ SQLite via EF Core, code-first migrations. Connection string points to `{DataDir
 | Recurrence | int | **added (recurring reminders)**: 0 None, 1 Weekly, 2 Monthly. Default 0 |
 | RecurrenceDay | int | nullable; weekday 1 (Mon) to 7 (Sun) when weekly, day of month 1 to 31 when monthly |
 | MissedCount | int | occurrences missed since last "Done"; default 0 |
+| VatCustomerCode, VatCustomerName, VatPeriod | text | **added (VAT reminders)**, nullable; set only on a VAT reminder (`VatPeriod` is e.g. "202611"). `IsVat` = `VatPeriod` is not null (computed, not stored) |
+| VatStatus | int | **added**: 0 Not started, 1 Received, 2 Captured, 3 VAT Captured. Default 0. Forward-only; VAT Captured also archives |
 | Notes | TEXT | |
 | ImportedDate, CreatedDate, ModifiedDate | UTC | |
 | CompletedDate | UTC | set on Paid, cleared on reopen |
 
 Due Today and Overdue are **computed**, never stored (spec 5.5). The stored enum therefore contains only Pending/Paid/Cancelled; the UI-facing `EffectiveStatus` has all five.
 
-Indexes: `(Status, DueDate)`, `(ReminderDate)`, unique `ContentHash`, index on `MessageId`.
+Indexes: `(Status, DueDate)`, `(ReminderDate)`, unique `ContentHash`, index on `MessageId`, unique `(VatPeriod, VatCustomerCode)` where `VatPeriod` is not null (one VAT reminder per customer and period). `ApplicationSettings` also has `VatWorkbookPath` (nullable, 1000). See [VAT_REMINDERS_DESIGN.md](VAT_REMINDERS_DESIGN.md).
 
 ### RecurrenceOccurrence (table `RecurrenceOccurrences`)
 Id, PaymentReminderId (FK, cascade delete), DueDate (DateOnly: the occurrence this row is about), Outcome (0 Done, 1 Missed), RecordedDate (UTC). Index `(PaymentReminderId, DueDate)`. One row is written each time a recurring reminder is marked Done, and one per occurrence that was missed. Never read by the notification engine.

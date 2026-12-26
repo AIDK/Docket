@@ -190,6 +190,23 @@ namespace Docket.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("VatCustomerCode")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VatCustomerName")
+                        .HasMaxLength(800)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VatPeriod")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VatStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
                     b.HasKey("Id");
 
                     b.HasIndex("ContentHash")
@@ -200,6 +217,10 @@ namespace Docket.Infrastructure.Persistence.Migrations
                     b.HasIndex("ReminderDate");
 
                     b.HasIndex("Status", "DueDate");
+
+                    b.HasIndex("VatPeriod", "VatCustomerCode")
+                        .IsUnique()
+                        .HasFilter("\"VatPeriod\" IS NOT NULL");
 
                     b.ToTable("PaymentReminders", (string)null);
                 });
@@ -275,6 +296,10 @@ namespace Docket.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("StartWithWindows")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("VatWorkbookPath")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

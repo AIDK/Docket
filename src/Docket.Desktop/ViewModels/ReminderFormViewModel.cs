@@ -35,6 +35,13 @@ public partial class ReminderFormViewModel : ObservableObject
 
     public bool IsOneOff => !IsRecurring;
 
+    /// <summary>A VAT reminder: its title and customer are fixed, so the supplier box is hidden.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSupplier))]
+    private bool _isVat;
+
+    public bool ShowSupplier => IsOneOff && !IsVat;
+
     // A separate choice from SelectedPreference, because its list has no "Custom date": one ComboBox cannot hold a value its list lacks.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReminderPreview))]
@@ -153,6 +160,7 @@ public partial class ReminderFormViewModel : ObservableObject
     /// <summary>Fills the form from a saved reminder.</summary>
     public void Load(PaymentReminder reminder)
     {
+        IsVat = reminder.IsVat;
         IsRecurring = reminder.IsRecurring;
         if (reminder.IsRecurring)
         {

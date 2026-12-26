@@ -34,5 +34,8 @@ The page was checked in a desktop browser (light and dark, hover rings, enlarge,
 6. With the exe only (no repo, no internet): the guide still opens with all pictures.
 
 
+## VAT reminders chapter (v1.5.0)
+A "VAT reminders" chapter (after Recurring reminders; 15 chapters now) uses a drawn mock-up with made-up data (`mock("vat")` in `tools/howto-guide/lib.py`). The guide was rebuilt with `python tools/howto-guide/build_guide.py` in the cloud thread (Python is not installed on the user's PC); the output differs from the old file only by the new chapter and the chapter numbers. Replace the mock-up with a real screenshot when convenient.
+
 ## Recurring reminders chapter (v1.4.0)
 The guide has 14 chapters; the new "Recurring reminders" chapter (after Paid) uses a drawn mock-up with made-up data (`mock("recurring")` in `tools/howto-guide/lib.py`) because no real screenshot could be taken in the cloud. Replace it with a real screenshot when convenient.

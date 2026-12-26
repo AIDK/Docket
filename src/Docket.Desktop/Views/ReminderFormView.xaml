@@ -29,12 +29,14 @@
         </StackPanel>
 
         <StackPanel Visibility="{Binding IsOneOff, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel Visibility="{Binding ShowSupplier, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="SUPPLIER" Style="{StaticResource LabelText}" />
         <TextBox Style="{StaticResource FieldTextBox}" Margin="0,4,0,0"
                  Text="{Binding SupplierName, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="Supplier name" />
         <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0"
                    Text="Filled in from the sender. Change it if the supplier is someone else." />
+        </StackPanel>
 
         <TextBlock Text="PAYMENT DUE DATE" Style="{StaticResource LabelText}" Margin="0,20,0,0" />
         <DatePicker SelectedDate="{Binding DueDate}" Width="220" HorizontalAlignment="Left" Margin="0,4,0,0"

@@ -15,4 +15,5 @@ public sealed record NotificationItem(
     DateOnly DueDate,
     int DaysUntilDue,
     bool IsRecurring = false,
-    bool IsWeekly = false);
+    bool IsWeekly = false,
+    bool IsVat = false);

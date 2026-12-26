@@ -112,6 +112,7 @@ public partial class App : Application
             {
                 PageId.Settings => sp.GetRequiredService<SettingsViewModel>(),
                 PageId.Import => sp.GetRequiredService<ImportViewModel>(),
+                PageId.VatImport => sp.GetRequiredService<VatImportViewModel>(),
                 PageId.Dashboard => sp.GetRequiredService<DashboardViewModel>(),
                 _ when PageCatalog.ViewOf(id) is { } view => new ReminderListViewModel(
                     view, PageCatalog.TitleOf(id), PageCatalog.SubtitleOf(id), PageCatalog.EmptyTextOf(id),
@@ -130,6 +131,8 @@ public partial class App : Application
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>();
             services.AddTransient<SettingsViewModel>();
+            services.AddTransient<VatWorkbookSettingsViewModel>();
+            services.AddTransient<VatImportViewModel>();
             services.AddSingleton<EmailDropService>();
             services.AddTransient(sp => new DashboardViewModel(
                 sp.GetRequiredService<ReminderPageServices>(), sp.GetRequiredService<INavigationService>(),

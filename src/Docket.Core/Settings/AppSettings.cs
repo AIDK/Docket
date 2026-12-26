@@ -36,5 +36,8 @@ public class AppSettings
     /// <summary>Id of the chosen accent colour (see <see cref="AccentPalette"/>).</summary>
     public string AccentId { get; set; } = AccentPalette.DefaultId;
 
+    /// <summary>Where the VAT workbook lives (the original, which Docket only reads). Null until chosen.</summary>
+    public string? VatWorkbookPath { get; set; }
+
     public AppSettings Clone() => (AppSettings)MemberwiseClone();
 }
