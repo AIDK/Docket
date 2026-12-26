@@ -9,6 +9,8 @@
 4. `<data folder>\Vat\` contains `vat-workbook.xlsm` (a copy).
 5. The review screen shows "VAT period <the period in control!C6>" and "(code) name" rows. Compare the count with the workbook (rows of that period in schedule, from row 17). No amounts anywhere.
 
+5a. The **Dashboard** header has **Import VAT customers**. With no workbook chosen (try it before step 2, or clear the path) it opens a screen saying "Choose the VAT workbook in Settings first." and *Back to Settings* goes to Settings. With a workbook chosen it opens the same review screen as step 3.
+
 ## Create
 6. Choose *Create reminders* with no dates: the message names the first customer without a date. Nothing is created.
 7. Pick a date, *Apply to all*: every row gets it. Change one row's date. *Remove* two rows. Choose Remind me "One day before". *Create reminders*: "N VAT reminders created."

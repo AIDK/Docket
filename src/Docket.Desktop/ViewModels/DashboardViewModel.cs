@@ -268,6 +268,20 @@ public partial class DashboardViewModel : PageViewModel
         }
     }
 
+    /// <summary>Starts the VAT import with the workbook saved in Settings. The review screen says so, with a way to Settings, when none is chosen.</summary>
+    [RelayCommand]
+    private async Task ImportVatAsync()
+    {
+        try
+        {
+            await _navigation.NavigateToAsync(PageId.VatImport, _services.Shutdown.Token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Opening the VAT import from the dashboard failed.");
+        }
+    }
+
     [RelayCommand]
     private async Task OpenRowAsync(ReminderRowViewModel? row)
     {
