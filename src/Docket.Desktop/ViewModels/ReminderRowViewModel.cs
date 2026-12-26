@@ -26,6 +26,8 @@ public sealed class ReminderRowViewModel
             : reminder.ReminderPreference == ReminderPreference.Custom
                 ? ReminderText.Date(reminder.ReminderDate)
                 : ReminderText.PreferenceShort(reminder.ReminderPreference);
+        VatStatus = reminder.VatStatus;
+        VatActionText = IsVat ? Core.Vat.VatTitle.ActionText(reminder.VatStatus) : null;
         StatusKind = ReminderRules.StatusOf(reminder, today);
         Status = ReminderText.Status(StatusKind);
     }
@@ -40,6 +42,12 @@ public sealed class ReminderRowViewModel
 
     /// <summary>"VAT" or "↻ Recurring"; null for an email reminder.</summary>
     public string? Tag { get; }
+
+    public VatStatus VatStatus { get; }
+
+    /// <summary>The dashboard button's label ("Mark as Received" ...); null for non-VAT rows.</summary>
+    public string? VatActionText { get; }
+    public bool HasVatAction => VatActionText is not null;
     public string Supplier { get; }
     public string Subject { get; }
     public string Received { get; }

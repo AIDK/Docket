@@ -17,6 +17,10 @@ b. On a reminder detail the Snooze buttons are smaller and sit in their own **SN
 c. The dashboard table lists **all** open reminders (overdue first, then by due date) and scrolls inside its card when long. Above it are **VAT**, **Recurring**, **Standard** buttons: clicking one fills it and filters; clicking another switches (only one is ever filled); clicking the filled one again clears it. Standard = neither VAT nor recurring. Search and clicking a calendar day still narrow the table.
 d. Choose a filter, open another page (e.g. Upcoming) and come back: the filter is still selected. (It is forgotten when Docket restarts.)
 
+## v1.5.2 dashboard status button
+e. On the dashboard table, every **VAT** row has a button beside the due date; Recurring and Standard rows have none. A new row says **Mark as Received**. Click it: the button becomes **Mark as Captured** (the row stays, in the same place, and the active filter and scroll position are kept), notices for it stop. Click again: **Mark as VAT Captured**.
+f. Click **Mark as VAT Captured**: the same confirmation as on the detail appears. Choose No: nothing changes. Choose Yes: the row leaves the dashboard and the reminder is in the Archive. The detail screen buttons still work as before (and show the same status).
+
 ## Create
 6. Choose *Create reminders* with no dates: the message names the first customer without a date. Nothing is created.
 7. Pick a date, *Apply to all*: every row gets it. Change one row's date. *Remove* two rows. Choose Remind me "One day before". *Create reminders*: "N VAT reminders created."

@@ -285,9 +285,9 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     private Task SetVatCapturedAsync() => RunAsync(null, async () =>
     {
         if (!_services.Confirmation.Confirm(
-                "VAT Captured",
-                "This finishes the reminder and moves it to the Archive straight away. The status cannot be taken back. Is the VAT captured?",
-                "mark it VAT Captured"))
+                ReminderText.VatCapturedTitle,
+                ReminderText.VatCapturedMessage,
+                ReminderText.VatCapturedConfirmLabel))
             return false;
 
         await _services.Reminders.SetVatStatusAsync(_id, VatStatus.VatCaptured, _services.Shutdown.Token);

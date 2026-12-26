@@ -192,11 +192,37 @@ public partial class DashboardViewModel : PageViewModel
             .Where(r => ReminderKinds.Matches(r, _kindFilter))
             .Where(r => ReminderSearch.Matches(r, SearchText))
             .Select(r => new ReminderRowViewModel(r, _today));
-        Rows.Clear();
-        foreach (var row in shown)
-            Rows.Add(row);
+        ReconcileRows([.. shown]);
         OnPropertyChanged(nameof(TableIsEmpty));
         OnPropertyChanged(nameof(TableEmptyText));
+    }
+
+    // Updates the table in place instead of clearing it, so the scroll position survives a refresh.
+    private void ReconcileRows(IReadOnlyList<ReminderRowViewModel> wanted)
+    {
+        var ids = wanted.Select(r => r.Id).ToHashSet();
+        for (var i = Rows.Count - 1; i >= 0; i--)
+            if (!ids.Contains(Rows[i].Id))
+                Rows.RemoveAt(i);
+
+        for (var i = 0; i < wanted.Count; i++)
+        {
+            if (i < Rows.Count && Rows[i].Id == wanted[i].Id)
+                Rows[i] = wanted[i];
+            else
+            {
+                var existing = -1;
+                for (var j = i + 1; j < Rows.Count && existing < 0; j++)
+                    if (Rows[j].Id == wanted[i].Id)
+                        existing = j;
+                if (existing >= 0)
+                    Rows.RemoveAt(existing);
+                Rows.Insert(i, wanted[i]);
+            }
+        }
+
+        while (Rows.Count > wanted.Count)
+            Rows.RemoveAt(Rows.Count - 1);
     }
 
     private void RebuildCalendar()
@@ -265,6 +291,41 @@ public partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(RecurringFilter));
         OnPropertyChanged(nameof(StandardFilter));
         RebuildTable();
+    }
+
+    private bool _vatBusy;
+
+    /// <summary>Moves a VAT row to its next status. The last step asks for confirmation and archives the reminder.</summary>
+    [RelayCommand]
+    private async Task AdvanceVatAsync(ReminderRowViewModel? row)
+    {
+        if (row is null || !row.IsVat || _vatBusy)
+            return;
+
+        if (Core.Vat.VatTitle.NextStatus(row.VatStatus) is not { } next)
+            return;
+
+        _vatBusy = true;
+        try
+        {
+            if (next == VatStatus.VatCaptured
+                && !_services.Confirmation.Confirm(ReminderText.VatCapturedTitle, ReminderText.VatCapturedMessage, ReminderText.VatCapturedConfirmLabel))
+                return;
+
+            await _services.Reminders.SetVatStatusAsync(row.Id, next, _services.Shutdown.Token);
+            ErrorMessage = string.Empty;
+            await LoadAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Setting VAT status {Status} on reminder {ReminderId} from the dashboard failed.", next, row.Id);
+            ErrorMessage = "The status could not be changed. Details were written to the log.";
+            await LoadAsync(CancellationToken.None);
+        }
+        finally
+        {
+            _vatBusy = false;
+        }
     }
 
     [RelayCommand]

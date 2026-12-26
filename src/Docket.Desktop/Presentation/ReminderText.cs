@@ -41,6 +41,11 @@ public static class ReminderText
     public const string RecurringTag = "↻ Recurring";
     public const string VatTag = "VAT";
 
+    // The confirmation for the last VAT step, shared by the detail screen and the dashboard button.
+    public const string VatCapturedTitle = "VAT Captured";
+    public const string VatCapturedMessage = "This finishes the reminder and moves it to the Archive straight away. The status cannot be taken back. Is the VAT captured?";
+    public const string VatCapturedConfirmLabel = "mark it VAT Captured";
+
     /// <summary>"202611 · Received": the period and how far the VAT work has got, for the list column.</summary>
     public static string VatLine(PaymentReminder reminder)
         => $"{reminder.VatPeriod} · {Core.Vat.VatTitle.StatusText(reminder.VatStatus)}";
