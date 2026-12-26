@@ -140,6 +140,15 @@ public sealed class TaskSchedulerStartupRegistrationTests
     }
 
     [Fact]
+    public async Task EnsureCurrentAsync_RunThroughTheDotnetHost_DoesNothing()
+    {
+        var outcome = await Create(Path.Combine("dotnet-sdk", "dotnet.exe")).EnsureCurrentAsync(true, false);
+
+        Assert.Equal(StartupRepairOutcome.NotEnabled, outcome);
+        Assert.Empty(_runner.Calls);
+    }
+
+    [Fact]
     public async Task EnsureCurrentAsync_UnreadableDefinition_IsReplaced()
     {
         _runner.QueryXml = "not xml at all";
