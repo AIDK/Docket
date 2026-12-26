@@ -10,14 +10,16 @@ def rings(sec):
         if r: out+=f'<i class="ring" data-step="{i}" style="left:{r[0]*100:.2f}%;top:{r[1]*100:.2f}%;width:{r[2]*100:.2f}%;height:{r[3]*100:.2f}%"></i>'
     return out
 def stage(sec, cls="shot"):
-    if sec.get("shot"): return f'<div class="sw" data-sec="{sec["id"]}">{shot(sec["shot"],cls)}{rings(sec)}</div>'+(mock(sec["mock_after"]) if sec.get("mock_after") else "")
+    if sec.get("shot"):
+        more="".join(f'<figure class="more"><figcaption>{esc(cap)}</figcaption>{shot((key,0,0,1,1),cls)}</figure>' for key,cap in sec.get("more",[]))
+        return f'<div class="sw" data-sec="{sec["id"]}">{shot(sec["shot"],cls)}{rings(sec)}</div>'+more+(mock(sec["mock_after"]) if sec.get("mock_after") else "")
     return f'<div class="sw nomock" data-sec="{sec["id"]}">{mock(sec["mock"])}</div>'
 def steps2(sec):
     sp=SPOTS.get(sec["id"],[])
     return '<ol class="steps">'+"".join(f'<li tabindex="0" data-i="{i}" class="{"has" if i<len(sp) and sp[i] else ""}"><b>{esc(h)}</b><span>{esc(t)}</span></li>' for i,(h,t) in enumerate(sec["steps"]))+'</ol>'
 COMMON_CSS="""
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-.sw{position:relative}.ring{position:absolute;border-radius:10px;border:3px solid #ffb020;box-shadow:0 0 0 6px rgba(255,176,32,.25),0 0 0 9999px rgba(0,0,0,.0);opacity:0;transform:scale(1.06);transition:.25s;pointer-events:none}
+.more{margin:18px 0 0}.more figcaption{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:0 0 8px}.sw{position:relative}.ring{position:absolute;border-radius:10px;border:3px solid #ffb020;box-shadow:0 0 0 6px rgba(255,176,32,.25),0 0 0 9999px rgba(0,0,0,.0);opacity:0;transform:scale(1.06);transition:.25s;pointer-events:none}
 .ring.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 """

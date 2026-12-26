@@ -178,7 +178,9 @@ vat=dict(id="vat",title="VAT reminders",kicker="Customers who must pay VAT",icon
   ("Notes","Use the Notes box on the reminder for anything you want to remember about the customer."),
  ],
  tip="A VAT reminder is never marked as paid. Its own status (Received, Captured, VAT Captured) is how you finish it.",
- shot=None, mock="vat")
+ shot=("vat_dashboard",0,0,1,1),
+ more=[("vat_settings","Settings: the VAT workbook card"),("vat_review","After Import VAT customers: the review screen"),
+       ("vat_all","All Reminders with VAT only ticked"),("vat_detail","A VAT reminder opened")])
 order=["start","register","remind","find","view","edit","snooze","paid"]
 out=[S[i] for i in order]
 out[1]=register; out[6]=snooze; out[7]=paid
