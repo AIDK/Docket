@@ -25,6 +25,8 @@
 ## Statuses
 13. On one reminder press **Mark as Received**: the status line shows Received, only **Mark as Captured** is offered, it stays in its list.
 14. **Mark as Captured**, then **Mark as VAT Captured...**: a confirmation appears; choose it: you are back at the list with "VAT Captured. The reminder is in the Archive." and it is in the Archive (restore keeps it VAT Captured; delete works).
+14a. The VAT Captured confirmation reads "...Choose Yes to mark it VAT Captured."
+14b. After Mark as Received the detail no longer says "You will be reminded on ..." and offers no Snooze buttons.
 15. Statuses never offer a step back or a skip.
 
 ## Notices

@@ -139,10 +139,13 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
     private bool IsOpen => Status is EffectiveStatus.Pending or EffectiveStatus.DueToday or EffectiveStatus.Overdue;
     public bool CanMarkPaid => IsOpen && !IsRecurring && !IsVat;
     public bool CanMarkDone => IsOpen && IsRecurring;
-    public bool CanSnooze => IsOpen;
+    private bool _noticesStopped;
+
+    /// <summary>Snoozing only delays notices, and a VAT reminder that has been started sends none.</summary>
+    public bool CanSnooze => IsOpen && !_noticesStopped;
 
     /// <summary>A weekly reminder cannot be snoozed for a week: that would skip its next occurrence.</summary>
-    public bool CanSnoozeWeek => IsOpen && _recurrenceType != RecurrenceType.Weekly;
+    public bool CanSnoozeWeek => IsOpen && !_noticesStopped && _recurrenceType != RecurrenceType.Weekly;
     public bool CanReopen => Status == EffectiveStatus.Paid;
 
     /// <summary>A repeating reminder is ended with "Stop repeating", which asks first; the plain Archive is for email reminders.</summary>
@@ -173,6 +176,10 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         IsRecurring = reminder.IsRecurring;
         IsVat = reminder.IsVat;
         VatStatus = reminder.VatStatus;
+        _noticesStopped = reminder.IsVat && reminder.VatStatus != VatStatus.NotStarted;
+        Form.SetNoticesStopped(_noticesStopped);
+        OnPropertyChanged(nameof(CanSnooze));
+        OnPropertyChanged(nameof(CanSnoozeWeek));
         VatStatusText = reminder.IsVat ? VatTitle.StatusText(reminder.VatStatus) : string.Empty;
         VatPeriodText = reminder.IsVat ? $"Period {reminder.VatPeriod}" : string.Empty;
         _recurrenceType = reminder.Recurrence;
@@ -275,7 +282,7 @@ public sealed partial class ReminderDetailViewModel : ObservableObject
         if (!_services.Confirmation.Confirm(
                 "VAT Captured",
                 "This finishes the reminder and moves it to the Archive straight away. The status cannot be taken back. Is the VAT captured?",
-                "VAT Captured"))
+                "mark it VAT Captured"))
             return false;
 
         await _services.Reminders.SetVatStatusAsync(_id, VatStatus.VatCaptured, _services.Shutdown.Token);
