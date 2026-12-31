@@ -9,3 +9,6 @@ TestResults/
 .mono/
 shots/
 __pycache__/
+
+# Generated database schema docs
+docs/schema/
